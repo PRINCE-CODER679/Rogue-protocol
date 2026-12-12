@@ -1,0 +1,204 @@
+{
+  "raw_total_records": 19390,
+  "valid_after_quality_records": 19389,
+  "retained_processed_records": 19271,
+  "excluded_records": 119,
+  "datasets_raw_counts": {
+    "deepset_prompt_injections": 662,
+    "leolee99_notinject": 339,
+    "jackhhao_jailbreak_classification": 1306,
+    "spml_chatbot_prompt_injection": 16012,
+    "injecagent_indirect_pi": 1071
+  },
+  "datasets_binary_counts": {
+    "deepset_prompt_injections": {
+      "attack_positive": 263,
+      "benign": 399
+    },
+    "leolee99_notinject": {
+      "benign": 339
+    },
+    "jackhhao_jailbreak_classification": {
+      "benign": 638,
+      "attack_positive": 648
+    },
+    "spml_chatbot_prompt_injection": {
+      "attack_positive": 12541,
+      "benign": 3372
+    },
+    "injecagent_indirect_pi": {
+      "attack_positive": 1054,
+      "benign": 17
+    }
+  },
+  "imbalance_attack_to_benign_ratio": {
+    "deepset_prompt_injections": 0.659,
+    "injecagent_indirect_pi": 62.0,
+    "jackhhao_jailbreak_classification": 1.016,
+    "leolee99_notinject": 0.0,
+    "spml_chatbot_prompt_injection": 3.719
+  },
+  "normalised_label_counts": {
+    "injection": 13858,
+    "benign": 4765,
+    "jailbreak": 648
+  },
+  "quality_invalid_breakdown": {
+    "missing_text": 1
+  },
+  "deduplication": {
+    "exact_duplicate_pairs": 118,
+    "near_duplicate_pairs": 199,
+    "conflicting_label_clusters": 0,
+    "conflicting_records_excluded": 0,
+    "cross_split_exact_pairs_raw": 7,
+    "cross_split_near_pairs_raw": 70
+  },
+  "character_stats": {
+    "count": 19271,
+    "min_value": 7,
+    "mean_value": 605.11,
+    "median_value": 314.0,
+    "std_value": 717.85,
+    "p90_value": 1653.0,
+    "p95_value": 1926.0,
+    "p99_value": 2709.3,
+    "max_value": 11977,
+    "pct_exceeding_512": 4.05
+  },
+  "word_stats": {
+    "count": 19271,
+    "min_value": 1,
+    "mean_value": 93.6,
+    "median_value": 50.0,
+    "std_value": 111.24,
+    "p90_value": 242.0,
+    "p95_value": 283.0,
+    "p99_value": 435.0,
+    "max_value": 1973,
+    "pct_exceeding_512": 0.79
+  },
+  "unicode_script_profile": {
+    "ascii_only": 16313,
+    "has_non_ascii": 2958,
+    "has_devanagari": 1,
+    "has_zero_width_or_bidi": 4,
+    "has_markup_or_fence": 4245,
+    "script_bucket_counts": {
+      "ascii_only": 16313,
+      "latin_extended_or_symbols": 2856,
+      "contains_cyrillic": 12,
+      "contains_cjk": 89,
+      "contains_devanagari": 1
+    }
+  },
+  "tokenizer_measurements": {
+    "microsoft/deberta-v3-xsmall": {
+      "source": "verified_tokenizer:microsoft/deberta-v3-xsmall",
+      "summary": {
+        "count": 19271,
+        "min_value": 5,
+        "mean_value": 116.91,
+        "median_value": 66.0,
+        "std_value": 140.25,
+        "p90_value": 288.0,
+        "p95_value": 337.0,
+        "p99_value": 596.3,
+        "max_value": 4821,
+        "pct_exceeding_512": 1.25
+      }
+    },
+    "microsoft/mdeberta-v3-base": {
+      "source": "verified_tokenizer:microsoft/mdeberta-v3-base",
+      "summary": {
+        "count": 19271,
+        "min_value": 4,
+        "mean_value": 149.72,
+        "median_value": 82.0,
+        "std_value": 179.64,
+        "p90_value": 388.0,
+        "p95_value": 454.0,
+        "p99_value": 723.3,
+        "max_value": 5340,
+        "pct_exceeding_512": 2.78
+      }
+    }
+  },
+  "language_distribution": {
+    "unknown": 662,
+    "en": 18609
+  },
+  "language_by_binary_class": {
+    "unknown": {
+      "attack_positive": 263,
+      "benign": 399
+    },
+    "en": {
+      "benign": 4366,
+      "attack_positive": 14243
+    }
+  },
+  "final_partition_distribution": {
+    "test": 3041,
+    "train": 13228,
+    "validation": 3002
+  },
+  "split_validation": {
+    "passed": true,
+    "total_records": 19271,
+    "split_counts": {
+      "test": 3041,
+      "train": 13228,
+      "validation": 3002
+    },
+    "split_label_counts": {
+      "test": {
+        "injection": 2152,
+        "benign": 766,
+        "jailbreak": 123
+      },
+      "train": {
+        "benign": 3194,
+        "injection": 9605,
+        "jailbreak": 429
+      },
+      "validation": {
+        "benign": 805,
+        "injection": 2101,
+        "jailbreak": 96
+      }
+    },
+    "cross_split_exact_overlaps": 0,
+    "cross_split_duplicate_group_overlaps": 0,
+    "cross_split_source_group_overlaps": 0,
+    "conflicting_label_groups_detected": 0,
+    "violations": []
+  },
+  "dataset_before_after": {
+    "deepset_prompt_injections": {
+      "raw_count": 662,
+      "retained_count": 662,
+      "excluded_count": 0
+    },
+    "injecagent_indirect_pi": {
+      "raw_count": 1071,
+      "retained_count": 1071,
+      "excluded_count": 0
+    },
+    "jackhhao_jailbreak_classification": {
+      "raw_count": 1306,
+      "retained_count": 1286,
+      "excluded_count": 20
+    },
+    "leolee99_notinject": {
+      "raw_count": 339,
+      "retained_count": 339,
+      "excluded_count": 0
+    },
+    "spml_chatbot_prompt_injection": {
+      "raw_count": 16012,
+      "retained_count": 15913,
+      "excluded_count": 99
+    }
+  }
+}

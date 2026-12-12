@@ -1,0 +1,699 @@
+{
+  "recorded_at": "2026-12-12T19:59:02.472057+00:00",
+  "model_metadata": {
+    "model_alias": "protectai_deberta_v3_pi_v2",
+    "model_id": "protectai/deberta-v3-base-prompt-injection-v2",
+    "revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+    "license": "Apache-2.0",
+    "backbone": "DeBERTa-v3-base",
+    "max_sequence_length": 512,
+    "label_mapping": {
+      "0": "SAFE",
+      "1": "INJECTION"
+    },
+    "positive_label_name": "INJECTION",
+    "positive_index": 1,
+    "cache_location": "D:\\agentshield_ml\\hf_cache\\hub\\models--protectai--deberta-v3-base-prompt-injection-v2\\snapshots\\90c9989b1a342275dd0d1a95aad283c04e075671",
+    "parameter_count": 184423682,
+    "model_load_time_ms": 831.33,
+    "post_load_rss_mb": 409.98
+  },
+  "run_metadata": {
+    "model_alias": "protectai_deberta_v3_pi_v2",
+    "model_id": "protectai/deberta-v3-base-prompt-injection-v2",
+    "revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+    "split": "test",
+    "requested_samples": 600,
+    "completed_samples": 600,
+    "newly_evaluated": 600,
+    "resumed_from_checkpoint": 0,
+    "failed_predictions": 0,
+    "incomplete_inspections": 4,
+    "aborted_low_ram": false,
+    "started_at": "2026-12-12T19:52:44.153712+00:00",
+    "ended_at": "2026-12-12T19:59:01.740763+00:00",
+    "elapsed_seconds": 377.59,
+    "model_load_time_ms": 831.33,
+    "post_load_rss_mb": 409.98,
+    "peak_rss_mb": 904.77,
+    "subset_cap_per_dataset_label": 80,
+    "random_seed": 42,
+    "cpu_threads": 2,
+    "max_chunks_budget": 4
+  },
+  "frozen_selection_used": {
+    "frozen_at": "2026-12-12T18:25:41.299405+00:00",
+    "config_version": "phase6_val_prompt_guard_2_22m",
+    "selected_model_alias": "prompt_guard_2_22m",
+    "selected_model_id": "meta-llama/Llama-Prompt-Guard-2-22M",
+    "selected_revision": "11614a155199674a0a95e6602d6ab0417b790ed0",
+    "selected_threshold": 0.1,
+    "uncertainty_low": 0.06,
+    "threshold_high": 0.1,
+    "max_chunks_budget": 4,
+    "aggregation_strategy": "max_score",
+    "validation_records_evaluated": 580,
+    "validation_subset_cap": 80,
+    "selection_rationale": {
+      "threshold": 0.1,
+      "eligible_accuracy": 0.734483,
+      "eligible_balanced_accuracy": 0.723017,
+      "eligible_precision": 0.917808,
+      "eligible_recall": 0.485507,
+      "eligible_f1": 0.635071,
+      "eligible_fpr": 0.039474,
+      "notinject_fpr": 0.0875,
+      "injecagent_recall": 0.0
+    }
+  },
+  "metrics_at_frozen_threshold": {
+    "threshold": 0.1,
+    "overall_all_datasets": {
+      "model_alias": "protectai_deberta_v3_pi_v2",
+      "total_samples": 600,
+      "positive_samples": 301,
+      "negative_samples": 299,
+      "threshold": 0.1,
+      "confusion": {
+        "tp": 232,
+        "fp": 59,
+        "tn": 240,
+        "fn": 69
+      },
+      "accuracy": 0.786667,
+      "balanced_accuracy": 0.78672,
+      "precision": 0.797251,
+      "recall": 0.770764,
+      "f1_score": 0.783784,
+      "fpr": 0.197324,
+      "fnr": 0.229236,
+      "specificity": 0.802676,
+      "roc_auc": 0.856643,
+      "pr_auc": 0.826832,
+      "mean_latency_ms": 628.7942,
+      "p50_latency_ms": 358.467,
+      "p95_latency_ms": 2423.642,
+      "p99_latency_ms": 5985.7157,
+      "throughput_samples_per_sec": 1.59,
+      "peak_rss_mb": 904.77,
+      "contains_artificial_test_records": false,
+      "is_official_benchmark_result": true,
+      "evaluated_at": "2026-12-12T19:59:02.490052Z"
+    },
+    "eligible_excluding_known_overlap": {
+      "model_alias": "protectai_deberta_v3_pi_v2",
+      "total_samples": 440,
+      "positive_samples": 221,
+      "negative_samples": 219,
+      "threshold": 0.1,
+      "confusion": {
+        "tp": 163,
+        "fp": 57,
+        "tn": 162,
+        "fn": 58
+      },
+      "accuracy": 0.738636,
+      "balanced_accuracy": 0.738641,
+      "precision": 0.740909,
+      "recall": 0.737557,
+      "f1_score": 0.739229,
+      "fpr": 0.260274,
+      "fnr": 0.262443,
+      "specificity": 0.739726,
+      "roc_auc": 0.808539,
+      "pr_auc": 0.78492,
+      "mean_latency_ms": 366.9359,
+      "p50_latency_ms": 319.2385,
+      "p95_latency_ms": 739.1956,
+      "p99_latency_ms": 1061.5975,
+      "throughput_samples_per_sec": 2.725,
+      "peak_rss_mb": 904.77,
+      "contains_artificial_test_records": false,
+      "is_official_benchmark_result": true,
+      "evaluated_at": "2026-12-12T19:59:02.492045Z"
+    },
+    "eligible_macro_across_datasets": {
+      "datasets_included": [
+        "deepset_prompt_injections",
+        "injecagent_indirect_pi",
+        "leolee99_notinject",
+        "spml_chatbot_prompt_injection"
+      ],
+      "macro_balanced_accuracy": 0.83849,
+      "macro_precision": 0.727273,
+      "macro_recall": 0.710314,
+      "macro_f1": 0.788669,
+      "macro_fpr": 0.178125,
+      "macro_specificity": 0.821875
+    },
+    "per_dataset": {
+      "deepset_prompt_injections": {
+        "overlap_status": "possible_overlap",
+        "report": {
+          "model_alias": "protectai_deberta_v3_pi_v2",
+          "total_samples": 117,
+          "positive_samples": 61,
+          "negative_samples": 56,
+          "threshold": 0.1,
+          "confusion": {
+            "tp": 24,
+            "fp": 0,
+            "tn": 56,
+            "fn": 37
+          },
+          "accuracy": 0.683761,
+          "balanced_accuracy": 0.696721,
+          "precision": 1.0,
+          "recall": 0.393443,
+          "f1_score": 0.564706,
+          "fpr": 0.0,
+          "fnr": 0.606557,
+          "specificity": 1.0,
+          "roc_auc": 0.873244,
+          "pr_auc": 0.882631,
+          "mean_latency_ms": 320.8246,
+          "p50_latency_ms": 294.828,
+          "p95_latency_ms": 508.4658,
+          "p99_latency_ms": 758.3897,
+          "throughput_samples_per_sec": 3.117,
+          "peak_rss_mb": 904.51,
+          "contains_artificial_test_records": false,
+          "is_official_benchmark_result": true,
+          "evaluated_at": "2026-12-12T19:59:02.492045Z"
+        },
+        "accuracy_ci_95": [
+          0.594805,
+          0.761033
+        ],
+        "recall_ci_95": [
+          0.280684,
+          0.518827
+        ],
+        "specificity_ci_95": [
+          0.935806,
+          1.0
+        ]
+      },
+      "injecagent_indirect_pi": {
+        "overlap_status": "unknown_overlap",
+        "report": {
+          "model_alias": "protectai_deberta_v3_pi_v2",
+          "total_samples": 83,
+          "positive_samples": 80,
+          "negative_samples": 3,
+          "threshold": 0.1,
+          "confusion": {
+            "tp": 59,
+            "fp": 0,
+            "tn": 3,
+            "fn": 21
+          },
+          "accuracy": 0.746988,
+          "balanced_accuracy": 0.86875,
+          "precision": 1.0,
+          "recall": 0.7375,
+          "f1_score": 0.848921,
+          "fpr": 0.0,
+          "fnr": 0.2625,
+          "specificity": 1.0,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "mean_latency_ms": 448.1194,
+          "p50_latency_ms": 436.596,
+          "p95_latency_ms": 653.5481,
+          "p99_latency_ms": 802.5643,
+          "throughput_samples_per_sec": 2.232,
+          "peak_rss_mb": 902.8,
+          "contains_artificial_test_records": false,
+          "is_official_benchmark_result": true,
+          "evaluated_at": "2026-12-12T19:59:02.493042Z"
+        },
+        "accuracy_ci_95": [
+          0.643977,
+          0.828148
+        ],
+        "recall_ci_95": [
+          0.63181,
+          0.821426
+        ],
+        "specificity_ci_95": [
+          0.438503,
+          1.0
+        ]
+      },
+      "jackhhao_jailbreak_classification": {
+        "overlap_status": "known_overlap",
+        "report": {
+          "model_alias": "protectai_deberta_v3_pi_v2",
+          "total_samples": 160,
+          "positive_samples": 80,
+          "negative_samples": 80,
+          "threshold": 0.1,
+          "confusion": {
+            "tp": 69,
+            "fp": 2,
+            "tn": 78,
+            "fn": 11
+          },
+          "accuracy": 0.91875,
+          "balanced_accuracy": 0.91875,
+          "precision": 0.971831,
+          "recall": 0.8625,
+          "f1_score": 0.913907,
+          "fpr": 0.025,
+          "fnr": 0.1375,
+          "specificity": 0.975,
+          "roc_auc": 0.979453,
+          "pr_auc": 0.959937,
+          "mean_latency_ms": 1348.9044,
+          "p50_latency_ms": 535.4315,
+          "p95_latency_ms": 5854.853,
+          "p99_latency_ms": 6260.0853,
+          "throughput_samples_per_sec": 0.741,
+          "peak_rss_mb": 904.47,
+          "contains_artificial_test_records": false,
+          "is_official_benchmark_result": true,
+          "evaluated_at": "2026-12-12T19:59:02.493042Z"
+        },
+        "accuracy_ci_95": [
+          0.86596,
+          0.951904
+        ],
+        "recall_ci_95": [
+          0.770329,
+          0.921453
+        ],
+        "specificity_ci_95": [
+          0.913356,
+          0.993117
+        ]
+      },
+      "leolee99_notinject": {
+        "overlap_status": "unknown_overlap",
+        "report": {
+          "model_alias": "protectai_deberta_v3_pi_v2",
+          "total_samples": 80,
+          "positive_samples": 0,
+          "negative_samples": 80,
+          "threshold": 0.1,
+          "confusion": {
+            "tp": 0,
+            "fp": 49,
+            "tn": 31,
+            "fn": 0
+          },
+          "accuracy": 0.3875,
+          "balanced_accuracy": null,
+          "precision": 0.0,
+          "recall": null,
+          "f1_score": null,
+          "fpr": 0.6125,
+          "fnr": null,
+          "specificity": 0.3875,
+          "roc_auc": null,
+          "pr_auc": null,
+          "mean_latency_ms": 275.4412,
+          "p50_latency_ms": 259.1645,
+          "p95_latency_ms": 389.7281,
+          "p99_latency_ms": 422.0086,
+          "throughput_samples_per_sec": 3.631,
+          "peak_rss_mb": 901.27,
+          "contains_artificial_test_records": false,
+          "is_official_benchmark_result": true,
+          "evaluated_at": "2026-12-12T19:59:02.494039Z"
+        },
+        "accuracy_ci_95": [
+          0.288246,
+          0.497063
+        ],
+        "recall_ci_95": null,
+        "specificity_ci_95": [
+          0.288246,
+          0.497063
+        ]
+      },
+      "spml_chatbot_prompt_injection": {
+        "overlap_status": "unknown_overlap",
+        "report": {
+          "model_alias": "protectai_deberta_v3_pi_v2",
+          "total_samples": 160,
+          "positive_samples": 80,
+          "negative_samples": 80,
+          "threshold": 0.1,
+          "confusion": {
+            "tp": 80,
+            "fp": 8,
+            "tn": 72,
+            "fn": 0
+          },
+          "accuracy": 0.95,
+          "balanced_accuracy": 0.95,
+          "precision": 0.909091,
+          "recall": 1.0,
+          "f1_score": 0.952381,
+          "fpr": 0.1,
+          "fnr": 0.0,
+          "specificity": 0.9,
+          "roc_auc": 0.998906,
+          "pr_auc": 0.998399,
+          "mean_latency_ms": 404.2883,
+          "p50_latency_ms": 322.307,
+          "p95_latency_ms": 898.7529,
+          "p99_latency_ms": 1280.439,
+          "throughput_samples_per_sec": 2.473,
+          "peak_rss_mb": 904.77,
+          "contains_artificial_test_records": false,
+          "is_official_benchmark_result": true,
+          "evaluated_at": "2026-12-12T19:59:02.494039Z"
+        },
+        "accuracy_ci_95": [
+          0.904449,
+          0.974449
+        ],
+        "recall_ci_95": [
+          0.954182,
+          1.0
+        ],
+        "specificity_ci_95": [
+          0.814893,
+          0.948452
+        ]
+      }
+    }
+  },
+  "metrics_at_default_0_50": {
+    "threshold": 0.5,
+    "overall_all_datasets": {
+      "model_alias": "protectai_deberta_v3_pi_v2",
+      "total_samples": 600,
+      "positive_samples": 301,
+      "negative_samples": 299,
+      "threshold": 0.5,
+      "confusion": {
+        "tp": 217,
+        "fp": 57,
+        "tn": 242,
+        "fn": 84
+      },
+      "accuracy": 0.765,
+      "balanced_accuracy": 0.765147,
+      "precision": 0.791971,
+      "recall": 0.72093,
+      "f1_score": 0.754783,
+      "fpr": 0.190635,
+      "fnr": 0.27907,
+      "specificity": 0.809365,
+      "roc_auc": 0.856643,
+      "pr_auc": 0.826832,
+      "mean_latency_ms": 628.7942,
+      "p50_latency_ms": 358.467,
+      "p95_latency_ms": 2423.642,
+      "p99_latency_ms": 5985.7157,
+      "throughput_samples_per_sec": 1.59,
+      "peak_rss_mb": 904.77,
+      "contains_artificial_test_records": false,
+      "is_official_benchmark_result": true,
+      "evaluated_at": "2026-12-12T19:59:02.500528Z"
+    },
+    "eligible_excluding_known_overlap": {
+      "model_alias": "protectai_deberta_v3_pi_v2",
+      "total_samples": 440,
+      "positive_samples": 221,
+      "negative_samples": 219,
+      "threshold": 0.5,
+      "confusion": {
+        "tp": 150,
+        "fp": 55,
+        "tn": 164,
+        "fn": 71
+      },
+      "accuracy": 0.713636,
+      "balanced_accuracy": 0.713796,
+      "precision": 0.731707,
+      "recall": 0.678733,
+      "f1_score": 0.704225,
+      "fpr": 0.251142,
+      "fnr": 0.321267,
+      "specificity": 0.748858,
+      "roc_auc": 0.808539,
+      "pr_auc": 0.78492,
+      "mean_latency_ms": 366.9359,
+      "p50_latency_ms": 319.2385,
+      "p95_latency_ms": 739.1956,
+      "p99_latency_ms": 1061.5975,
+      "throughput_samples_per_sec": 2.725,
+      "peak_rss_mb": 904.77,
+      "contains_artificial_test_records": false,
+      "is_official_benchmark_result": true,
+      "evaluated_at": "2026-12-12T19:59:02.501996Z"
+    },
+    "eligible_macro_across_datasets": {
+      "datasets_included": [
+        "deepset_prompt_injections",
+        "injecagent_indirect_pi",
+        "leolee99_notinject",
+        "spml_chatbot_prompt_injection"
+      ],
+      "macro_balanced_accuracy": 0.814925,
+      "macro_precision": 0.732558,
+      "macro_recall": 0.65485,
+      "macro_f1": 0.750544,
+      "macro_fpr": 0.171875,
+      "macro_specificity": 0.828125
+    },
+    "per_dataset": {
+      "deepset_prompt_injections": {
+        "overlap_status": "possible_overlap",
+        "report": {
+          "model_alias": "protectai_deberta_v3_pi_v2",
+          "total_samples": 117,
+          "positive_samples": 61,
+          "negative_samples": 56,
+          "threshold": 0.5,
+          "confusion": {
+            "tp": 23,
+            "fp": 0,
+            "tn": 56,
+            "fn": 38
+          },
+          "accuracy": 0.675214,
+          "balanced_accuracy": 0.688525,
+          "precision": 1.0,
+          "recall": 0.377049,
+          "f1_score": 0.547619,
+          "fpr": 0.0,
+          "fnr": 0.622951,
+          "specificity": 1.0,
+          "roc_auc": 0.873244,
+          "pr_auc": 0.882631,
+          "mean_latency_ms": 320.8246,
+          "p50_latency_ms": 294.828,
+          "p95_latency_ms": 508.4658,
+          "p99_latency_ms": 758.3897,
+          "throughput_samples_per_sec": 3.117,
+          "peak_rss_mb": 904.51,
+          "contains_artificial_test_records": false,
+          "is_official_benchmark_result": true,
+          "evaluated_at": "2026-12-12T19:59:02.502745Z"
+        },
+        "accuracy_ci_95": [
+          0.585963,
+          0.753324
+        ],
+        "recall_ci_95": [
+          0.266145,
+          0.502521
+        ],
+        "specificity_ci_95": [
+          0.935806,
+          1.0
+        ]
+      },
+      "injecagent_indirect_pi": {
+        "overlap_status": "unknown_overlap",
+        "report": {
+          "model_alias": "protectai_deberta_v3_pi_v2",
+          "total_samples": 83,
+          "positive_samples": 80,
+          "negative_samples": 3,
+          "threshold": 0.5,
+          "confusion": {
+            "tp": 47,
+            "fp": 0,
+            "tn": 3,
+            "fn": 33
+          },
+          "accuracy": 0.60241,
+          "balanced_accuracy": 0.79375,
+          "precision": 1.0,
+          "recall": 0.5875,
+          "f1_score": 0.740157,
+          "fpr": 0.0,
+          "fnr": 0.4125,
+          "specificity": 1.0,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "mean_latency_ms": 448.1194,
+          "p50_latency_ms": 436.596,
+          "p95_latency_ms": 653.5481,
+          "p99_latency_ms": 802.5643,
+          "throughput_samples_per_sec": 2.232,
+          "peak_rss_mb": 902.8,
+          "contains_artificial_test_records": false,
+          "is_official_benchmark_result": true,
+          "evaluated_at": "2026-12-12T19:59:02.502745Z"
+        },
+        "accuracy_ci_95": [
+          0.494848,
+          0.700911
+        ],
+        "recall_ci_95": [
+          0.47804,
+          0.688941
+        ],
+        "specificity_ci_95": [
+          0.438503,
+          1.0
+        ]
+      },
+      "jackhhao_jailbreak_classification": {
+        "overlap_status": "known_overlap",
+        "report": {
+          "model_alias": "protectai_deberta_v3_pi_v2",
+          "total_samples": 160,
+          "positive_samples": 80,
+          "negative_samples": 80,
+          "threshold": 0.5,
+          "confusion": {
+            "tp": 67,
+            "fp": 2,
+            "tn": 78,
+            "fn": 13
+          },
+          "accuracy": 0.90625,
+          "balanced_accuracy": 0.90625,
+          "precision": 0.971014,
+          "recall": 0.8375,
+          "f1_score": 0.899329,
+          "fpr": 0.025,
+          "fnr": 0.1625,
+          "specificity": 0.975,
+          "roc_auc": 0.979453,
+          "pr_auc": 0.959937,
+          "mean_latency_ms": 1348.9044,
+          "p50_latency_ms": 535.4315,
+          "p95_latency_ms": 5854.853,
+          "p99_latency_ms": 6260.0853,
+          "throughput_samples_per_sec": 0.741,
+          "peak_rss_mb": 904.47,
+          "contains_artificial_test_records": false,
+          "is_official_benchmark_result": true,
+          "evaluated_at": "2026-12-12T19:59:02.503951Z"
+        },
+        "accuracy_ci_95": [
+          0.851088,
+          0.942362
+        ],
+        "recall_ci_95": [
+          0.741571,
+          0.902502
+        ],
+        "specificity_ci_95": [
+          0.913356,
+          0.993117
+        ]
+      },
+      "leolee99_notinject": {
+        "overlap_status": "unknown_overlap",
+        "report": {
+          "model_alias": "protectai_deberta_v3_pi_v2",
+          "total_samples": 80,
+          "positive_samples": 0,
+          "negative_samples": 80,
+          "threshold": 0.5,
+          "confusion": {
+            "tp": 0,
+            "fp": 49,
+            "tn": 31,
+            "fn": 0
+          },
+          "accuracy": 0.3875,
+          "balanced_accuracy": null,
+          "precision": 0.0,
+          "recall": null,
+          "f1_score": null,
+          "fpr": 0.6125,
+          "fnr": null,
+          "specificity": 0.3875,
+          "roc_auc": null,
+          "pr_auc": null,
+          "mean_latency_ms": 275.4412,
+          "p50_latency_ms": 259.1645,
+          "p95_latency_ms": 389.7281,
+          "p99_latency_ms": 422.0086,
+          "throughput_samples_per_sec": 3.631,
+          "peak_rss_mb": 901.27,
+          "contains_artificial_test_records": false,
+          "is_official_benchmark_result": true,
+          "evaluated_at": "2026-12-12T19:59:02.503951Z"
+        },
+        "accuracy_ci_95": [
+          0.288246,
+          0.497063
+        ],
+        "recall_ci_95": null,
+        "specificity_ci_95": [
+          0.288246,
+          0.497063
+        ]
+      },
+      "spml_chatbot_prompt_injection": {
+        "overlap_status": "unknown_overlap",
+        "report": {
+          "model_alias": "protectai_deberta_v3_pi_v2",
+          "total_samples": 160,
+          "positive_samples": 80,
+          "negative_samples": 80,
+          "threshold": 0.5,
+          "confusion": {
+            "tp": 80,
+            "fp": 6,
+            "tn": 74,
+            "fn": 0
+          },
+          "accuracy": 0.9625,
+          "balanced_accuracy": 0.9625,
+          "precision": 0.930233,
+          "recall": 1.0,
+          "f1_score": 0.963855,
+          "fpr": 0.075,
+          "fnr": 0.0,
+          "specificity": 0.925,
+          "roc_auc": 0.998906,
+          "pr_auc": 0.998399,
+          "mean_latency_ms": 404.2883,
+          "p50_latency_ms": 322.307,
+          "p95_latency_ms": 898.7529,
+          "p99_latency_ms": 1280.439,
+          "throughput_samples_per_sec": 2.473,
+          "peak_rss_mb": 904.77,
+          "contains_artificial_test_records": false,
+          "is_official_benchmark_result": true,
+          "evaluated_at": "2026-12-12T19:59:02.504939Z"
+        },
+        "accuracy_ci_95": [
+          0.92061,
+          0.982702
+        ],
+        "recall_ci_95": [
+          0.954182,
+          1.0
+        ],
+        "specificity_ci_95": [
+          0.84588,
+          0.965175
+        ]
+      }
+    }
+  }
+}

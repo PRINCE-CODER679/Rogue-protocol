@@ -1,0 +1,73 @@
+{
+  "frozen_at": "2026-12-12T20:28:01.249791+00:00",
+  "models_evaluated": [
+    "prompt_guard_2_22m",
+    "prompt_guard_2_86m",
+    "protectai_deberta_v3_pi_v2"
+  ],
+  "models_deferred_or_unavailable": [],
+  "single_model_thresholds": {
+    "prompt_guard_2_22m": 0.1,
+    "prompt_guard_2_86m": 0.1,
+    "protectai_deberta_v3_pi_v2": 0.1
+  },
+  "ml4_adaptive_2model_frozen": {
+    "stage1_alias": "prompt_guard_2_86m",
+    "stage2_alias": "protectai_deberta_v3_pi_v2",
+    "stage3_alias": null,
+    "stage1_unc_low": 0.001,
+    "stage1_thr_high": 0.25,
+    "stage2_unc_low": 0.001,
+    "stage2_thr_high": 0.1,
+    "stage3_thr_high": 0.5,
+    "final_thr": 0.1,
+    "escalate_on_non_english": false,
+    "stage3_escalate_on_uncertainty": false,
+    "stage3_exclude_non_english": false,
+    "combination_policy": "stage2_override",
+    "stage1_weight": 1.0,
+    "stage2_weight": 1.5,
+    "stage3_weight": 1.5
+  },
+  "ml5_adaptive_3model_frozen": {
+    "stage1_alias": "prompt_guard_2_22m",
+    "stage2_alias": "prompt_guard_2_86m",
+    "stage3_alias": "protectai_deberta_v3_pi_v2",
+    "stage1_unc_low": 0.0005,
+    "stage1_thr_high": 0.85,
+    "stage2_unc_low": 0.001,
+    "stage2_thr_high": 0.1,
+    "stage3_thr_high": 0.1,
+    "final_thr": 0.1,
+    "escalate_on_non_english": true,
+    "stage3_escalate_on_uncertainty": true,
+    "stage3_exclude_non_english": true,
+    "combination_policy": "stage2_override",
+    "stage1_weight": 1.0,
+    "stage2_weight": 1.5,
+    "stage3_weight": 1.5
+  },
+  "selected_runtime_winner": {
+    "config_id": "ML-4_Adaptive_2Model",
+    "validation_composite_score": 0.841113,
+    "validation_mean_latency_ms": 865.787,
+    "params": {
+      "stage1_alias": "prompt_guard_2_86m",
+      "stage2_alias": "protectai_deberta_v3_pi_v2",
+      "stage3_alias": null,
+      "stage1_unc_low": 0.001,
+      "stage1_thr_high": 0.25,
+      "stage2_unc_low": 0.001,
+      "stage2_thr_high": 0.1,
+      "stage3_thr_high": 0.5,
+      "final_thr": 0.1,
+      "escalate_on_non_english": false,
+      "stage3_escalate_on_uncertainty": false,
+      "stage3_exclude_non_english": false,
+      "combination_policy": "stage2_override",
+      "stage1_weight": 1.0,
+      "stage2_weight": 1.5,
+      "stage3_weight": 1.5
+    }
+  }
+}

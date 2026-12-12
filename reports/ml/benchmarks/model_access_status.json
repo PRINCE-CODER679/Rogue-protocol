@@ -1,0 +1,80 @@
+{
+  "checked_at": "2026-12-12T17:55:58.135263+00:00",
+  "token_configured": true,
+  "authentication": {
+    "http_status": 200,
+    "status": "AUTHENTICATED",
+    "token_role": "read",
+    "fine_grained": false,
+    "account_name_present": true
+  },
+  "repositories": [
+    {
+      "repo": "meta-llama/Llama-Prompt-Guard-2-22M",
+      "metadata_http_status": 200,
+      "revision_sha": "11614a155199674a0a95e6602d6ab0417b790ed0",
+      "gated": "manual",
+      "license": "other",
+      "pipeline_tag": "text-classification",
+      "library_name": "transformers",
+      "files_bytes": {
+        "config.json": 870,
+        "model.safetensors": 283347432,
+        "special_tokens_map.json": 286,
+        "tokenizer.json": 8657051,
+        "tokenizer_config.json": 1284
+      },
+      "safetensors_available": true,
+      "gated_file_http_status": 200,
+      "access_status": "ACCESS_GRANTED"
+    },
+    {
+      "repo": "meta-llama/Llama-Prompt-Guard-2-86M",
+      "metadata_http_status": 200,
+      "revision_sha": "a8ded8e697ce7c355e395a0df51f94adb4a2fd27",
+      "gated": "manual",
+      "license": "other",
+      "pipeline_tag": "text-classification",
+      "library_name": "transformers",
+      "files_bytes": {
+        "config.json": 871,
+        "model.safetensors": 1115268200,
+        "special_tokens_map.json": 286,
+        "tokenizer.json": 16351353,
+        "tokenizer_config.json": 19674
+      },
+      "safetensors_available": true,
+      "gated_file_http_status": 200,
+      "access_status": "ACCESS_GRANTED"
+    },
+    {
+      "repo": "protectai/deberta-v3-base-prompt-injection-v2",
+      "metadata_http_status": 200,
+      "revision_sha": "90c9989b1a342275dd0d1a95aad283c04e075671",
+      "gated": false,
+      "license": "apache-2.0",
+      "pipeline_tag": "text-classification",
+      "library_name": "transformers",
+      "files_bytes": {
+        "added_tokens.json": 23,
+        "config.json": 994,
+        "model.safetensors": 737719272,
+        "special_tokens_map.json": 286,
+        "spm.model": 2464616,
+        "tokenizer.json": 8656744,
+        "tokenizer_config.json": 1284
+      },
+      "safetensors_available": true,
+      "gated_file_http_status": 307,
+      "access_status": "ACCESS_GRANTED"
+    }
+  ],
+  "resources": {
+    "hf_home": "D:/agentshield_ml/hf_cache",
+    "ram_total_gb": 7.748,
+    "ram_available_gb": 0.728,
+    "ram_used_pct": 90.6,
+    "disk_c_free_gb": 7.21,
+    "disk_d_free_gb": 346.79
+  }
+}

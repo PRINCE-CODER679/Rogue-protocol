@@ -1,0 +1,6 @@
+dataset_id,raw_count,retained_count,excluded_count,benign,attack
+deepset_prompt_injections,662,662,0,399,263
+injecagent_indirect_pi,1071,1071,0,17,1054
+jackhhao_jailbreak_classification,1306,1286,20,638,648
+leolee99_notinject,339,339,0,339,0
+spml_chatbot_prompt_injection,16012,15913,99,3372,12541

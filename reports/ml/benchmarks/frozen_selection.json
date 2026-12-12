@@ -1,0 +1,25 @@
+{
+  "frozen_at": "2026-12-12T18:25:41.299405+00:00",
+  "config_version": "phase6_val_prompt_guard_2_22m",
+  "selected_model_alias": "prompt_guard_2_22m",
+  "selected_model_id": "meta-llama/Llama-Prompt-Guard-2-22M",
+  "selected_revision": "11614a155199674a0a95e6602d6ab0417b790ed0",
+  "selected_threshold": 0.1,
+  "uncertainty_low": 0.06,
+  "threshold_high": 0.1,
+  "max_chunks_budget": 4,
+  "aggregation_strategy": "max_score",
+  "validation_records_evaluated": 580,
+  "validation_subset_cap": 80,
+  "selection_rationale": {
+    "threshold": 0.1,
+    "eligible_accuracy": 0.734483,
+    "eligible_balanced_accuracy": 0.723017,
+    "eligible_precision": 0.917808,
+    "eligible_recall": 0.485507,
+    "eligible_f1": 0.635071,
+    "eligible_fpr": 0.039474,
+    "notinject_fpr": 0.0875,
+    "injecagent_recall": 0.0
+  }
+}

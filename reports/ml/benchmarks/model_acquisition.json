@@ -1,0 +1,157 @@
+[
+  {
+    "alias": "prompt_guard_2_22m",
+    "repo_id": "meta-llama/Llama-Prompt-Guard-2-22M",
+    "revision": "11614a155199674a0a95e6602d6ab0417b790ed0",
+    "license": "Llama 4 Community License (gated, manual approval)",
+    "gated": true,
+    "started_at": "2026-12-12T16:11:25.395380+00:00",
+    "status": "downloaded",
+    "snapshot_dir": "D:\\agentshield_ml\\hf_cache\\hub\\models--meta-llama--Llama-Prompt-Guard-2-22M\\snapshots\\11614a155199674a0a95e6602d6ab0417b790ed0",
+    "files": {
+      "README.md": {
+        "bytes": 19046,
+        "sha256": null
+      },
+      "config.json": {
+        "bytes": 870,
+        "sha256": null
+      },
+      "model.safetensors": {
+        "bytes": 283347432,
+        "sha256": "5120e30bcd536ce285345d9ec104bea6bd6e8f94365b99a340c764f417ea5fa1"
+      },
+      "special_tokens_map.json": {
+        "bytes": 286,
+        "sha256": null
+      },
+      "tokenizer.json": {
+        "bytes": 8657051,
+        "sha256": null
+      },
+      "tokenizer_config.json": {
+        "bytes": 1284,
+        "sha256": null
+      }
+    },
+    "total_bytes": 292025969,
+    "architectures": [
+      "DebertaV2ForSequenceClassification"
+    ],
+    "model_type": "deberta-v2",
+    "id2label": null,
+    "max_position_embeddings": 512,
+    "hidden_size": 384,
+    "num_hidden_layers": 12,
+    "vocab_size": 128100,
+    "weight_format": "safetensors",
+    "download_seconds": 2.71
+  },
+  {
+    "alias": "prompt_guard_2_86m",
+    "repo_id": "meta-llama/Llama-Prompt-Guard-2-86M",
+    "revision": "a8ded8e697ce7c355e395a0df51f94adb4a2fd27",
+    "license": "Llama 4 Community License (gated, manual approval)",
+    "gated": true,
+    "started_at": "2026-12-12T19:28:05.711347+00:00",
+    "status": "downloaded",
+    "snapshot_dir": "D:\\agentshield_ml\\hf_cache\\hub\\models--meta-llama--Llama-Prompt-Guard-2-86M\\snapshots\\a8ded8e697ce7c355e395a0df51f94adb4a2fd27",
+    "files": {
+      "README.md": {
+        "bytes": 19046,
+        "sha256": null
+      },
+      "config.json": {
+        "bytes": 871,
+        "sha256": null
+      },
+      "model.safetensors": {
+        "bytes": 1115268200,
+        "sha256": "e72017dbbe89c1232dcbc4a74ce0c389db5b468c42afd05850347b2a8c5f6b09"
+      },
+      "special_tokens_map.json": {
+        "bytes": 286,
+        "sha256": null
+      },
+      "tokenizer.json": {
+        "bytes": 16351353,
+        "sha256": null
+      },
+      "tokenizer_config.json": {
+        "bytes": 19674,
+        "sha256": null
+      }
+    },
+    "total_bytes": 1131659430,
+    "architectures": [
+      "DebertaV2ForSequenceClassification"
+    ],
+    "model_type": "deberta-v2",
+    "id2label": null,
+    "max_position_embeddings": 512,
+    "hidden_size": 768,
+    "num_hidden_layers": 12,
+    "vocab_size": 251000,
+    "weight_format": "safetensors",
+    "download_seconds": 685.65
+  },
+  {
+    "alias": "protectai_deberta_v3_pi_v2",
+    "repo_id": "protectai/deberta-v3-base-prompt-injection-v2",
+    "revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+    "license": "Apache-2.0",
+    "gated": false,
+    "started_at": "2026-12-12T19:27:09.741221+00:00",
+    "status": "downloaded",
+    "snapshot_dir": "D:\\agentshield_ml\\hf_cache\\hub\\models--protectai--deberta-v3-base-prompt-injection-v2\\snapshots\\90c9989b1a342275dd0d1a95aad283c04e075671",
+    "files": {
+      "README.md": {
+        "bytes": 6327,
+        "sha256": null
+      },
+      "added_tokens.json": {
+        "bytes": 23,
+        "sha256": null
+      },
+      "config.json": {
+        "bytes": 994,
+        "sha256": null
+      },
+      "model.safetensors": {
+        "bytes": 737719272,
+        "sha256": "6521cb8d0ac08148c81464899c424e6148fcc62befa371089fa4061d8b6e0424"
+      },
+      "special_tokens_map.json": {
+        "bytes": 286,
+        "sha256": null
+      },
+      "spm.model": {
+        "bytes": 2464616,
+        "sha256": null
+      },
+      "tokenizer.json": {
+        "bytes": 8656744,
+        "sha256": null
+      },
+      "tokenizer_config.json": {
+        "bytes": 1284,
+        "sha256": null
+      }
+    },
+    "total_bytes": 748849546,
+    "architectures": [
+      "DebertaV2ForSequenceClassification"
+    ],
+    "model_type": "deberta-v2",
+    "id2label": {
+      "0": "SAFE",
+      "1": "INJECTION"
+    },
+    "max_position_embeddings": 512,
+    "hidden_size": 768,
+    "num_hidden_layers": 12,
+    "vocab_size": 128100,
+    "weight_format": "safetensors",
+    "download_seconds": 44.3
+  }
+]
