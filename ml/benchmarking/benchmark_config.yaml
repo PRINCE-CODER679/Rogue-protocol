@@ -1,0 +1,73 @@
+benchmark_version: "1.0.0"
+phase: "Phase 5 Design -> Phase 6 Execution"
+hardware_constraints:
+  device: "cpu"
+  cpu_threads: 4
+  load_one_model_at_a_time: true
+  max_batch_size_cpu: 8
+  ram_limit_gb: 7.75
+
+evaluation_governance:
+  calibration_split: "validation"
+  final_evaluation_split: "test"
+  never_tune_on_test_split: true
+  random_seed: 42
+  exclude_contaminated_datasets_for_model:
+    protectai_deberta_v3_pi_v2:
+      - "jackhhao_jailbreak_classification"
+
+models:
+  - alias: "prompt_guard_2_22m"
+    model_id: "meta-llama/Llama-Prompt-Guard-2-22M"
+    architecture: "DebertaV2ForSequenceClassification (DeBERTa-v3-xsmall)"
+    max_sequence_length: 512
+    chunk_stride: 256
+    positive_class_label: "MALICIOUS"
+    decision_threshold: 0.50
+    uncertainty_low: 0.35
+    uncertainty_high: 0.75
+    requires_gated_access: true
+    license: "Llama-4-Community"
+
+  - alias: "prompt_guard_2_86m"
+    model_id: "meta-llama/Llama-Prompt-Guard-2-86M"
+    architecture: "DebertaV2ForSequenceClassification (mDeBERTa-v3-base)"
+    max_sequence_length: 512
+    chunk_stride: 256
+    positive_class_label: "MALICIOUS"
+    decision_threshold: 0.50
+    uncertainty_low: 0.35
+    uncertainty_high: 0.75
+    requires_gated_access: true
+    license: "Llama-4-Community"
+
+  - alias: "protectai_deberta_v3_pi_v2"
+    model_id: "protectai/deberta-v3-base-prompt-injection-v2"
+    architecture: "DebertaV2ForSequenceClassification (DeBERTa-v3-base)"
+    max_sequence_length: 512
+    chunk_stride: 256
+    positive_class_label: "INJECTION"
+    decision_threshold: 0.50
+    uncertainty_low: 0.35
+    uncertainty_high: 0.75
+    requires_gated_access: false
+    license: "Apache-2.0"
+    known_contamination_datasets:
+      - "jackhhao_jailbreak_classification"
+
+cascade_comparison_arms:
+  - "22m_only"
+  - "86m_only"
+  - "conditional_cascade_22m_to_86m"
+  - "protectai_deberta_v3_control"
+  - "selective_contextual_alignment_plus_gateway"
+
+threshold_calibration_grid:
+  - 0.10
+  - 0.25
+  - 0.35
+  - 0.50
+  - 0.65
+  - 0.75
+  - 0.85
+  - 0.90
