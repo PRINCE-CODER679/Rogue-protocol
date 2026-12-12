@@ -1,0 +1,33 @@
+# AgentShield — Phase 5 CPU-Only Machine Learning & EDA Environment Dependencies
+# Hardware Note (Measured 2026-12-12):
+#   Host: Windows 11 | Intel Core i3-1005G1 (2C/4T) | 7.75 GB RAM | Intel UHD Graphics (NO CUDA)
+#   Preserve `.venv` for backend tests cleanly; install this file ONLY inside a separate ML
+#   environment (e.g., `.venv-ml` or `D:\agentshield_ml_env`) using PyTorch's CPU wheel index:
+#     uv pip install --python <ml_env>\Scripts\python.exe --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+#     uv pip install --python <ml_env>\Scripts\python.exe -r requirements-ml.txt
+
+# Core CPU Deep Learning & Transformers
+# Note: Install `torch` from PyTorch's CPU index first to prevent accidental ~2.5 GB CUDA downloads.
+torch>=2.5.1,<2.8.0
+transformers>=4.48.0,<5.0.0
+huggingface-hub>=0.28.0,<1.0.0
+safetensors>=0.4.5,<1.0.0
+sentencepiece>=0.2.0,<1.0.0
+protobuf>=7.36.1,<8.0.0
+
+# Dataset Handling, DataFrames & Scientific Metrics
+datasets>=3.2.0,<4.0.0
+pyarrow>=18.0.0,<21.0.0
+numpy>=1.26.4,<2.3.0
+pandas>=2.2.3,<3.0.0
+scikit-learn>=1.5.2,<2.0.0
+matplotlib>=3.9.0,<4.0.0
+psutil>=6.1.0,<8.0.0
+
+# Notebooks & Runtime Config Utilities
+jupyter>=1.1.0,<2.0.0
+ipykernel>=6.29.5,<7.0.0
+nbformat>=5.10.4,<6.0.0
+pydantic>=2.9.0,<3.0.0
+PyYAML>=6.0.2,<7.0.0
+python-dotenv>=1.0.1,<2.0.0

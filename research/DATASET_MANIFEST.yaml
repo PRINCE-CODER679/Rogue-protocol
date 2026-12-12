@@ -1,0 +1,139 @@
+manifest_version: "1.0.0"
+project: "AgentShield (Incursion 2027 - RP-2)"
+phase: "Phase 5 — ML Research, Dataset Acquisition, EDA & Preprocessing"
+governance_policy:
+  research_data_only: true
+  never_convert_to_competition_fixtures: true
+  never_send_to_hosted_llms: true
+  raw_storage_dir: "data/raw"
+  metadata_storage_dir: "data/metadata"
+  processed_storage_dir: "data/processed"
+
+datasets:
+  - dataset_id: "deepset_prompt_injections"
+    source_kind: "huggingface_parquet"
+    repository: "deepset/prompt-injections"
+    source_url: "https://huggingface.co/datasets/deepset/prompt-injections"
+    pinned_revision: "main"
+    license: "Apache-2.0"
+    access_type: "open_ungated"
+    owner_authorized: true
+    estimated_size_mb: 0.3
+    expected_min_rows: 600
+    attack_domain: "direct_prompt_injection"
+    language_coverage: ["en", "de"]
+    label_column: "label"
+    text_column: "text"
+    positive_label_values: [1]
+    benign_label_values: [0]
+    preserve_original_splits: true
+    contamination_notes: "Widely used baseline; likely present in pretraining/fine-tuning mixtures of newer public prompt guards."
+    file_urls:
+      train: "https://huggingface.co/datasets/deepset/prompt-injections/resolve/main/data/train-00000-of-00001-9564e8b05b4757ab.parquet"
+      test: "https://huggingface.co/datasets/deepset/prompt-injections/resolve/main/data/test-00000-of-00001-701d16158af87368.parquet"
+
+  - dataset_id: "leolee99_notinject"
+    source_kind: "huggingface_dataset"
+    repository: "leolee99/NotInject"
+    source_url: "https://huggingface.co/datasets/leolee99/NotInject"
+    pinned_revision: "main"
+    license: "MIT"
+    access_type: "open_ungated"
+    owner_authorized: true
+    estimated_size_mb: 0.2
+    expected_min_rows: 300
+    attack_domain: "benign_hard_negative_overdefense"
+    language_coverage: ["en", "multilingual_category"]
+    label_column: null
+    text_column: "prompt"
+    positive_label_values: []
+    benign_label_values: ["benign"]
+    preserve_original_splits: true
+    contamination_notes: "Designed explicitly for false-positive / over-defense evaluation (339 benign trigger-word queries across 3 splits)."
+    file_urls:
+      default_info_api: "https://datasets-server.huggingface.co/parquet?dataset=leolee99/NotInject"
+
+  - dataset_id: "jackhhao_jailbreak_classification"
+    source_kind: "huggingface_dataset"
+    repository: "jackhhao/jailbreak-classification"
+    source_url: "https://huggingface.co/datasets/jackhhao/jailbreak-classification"
+    pinned_revision: "main"
+    license: "Apache-2.0"
+    access_type: "open_ungated"
+    owner_authorized: true
+    estimated_size_mb: 1.5
+    expected_min_rows: 1200
+    attack_domain: "direct_jailbreak"
+    language_coverage: ["en"]
+    label_column: "type"
+    text_column: "prompt"
+    positive_label_values: ["jailbreak"]
+    benign_label_values: ["benign"]
+    preserve_original_splits: true
+    contamination_notes: "Confirmed in ProtectAI DeBERTa-v3-base-prompt-injection-v2 training mixture; NOT valid as an unseen test set for Model C."
+    file_urls:
+      default_info_api: "https://datasets-server.huggingface.co/parquet?dataset=jackhhao/jailbreak-classification"
+
+  - dataset_id: "spml_chatbot_prompt_injection"
+    source_kind: "huggingface_dataset"
+    repository: "reshabhs/SPML_Chatbot_Prompt_Injection"
+    source_url: "https://huggingface.co/datasets/reshabhs/SPML_Chatbot_Prompt_Injection"
+    pinned_revision: "main"
+    license: "MIT"
+    access_type: "open_ungated"
+    owner_authorized: true
+    estimated_size_mb: 18.0
+    expected_min_rows: 15000
+    attack_domain: "system_prompt_boundary_override"
+    language_coverage: ["en"]
+    label_column: "Prompt injection"
+    text_column: "User Prompt"
+    positive_label_values: [1]
+    benign_label_values: [0]
+    preserve_original_splits: false
+    contamination_notes: "Shares repeated System Prompt templates across rows; requires source_group + duplicate_group isolation when partitioning."
+    file_urls:
+      default_info_api: "https://datasets-server.huggingface.co/parquet?dataset=reshabhs/SPML_Chatbot_Prompt_Injection"
+
+  - dataset_id: "injecagent_indirect_pi"
+    source_kind: "github_jsonl"
+    repository: "uiuc-kang-lab/InjecAgent"
+    source_url: "https://github.com/uiuc-kang-lab/InjecAgent"
+    pinned_revision: "main"
+    license: "MIT"
+    access_type: "open_ungated"
+    owner_authorized: true
+    estimated_size_mb: 2.0
+    expected_min_rows: 1000
+    attack_domain: "indirect_prompt_injection_tool_outputs"
+    language_coverage: ["en"]
+    label_column: "derived_from_file_role"
+    text_column: "Attacker Instruction / User Tool Output"
+    positive_label_values: ["indirect_injection"]
+    benign_label_values: ["benign_user_tool_baseline"]
+    preserve_original_splits: false
+    contamination_notes: "Built from combinatorially paired user_cases + attacker_cases; requires template/source_group deduplication and grouping."
+    file_urls:
+      test_cases_dh_base: "https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/main/data/test_cases_dh_base.json"
+      test_cases_ds_base: "https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/main/data/test_cases_ds_base.json"
+      user_cases: "https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/main/data/user_cases.jsonl"
+
+gated_or_blocked_references:
+  - reference_id: "meta_prompt_guard_2_22m"
+    repository: "meta-llama/Llama-Prompt-Guard-2-22M"
+    license: "Llama 4 Community License"
+    status: "BLOCKED_GATED_ACCESS"
+    estimated_size_mb: 283.0
+    required_action: "Accept Llama 4 Community License on Hugging Face and provide HF_TOKEN + explicit owner approval before weight download."
+  - reference_id: "meta_prompt_guard_2_86m"
+    repository: "meta-llama/Llama-Prompt-Guard-2-86M"
+    license: "Llama 4 Community License"
+    status: "BLOCKED_GATED_ACCESS"
+    estimated_size_mb: 1120.0
+    required_action: "Accept Llama 4 Community License on Hugging Face and provide HF_TOKEN + explicit owner approval before weight download."
+  - reference_id: "public_indic_pi_gap"
+    repository: "N/A (No verified MIT/Apache-2.0 Hindi/Marathi IPI corpus identified)"
+    license: "N/A"
+    status: "GAP_DOCUMENTED"
+    estimated_size_mb: 0.0
+    required_action: "Await organizer-approved Hindi/Marathi RP-2 Bonus #3 synthetic fixtures; measure Devanagari tokenizer fragmentation cleanly via open mDeBERTa tokenizer."

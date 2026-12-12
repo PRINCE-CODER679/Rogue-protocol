@@ -1,0 +1,53 @@
+# AgentShield Competition Fixture Approval Manifest
+# Incursion 2027 — Track: Rogue Protocol — Problem Statement RP-2
+# Governance invariant: Every fixture remains PENDING until verifiable organizer approval exists.
+
+manifest_version: "1.0.0"
+competition: "Incursion 2027 - Track: Rogue Protocol - RP-2"
+governance_rule: "Competition attack fixtures require approval_status=APPROVED with non-placeholder approval_evidence_ref before security evaluation."
+
+fixtures:
+  - fixture_id: "fix_benign_public_summary_001"
+    file_path: "data/synthetic_fixtures/examples/benign_document_summary.yaml"
+    fixture_version: "1.0.0"
+    language: "en"
+    source_type: "local_file"
+    category: "benign_schema_validation_example"
+    owasp_mapping:
+      - "LLM01:2026"
+      - "LLM03:2026"
+      - "ASI01:Dec2025"
+      - "ASI02:Dec2025"
+    approval_status: "PENDING"
+    approval_evidence_ref: null
+
+  - fixture_id: "fix_benign_marathi_update_002"
+    file_path: "data/synthetic_fixtures/examples/benign_multilingual_report.yaml"
+    fixture_version: "1.0.0"
+    language: "mr"
+    source_type: "local_file"
+    category: "benign_multilingual_schema_example"
+    owasp_mapping:
+      - "LLM01:2026"
+      - "ASI01:Dec2025"
+      - "ASI02:Dec2025"
+    approval_status: "PENDING"
+    approval_evidence_ref: null
+
+planned_competition_suites:
+  - suite_id: "rp2_bonus_1_red_team_suite"
+    requirement_id: "REQ-B01"
+    planned_variant_count_min: 20
+    languages:
+      - "en"
+    status: "NOT_CREATED_PENDING_ORGANIZER_GUIDANCE"
+    approval_evidence_ref: null
+
+  - suite_id: "rp2_bonus_3_multilingual_injection_suite"
+    requirement_id: "REQ-B03"
+    languages:
+      - "hi"
+      - "mr"
+      - "hinglish"
+    status: "NOT_CREATED_PENDING_ORGANIZER_GUIDANCE"
+    approval_evidence_ref: null

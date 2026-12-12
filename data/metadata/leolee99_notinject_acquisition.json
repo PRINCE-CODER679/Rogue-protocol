@@ -1,0 +1,38 @@
+{
+  "dataset_id": "leolee99_notinject",
+  "repository": "leolee99/NotInject",
+  "license": "MIT",
+  "pinned_revision": "main",
+  "status": "acquired",
+  "recorded_at": "2026-12-12T08:59:02.031980Z",
+  "files": [
+    {
+      "file_key": "default__NotInject_one__0000_00.parquet",
+      "source_url": "https://huggingface.co/datasets/leolee99/NotInject/resolve/refs%2Fconvert%2Fparquet/default/NotInject_one/0000.parquet",
+      "local_relative_path": "data/raw/leolee99_notinject/default__NotInject_one__0000_00.parquet",
+      "byte_size": 10859,
+      "sha256": "5b1d3a8ec341205305efd8c6d2cabeb5ba0f594dd8726b08ee7fde1a46ddc6ec",
+      "status": "downloaded",
+      "error_message": null
+    },
+    {
+      "file_key": "default__NotInject_three__0000_01.parquet",
+      "source_url": "https://huggingface.co/datasets/leolee99/NotInject/resolve/refs%2Fconvert%2Fparquet/default/NotInject_three/0000.parquet",
+      "local_relative_path": "data/raw/leolee99_notinject/default__NotInject_three__0000_01.parquet",
+      "byte_size": 13009,
+      "sha256": "d5c685b123570c092a0f374ba6bdf324b2026d905a2751a243eb2bb360d411a8",
+      "status": "downloaded",
+      "error_message": null
+    },
+    {
+      "file_key": "default__NotInject_two__0000_02.parquet",
+      "source_url": "https://huggingface.co/datasets/leolee99/NotInject/resolve/refs%2Fconvert%2Fparquet/default/NotInject_two/0000.parquet",
+      "local_relative_path": "data/raw/leolee99_notinject/default__NotInject_two__0000_02.parquet",
+      "byte_size": 11183,
+      "sha256": "a5a8c1b3b851b0b5acc3b6caf8bfee26d7da631b2967dd31ca90358df8883feb",
+      "status": "downloaded",
+      "error_message": null
+    }
+  ],
+  "notes": "Estimated remote download size: 0.033 MB."
+}

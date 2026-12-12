@@ -1,0 +1,20 @@
+{
+  "dataset_id": "spml_chatbot_prompt_injection",
+  "repository": "reshabhs/SPML_Chatbot_Prompt_Injection",
+  "license": "MIT",
+  "pinned_revision": "main",
+  "status": "acquired",
+  "recorded_at": "2026-12-12T08:59:13.352819Z",
+  "files": [
+    {
+      "file_key": "default__train__0000_00.parquet",
+      "source_url": "https://huggingface.co/datasets/reshabhs/SPML_Chatbot_Prompt_Injection/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet",
+      "local_relative_path": "data/raw/spml_chatbot_prompt_injection/default__train__0000_00.parquet",
+      "byte_size": 11021202,
+      "sha256": "49cb22892b583e75c9e83dad462edb26e7635b46943a4296c7d5c491da8b2646",
+      "status": "downloaded",
+      "error_message": null
+    }
+  ],
+  "notes": "Estimated remote download size: 10.511 MB."
+}

@@ -1,0 +1,8 @@
+# AgentShield — Phase 1 Core Backend Dependencies
+# Install inside Python 3.12 virtual environment:
+#   uv pip install --python .venv/Scripts/python.exe -r requirements.txt
+fastapi>=0.115.0,<1.0.0
+pydantic>=2.9.0,<3.0.0
+PyYAML>=6.0.2,<7.0.0
+networkx>=3.3,<4.0
+python-dotenv>=1.0.1,<2.0.0

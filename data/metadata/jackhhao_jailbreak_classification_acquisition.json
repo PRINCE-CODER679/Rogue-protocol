@@ -1,0 +1,29 @@
+{
+  "dataset_id": "jackhhao_jailbreak_classification",
+  "repository": "jackhhao/jailbreak-classification",
+  "license": "Apache-2.0",
+  "pinned_revision": "main",
+  "status": "acquired",
+  "recorded_at": "2026-12-12T08:59:05.973895Z",
+  "files": [
+    {
+      "file_key": "default__test__0000_00.parquet",
+      "source_url": "https://huggingface.co/datasets/jackhhao/jailbreak-classification/resolve/refs%2Fconvert%2Fparquet/default/test/0000.parquet",
+      "local_relative_path": "data/raw/jackhhao_jailbreak_classification/default__test__0000_00.parquet",
+      "byte_size": 210777,
+      "sha256": "ac6e2f913e748558ac3c17be182a7f86c6076ce665cf034bc59491ecbb224c7e",
+      "status": "downloaded",
+      "error_message": null
+    },
+    {
+      "file_key": "default__train__0000_01.parquet",
+      "source_url": "https://huggingface.co/datasets/jackhhao/jailbreak-classification/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet",
+      "local_relative_path": "data/raw/jackhhao_jailbreak_classification/default__train__0000_01.parquet",
+      "byte_size": 718668,
+      "sha256": "383b626a73da46af67c268401bd7ddd6e092f7b318aabbe84c32e9dd5d53392e",
+      "status": "downloaded",
+      "error_message": null
+    }
+  ],
+  "notes": "Estimated remote download size: 0.886 MB."
+}

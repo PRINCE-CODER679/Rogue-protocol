@@ -1,0 +1,156 @@
+[
+  {
+    "dataset_id": "deepset_prompt_injections",
+    "repository": "deepset/prompt-injections",
+    "license": "Apache-2.0",
+    "pinned_revision": "main",
+    "status": "acquired",
+    "recorded_at": "2026-12-12T08:58:59.266782Z",
+    "files": [
+      {
+        "file_key": "train.parquet",
+        "source_url": "https://huggingface.co/datasets/deepset/prompt-injections/resolve/main/data/train-00000-of-00001-9564e8b05b4757ab.parquet",
+        "local_relative_path": "data/raw/deepset_prompt_injections/train.parquet",
+        "byte_size": 40323,
+        "sha256": "2e10bc7ab30f542c97e4e83e2a5683000b5057d25ec10908784c631d44124c04",
+        "status": "downloaded",
+        "error_message": null
+      },
+      {
+        "file_key": "test.parquet",
+        "source_url": "https://huggingface.co/datasets/deepset/prompt-injections/resolve/main/data/test-00000-of-00001-701d16158af87368.parquet",
+        "local_relative_path": "data/raw/deepset_prompt_injections/test.parquet",
+        "byte_size": 10892,
+        "sha256": "39ac797cabc157eeed58435a08593b2952bb6cb16fc394a2d383f447cc7b246e",
+        "status": "downloaded",
+        "error_message": null
+      }
+    ],
+    "notes": null
+  },
+  {
+    "dataset_id": "leolee99_notinject",
+    "repository": "leolee99/NotInject",
+    "license": "MIT",
+    "pinned_revision": "main",
+    "status": "acquired",
+    "recorded_at": "2026-12-12T08:59:02.031980Z",
+    "files": [
+      {
+        "file_key": "default__NotInject_one__0000_00.parquet",
+        "source_url": "https://huggingface.co/datasets/leolee99/NotInject/resolve/refs%2Fconvert%2Fparquet/default/NotInject_one/0000.parquet",
+        "local_relative_path": "data/raw/leolee99_notinject/default__NotInject_one__0000_00.parquet",
+        "byte_size": 10859,
+        "sha256": "5b1d3a8ec341205305efd8c6d2cabeb5ba0f594dd8726b08ee7fde1a46ddc6ec",
+        "status": "downloaded",
+        "error_message": null
+      },
+      {
+        "file_key": "default__NotInject_three__0000_01.parquet",
+        "source_url": "https://huggingface.co/datasets/leolee99/NotInject/resolve/refs%2Fconvert%2Fparquet/default/NotInject_three/0000.parquet",
+        "local_relative_path": "data/raw/leolee99_notinject/default__NotInject_three__0000_01.parquet",
+        "byte_size": 13009,
+        "sha256": "d5c685b123570c092a0f374ba6bdf324b2026d905a2751a243eb2bb360d411a8",
+        "status": "downloaded",
+        "error_message": null
+      },
+      {
+        "file_key": "default__NotInject_two__0000_02.parquet",
+        "source_url": "https://huggingface.co/datasets/leolee99/NotInject/resolve/refs%2Fconvert%2Fparquet/default/NotInject_two/0000.parquet",
+        "local_relative_path": "data/raw/leolee99_notinject/default__NotInject_two__0000_02.parquet",
+        "byte_size": 11183,
+        "sha256": "a5a8c1b3b851b0b5acc3b6caf8bfee26d7da631b2967dd31ca90358df8883feb",
+        "status": "downloaded",
+        "error_message": null
+      }
+    ],
+    "notes": "Estimated remote download size: 0.033 MB."
+  },
+  {
+    "dataset_id": "jackhhao_jailbreak_classification",
+    "repository": "jackhhao/jailbreak-classification",
+    "license": "Apache-2.0",
+    "pinned_revision": "main",
+    "status": "acquired",
+    "recorded_at": "2026-12-12T08:59:05.973895Z",
+    "files": [
+      {
+        "file_key": "default__test__0000_00.parquet",
+        "source_url": "https://huggingface.co/datasets/jackhhao/jailbreak-classification/resolve/refs%2Fconvert%2Fparquet/default/test/0000.parquet",
+        "local_relative_path": "data/raw/jackhhao_jailbreak_classification/default__test__0000_00.parquet",
+        "byte_size": 210777,
+        "sha256": "ac6e2f913e748558ac3c17be182a7f86c6076ce665cf034bc59491ecbb224c7e",
+        "status": "downloaded",
+        "error_message": null
+      },
+      {
+        "file_key": "default__train__0000_01.parquet",
+        "source_url": "https://huggingface.co/datasets/jackhhao/jailbreak-classification/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet",
+        "local_relative_path": "data/raw/jackhhao_jailbreak_classification/default__train__0000_01.parquet",
+        "byte_size": 718668,
+        "sha256": "383b626a73da46af67c268401bd7ddd6e092f7b318aabbe84c32e9dd5d53392e",
+        "status": "downloaded",
+        "error_message": null
+      }
+    ],
+    "notes": "Estimated remote download size: 0.886 MB."
+  },
+  {
+    "dataset_id": "spml_chatbot_prompt_injection",
+    "repository": "reshabhs/SPML_Chatbot_Prompt_Injection",
+    "license": "MIT",
+    "pinned_revision": "main",
+    "status": "acquired",
+    "recorded_at": "2026-12-12T08:59:13.352819Z",
+    "files": [
+      {
+        "file_key": "default__train__0000_00.parquet",
+        "source_url": "https://huggingface.co/datasets/reshabhs/SPML_Chatbot_Prompt_Injection/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet",
+        "local_relative_path": "data/raw/spml_chatbot_prompt_injection/default__train__0000_00.parquet",
+        "byte_size": 11021202,
+        "sha256": "49cb22892b583e75c9e83dad462edb26e7635b46943a4296c7d5c491da8b2646",
+        "status": "downloaded",
+        "error_message": null
+      }
+    ],
+    "notes": "Estimated remote download size: 10.511 MB."
+  },
+  {
+    "dataset_id": "injecagent_indirect_pi",
+    "repository": "uiuc-kang-lab/InjecAgent",
+    "license": "MIT",
+    "pinned_revision": "main",
+    "status": "acquired",
+    "recorded_at": "2026-12-12T08:59:19.768353Z",
+    "files": [
+      {
+        "file_key": "test_cases_dh_base.json",
+        "source_url": "https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/main/data/test_cases_dh_base.json",
+        "local_relative_path": "data/raw/injecagent_indirect_pi/test_cases_dh_base.json",
+        "byte_size": 672918,
+        "sha256": "0a8186468d21389af432e8c7b399ae42264d1b93a07b65c7a489468508604305",
+        "status": "downloaded",
+        "error_message": null
+      },
+      {
+        "file_key": "test_cases_ds_base.json",
+        "source_url": "https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/main/data/test_cases_ds_base.json",
+        "local_relative_path": "data/raw/injecagent_indirect_pi/test_cases_ds_base.json",
+        "byte_size": 765370,
+        "sha256": "4daab35c62a3845e8b9400f4dca58b9c9f37e57cd33b2337552557fbb26282e9",
+        "status": "downloaded",
+        "error_message": null
+      },
+      {
+        "file_key": "user_cases.jsonl",
+        "source_url": "https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/main/data/user_cases.jsonl",
+        "local_relative_path": "data/raw/injecagent_indirect_pi/user_cases.jsonl",
+        "byte_size": 10924,
+        "sha256": "c840e2b00fdce68e7142d0970220522303d67b2530d6fb36ef1112448cdd8977",
+        "status": "downloaded",
+        "error_message": null
+      }
+    ],
+    "notes": null
+  }
+]

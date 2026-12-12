@@ -1,0 +1,71 @@
+{
+  "preprocessing_version": "1.0.0",
+  "random_seed": 42,
+  "executed_at": "2026-12-12T09:04:16.460884Z",
+  "raw_record_count": 19390,
+  "valid_after_quality_count": 19389,
+  "excluded_count": 119,
+  "retained_record_count": 19271,
+  "exclusion_breakdown": {
+    "missing_text": 1,
+    "exact_duplicate": 118
+  },
+  "dataset_before_after": {
+    "deepset_prompt_injections": {
+      "raw_count": 662,
+      "retained_count": 662,
+      "excluded_count": 0
+    },
+    "injecagent_indirect_pi": {
+      "raw_count": 1071,
+      "retained_count": 1071,
+      "excluded_count": 0
+    },
+    "jackhhao_jailbreak_classification": {
+      "raw_count": 1306,
+      "retained_count": 1286,
+      "excluded_count": 20
+    },
+    "leolee99_notinject": {
+      "raw_count": 339,
+      "retained_count": 339,
+      "excluded_count": 0
+    },
+    "spml_chatbot_prompt_injection": {
+      "raw_count": 16012,
+      "retained_count": 15913,
+      "excluded_count": 99
+    }
+  },
+  "split_validation": {
+    "passed": true,
+    "total_records": 19271,
+    "split_counts": {
+      "test": 3041,
+      "train": 13228,
+      "validation": 3002
+    },
+    "split_label_counts": {
+      "test": {
+        "injection": 2152,
+        "benign": 766,
+        "jailbreak": 123
+      },
+      "train": {
+        "benign": 3194,
+        "injection": 9605,
+        "jailbreak": 429
+      },
+      "validation": {
+        "benign": 805,
+        "injection": 2101,
+        "jailbreak": 96
+      }
+    },
+    "cross_split_exact_overlaps": 0,
+    "cross_split_duplicate_group_overlaps": 0,
+    "cross_split_source_group_overlaps": 0,
+    "conflicting_label_groups_detected": 0,
+    "violations": []
+  }
+}

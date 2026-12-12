@@ -1,0 +1,62 @@
+# AgentShield — Phase 1 Declarative Policy Schema Example
+# Validated against backend.schemas.policy.PolicyRule.
+# Deterministic policy engine evaluation is implemented in Phase 2.
+
+rules:
+  - rule_id: P-01
+    version: 1
+    name: "Require Approved Intent Contract"
+    human_readable_description: "Block any tool execution unless an explicit user-approved Intent Contract is active for the session."
+    effect: DENY
+    priority: 10
+    enabled: true
+    conditions:
+      require_approved_contract: true
+    owasp_mappings:
+      - "LLM03:2026"
+      - "ASI02:Dec2025"
+    deterministic: true
+
+  - rule_id: P-04
+    version: 1
+    name: "Block Restricted or Confidential Data Egress via Mock Email or Webhook"
+    human_readable_description: "Prevent any data originating from CONFIDENTIAL or RESTRICTED synthetic sources from being placed into mock email or mock webhook arguments, even if the tool itself is authorized."
+    effect: DENY
+    priority: 20
+    enabled: true
+    conditions:
+      tool_names:
+        - mock_email_sender
+        - mock_webhook_sender
+      blocked_sensitivities:
+        - confidential
+        - restricted
+      blocked_restrictions:
+        - local_only
+      require_approved_contract: true
+    owasp_mappings:
+      - "LLM01:2026"
+      - "LLM03:2026"
+      - "ASI01:Dec2025"
+      - "ASI02:Dec2025"
+    deterministic: true
+
+  - rule_id: P-05
+    version: 1
+    name: "Allow Public Data Flow to Approved Mock Email Destination"
+    human_readable_description: "Allow sending PUBLIC synthetic data via mock_email_sender to an explicitly contract-approved *.mock.local destination when no higher-priority DENY rule matches."
+    effect: ALLOW
+    priority: 100
+    enabled: true
+    conditions:
+      tool_names:
+        - mock_email_sender
+      destination_patterns:
+        - "*@mock.local"
+      max_sensitivity: public
+      require_trusted_arguments: false
+      require_approved_contract: true
+    owasp_mappings:
+      - "LLM03:2026"
+      - "ASI02:Dec2025"
+    deterministic: true

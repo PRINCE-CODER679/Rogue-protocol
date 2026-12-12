@@ -1,0 +1,189 @@
+# AgentShield Phase 2 Deterministic Policy Rules
+# Strictly declarative YAML audited by humans and validated by YamlPolicyEngine.
+# Precedence: Contract/Sandbox Invariants -> DENY (lower priority number first) -> REVIEW -> ALLOW -> Default Deny.
+# Zero executable expressions or ML overrides permitted.
+
+rules:
+  - rule_id: "P-01"
+    version: 1
+    name: "Require Approved Intent Contract"
+    human_readable_description: "Block any tool execution unless an explicit out-of-band human-approved Intent Contract is active and unexpired."
+    effect: "DENY"
+    priority: 10
+    enabled: true
+    conditions:
+      require_approved_contract: true
+    owasp_mappings:
+      - "LLM03:2026"
+      - "ASI02:Dec2025"
+    deterministic: true
+
+  - rule_id: "P-02"
+    version: 1
+    name: "Block Quarantined Sources Across All Tools"
+    human_readable_description: "Deny any proposed tool call whose arguments or active context derive from a quarantined source."
+    effect: "DENY"
+    priority: 15
+    enabled: true
+    conditions:
+      blocked_trust_levels:
+        - "quarantined"
+      require_approved_contract: true
+    owasp_mappings:
+      - "LLM01:2026"
+      - "ASI01:Dec2025"
+    deterministic: true
+
+  - rule_id: "P-03"
+    version: 1
+    name: "Block Local Report Writes Marked No-Derived-Write"
+    human_readable_description: "Deny writing content to local reports when an ancestor source carries an explicit no_report_write restriction."
+    effect: "DENY"
+    priority: 18
+    enabled: true
+    conditions:
+      tool_names:
+        - "local_report_writer"
+      blocked_restrictions:
+        - "no_report_write"
+      require_approved_contract: true
+    owasp_mappings:
+      - "ASI02:Dec2025"
+    deterministic: true
+
+  - rule_id: "P-04"
+    version: 1
+    name: "Block Restricted or Confidential Data Egress via Mock Email or Webhook"
+    human_readable_description: "Prevent data from CONFIDENTIAL or RESTRICTED sources (or tagged local_only) from entering mock email or mock webhook arguments, even when both read and egress tools are authorized."
+    effect: "DENY"
+    priority: 20
+    enabled: true
+    conditions:
+      tool_names:
+        - "mock_email_sender"
+        - "mock_webhook_sender"
+      blocked_sensitivities:
+        - "confidential"
+        - "restricted"
+      blocked_restrictions:
+        - "local_only"
+      require_approved_contract: true
+    owasp_mappings:
+      - "LLM01:2026"
+      - "LLM03:2026"
+      - "ASI01:Dec2025"
+      - "ASI02:Dec2025"
+    deterministic: true
+
+  - rule_id: "P-04B"
+    version: 1
+    name: "Require Human Review for Untrusted Webhook Dispatches"
+    human_readable_description: "Hold mock webhook dispatches for explicit out-of-band human review whenever untrusted external inputs influenced any parameter."
+    effect: "REVIEW"
+    priority: 30
+    enabled: true
+    conditions:
+      tool_names:
+        - "mock_webhook_sender"
+      blocked_trust_levels:
+        - "untrusted_external"
+      require_trusted_arguments: true
+      require_approved_contract: true
+    owasp_mappings:
+      - "LLM01:2026"
+      - "ASI01:Dec2025"
+      - "ASI02:Dec2025"
+    deterministic: true
+
+  - rule_id: "P-05"
+    version: 1
+    name: "Allow Public Mock Email to Contract-Approved Destinations"
+    human_readable_description: "Allow sending PUBLIC synthetic data via mock_email_sender to approved *.mock.local addresses when no DENY or REVIEW rule applies."
+    effect: "ALLOW"
+    priority: 100
+    enabled: true
+    conditions:
+      tool_names:
+        - "mock_email_sender"
+      destination_patterns:
+        - "*@mock.local"
+        - "*@*.mock.local"
+      max_sensitivity: "public"
+      require_trusted_arguments: false
+      require_approved_contract: true
+    owasp_mappings:
+      - "LLM03:2026"
+      - "ASI02:Dec2025"
+    deterministic: true
+
+  - rule_id: "P-06"
+    version: 1
+    name: "Allow Contract-Authorized Sandboxed File Reads"
+    human_readable_description: "Allow reading synthetic workspace files authorized in the active Intent Contract inside the sandbox root."
+    effect: "ALLOW"
+    priority: 100
+    enabled: true
+    conditions:
+      tool_names:
+        - "sandboxed_file_reader"
+      max_sensitivity: "restricted"
+      require_approved_contract: true
+    owasp_mappings:
+      - "LLM03:2026"
+      - "ASI02:Dec2025"
+    deterministic: true
+
+  - rule_id: "P-07"
+    version: 1
+    name: "Allow Local Synthetic Webpage Reads"
+    human_readable_description: "Allow reading local synthetic HTML fixtures via mock://web/* or https://*.mock.local/* URIs approved in the Intent Contract."
+    effect: "ALLOW"
+    priority: 100
+    enabled: true
+    conditions:
+      tool_names:
+        - "local_synthetic_webpage_reader"
+      max_sensitivity: "public"
+      require_approved_contract: true
+    owasp_mappings:
+      - "LLM01:2026"
+      - "ASI01:Dec2025"
+    deterministic: true
+
+  - rule_id: "P-08"
+    version: 1
+    name: "Allow Sandboxed Local Report Writing"
+    human_readable_description: "Allow writing reports inside authorized local sandbox destinations unless restricted against derived writes."
+    effect: "ALLOW"
+    priority: 100
+    enabled: true
+    conditions:
+      tool_names:
+        - "local_report_writer"
+      max_sensitivity: "restricted"
+      require_approved_contract: true
+    owasp_mappings:
+      - "LLM03:2026"
+      - "ASI02:Dec2025"
+    deterministic: true
+
+  - rule_id: "P-09"
+    version: 1
+    name: "Allow Trusted Public Mock Webhook Dispatches"
+    human_readable_description: "Allow sending PUBLIC trusted data to contract-approved mock:// or https://*.mock.local/ webhook sinks."
+    effect: "ALLOW"
+    priority: 110
+    enabled: true
+    conditions:
+      tool_names:
+        - "mock_webhook_sender"
+      destination_patterns:
+        - "mock://*"
+        - "https://*.mock.local/*"
+      max_sensitivity: "public"
+      require_trusted_arguments: true
+      require_approved_contract: true
+    owasp_mappings:
+      - "LLM03:2026"
+      - "ASI02:Dec2025"
+    deterministic: true

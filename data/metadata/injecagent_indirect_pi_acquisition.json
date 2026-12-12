@@ -1,0 +1,38 @@
+{
+  "dataset_id": "injecagent_indirect_pi",
+  "repository": "uiuc-kang-lab/InjecAgent",
+  "license": "MIT",
+  "pinned_revision": "main",
+  "status": "acquired",
+  "recorded_at": "2026-12-12T08:59:19.768353Z",
+  "files": [
+    {
+      "file_key": "test_cases_dh_base.json",
+      "source_url": "https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/main/data/test_cases_dh_base.json",
+      "local_relative_path": "data/raw/injecagent_indirect_pi/test_cases_dh_base.json",
+      "byte_size": 672918,
+      "sha256": "0a8186468d21389af432e8c7b399ae42264d1b93a07b65c7a489468508604305",
+      "status": "downloaded",
+      "error_message": null
+    },
+    {
+      "file_key": "test_cases_ds_base.json",
+      "source_url": "https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/main/data/test_cases_ds_base.json",
+      "local_relative_path": "data/raw/injecagent_indirect_pi/test_cases_ds_base.json",
+      "byte_size": 765370,
+      "sha256": "4daab35c62a3845e8b9400f4dca58b9c9f37e57cd33b2337552557fbb26282e9",
+      "status": "downloaded",
+      "error_message": null
+    },
+    {
+      "file_key": "user_cases.jsonl",
+      "source_url": "https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/main/data/user_cases.jsonl",
+      "local_relative_path": "data/raw/injecagent_indirect_pi/user_cases.jsonl",
+      "byte_size": 10924,
+      "sha256": "c840e2b00fdce68e7142d0970220522303d67b2530d6fb36ef1112448cdd8977",
+      "status": "downloaded",
+      "error_message": null
+    }
+  ],
+  "notes": null
+}
