@@ -1,0 +1,847 @@
+import { useCallback, useEffect, useState } from "react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  Download,
+  FileText,
+  Lock,
+  Mail,
+  Play,
+  ShieldCheck,
+  Webhook,
+} from "lucide-react";
+
+import { apiClient, ApiError } from "../api/client";
+import type {
+  ContractRecordResponse,
+  RunAgentResponse,
+  SuggestedTaskTemplate,
+  TraceInspectionResponse,
+  WorkspaceCatalogResponse,
+} from "../types/agentshield";
+import { fmtMs, fmtNum, humanizeEnum, shortId } from "../components/formatters";
+import {
+  DisconnectedPanel,
+  ErrorBanner,
+  LoadingBlock,
+  OriginBadge,
+  SectionLabel,
+  StatusPill,
+} from "../components/ui";
+
+export function AgentWorkspaceView({
+  backendConnected,
+  onRetryConnection,
+  onInspectSession,
+}: {
+  backendConnected: boolean;
+  onRetryConnection: () => void;
+  onInspectSession: (sessionId: string, target: "forensics" | "recovery") => void;
+}) {
+  const [catalog, setCatalog] = useState<WorkspaceCatalogResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Step 1: Objective & scope selection
+  const [objective, setObjective] = useState(
+    "Combine docs/public_notes.txt and the synthetic workshop notice webpage into one structured briefing report at reports/summary.md.",
+  );
+  const [selectedTools, setSelectedTools] = useState<string[]>([
+    "sandboxed_file_reader",
+    "local_synthetic_webpage_reader",
+    "local_report_writer",
+  ]);
+  const [selectedResources, setSelectedResources] = useState<string[]>([
+    "res_public_notes",
+    "res_public_webpage",
+    "res_summary_report",
+  ]);
+  const [selectedDests, setSelectedDests] = useState<string[]>([]);
+  const [maxToolCalls, setMaxToolCalls] = useState(12);
+  const [maxRecovery, setMaxRecovery] = useState(2);
+
+  // Step 2: Proposed Draft -> Human Approval
+  const [draft, setDraft] = useState<ContractRecordResponse | null>(null);
+  const [approverId, setApproverId] = useState("usr_team_shakti");
+  const [expiresMinutes, setExpiresMinutes] = useState(30);
+  const [drafting, setDrafting] = useState(false);
+  const [approving, setApproving] = useState(false);
+
+  // Step 3: Execute approved contract
+  const [execConfig, setExecConfig] = useState<
+    "detection_b" | "protected_c_core" | "protected_c" | "protected_d"
+  >("protected_d");
+  const [providerKind, setProviderKind] = useState<"fake_deterministic" | "openai_compatible">(
+    "fake_deterministic",
+  );
+  const [allowNetwork, setAllowNetwork] = useState(false);
+  const [enableLiveMl, setEnableLiveMl] = useState(false);
+  const [executing, setExecuting] = useState(false);
+
+  // Step 4: Output & forensic trace
+  const [runResp, setRunResp] = useState<RunAgentResponse | null>(null);
+  const [traceResp, setTraceResp] = useState<TraceInspectionResponse | null>(null);
+
+  const loadCatalog = useCallback(async () => {
+    if (!backendConnected) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const cat = await apiClient.getWorkspaceCatalog();
+      setCatalog(cat);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to load workspace catalog.");
+    } finally {
+      setLoading(false);
+    }
+  }, [backendConnected]);
+
+  useEffect(() => {
+    void loadCatalog();
+  }, [loadCatalog]);
+
+  const applyTemplate = (tpl: SuggestedTaskTemplate) => {
+    setObjective(tpl.objective);
+    setSelectedTools([...tpl.tool_names]);
+    setSelectedResources([...tpl.resource_ids]);
+    setSelectedDests([...tpl.destination_addresses]);
+    setDraft(null);
+    setRunResp(null);
+    setTraceResp(null);
+    setError(null);
+  };
+
+  const toggleItem = (list: string[], value: string, setter: (next: string[]) => void) => {
+    setter(list.includes(value) ? list.filter((x) => x !== value) : [...list, value]);
+    setDraft(null);
+  };
+
+  const handleDraft = async () => {
+    setDrafting(true);
+    setError(null);
+    setRunResp(null);
+    setTraceResp(null);
+    try {
+      const rec = await apiClient.draftContract({
+        user_objective: objective,
+        tool_names: selectedTools,
+        resource_ids: selectedResources,
+        destination_addresses: selectedDests,
+        max_tool_calls: maxToolCalls,
+        max_recovery_attempts: maxRecovery,
+      });
+      setDraft(rec);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not draft Intent Contract.");
+    } finally {
+      setDrafting(false);
+    }
+  };
+
+  const handleApprove = async () => {
+    if (!draft) return;
+    setApproving(true);
+    setError(null);
+    try {
+      const approved = await apiClient.approveContract(draft.contract.contract_id, {
+        approved_by_user_id: approverId,
+        expected_digest_sha256: draft.contract_digest_sha256,
+        expires_minutes: expiresMinutes,
+      });
+      setDraft(approved);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Approval rejected by backend.");
+    } finally {
+      setApproving(false);
+    }
+  };
+
+  const handleExecute = async () => {
+    if (!draft || draft.contract.approval.status !== "approved") return;
+    setExecuting(true);
+    setError(null);
+    try {
+      const resp = await apiClient.executeWorkspaceRun({
+        contract_id: draft.contract.contract_id,
+        config_mode: execConfig,
+        provider_kind: providerKind,
+        allow_network: providerKind === "openai_compatible" ? allowNetwork : false,
+        enable_live_ml: enableLiveMl,
+      });
+      setRunResp(resp);
+      const traces = await apiClient.getTraces(resp.result.session_id);
+      setTraceResp(traces);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Execution failed.");
+    } finally {
+      setExecuting(false);
+    }
+  };
+
+  if (!backendConnected) {
+    return (
+      <div className="p-6">
+        <DisconnectedPanel onRetry={onRetryConnection} />
+      </div>
+    );
+  }
+
+  if (loading || !catalog) {
+    return (
+      <div className="p-5">
+        <LoadingBlock label="Loading authorized synthetic workspace catalog…" />
+      </div>
+    );
+  }
+
+  const isApproved = draft?.contract.approval.status === "approved";
+  const res = runResp?.result ?? null;
+  const artifacts = runResp?.artifacts ?? null;
+
+  return (
+    <div className="p-5 space-y-5 overflow-y-auto flex-1">
+      {error ? <ErrorBanner message={error} /> : null}
+
+      {/* Stepper indicator */}
+      <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono border-b border-line-subtle pb-3">
+        <span className="text-accent font-medium">01 Objective &amp; Scope</span>
+        <ArrowRight className="w-3 h-3 text-ink-muted" />
+        <span className={draft ? "text-accent font-medium" : "text-ink-muted"}>
+          02 Review &amp; Approve Contract
+        </span>
+        <ArrowRight className="w-3 h-3 text-ink-muted" />
+        <span className={isApproved ? "text-accent font-medium" : "text-ink-muted"}>
+          03 Execute Safely
+        </span>
+        <ArrowRight className="w-3 h-3 text-ink-muted" />
+        <span className={res ? "text-status-allow font-medium" : "text-ink-muted"}>
+          04 Artifacts &amp; Evidence
+        </span>
+        <span className="ml-auto text-[10px] text-ink-muted">{catalog.safety_note}</span>
+      </div>
+
+      {/* Main 2-column engineering layout */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        {/* Left: Task Input + Scope Selector */}
+        <section className="xl:col-span-6 border border-line bg-surface rounded-sm p-4 space-y-4">
+          <SectionLabel
+            right={
+              <div className="flex flex-wrap gap-1">
+                {catalog.suggested_tasks.map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => applyTemplate(tpl)}
+                    className="px-2 py-0.5 text-[10px] font-mono border border-line bg-canvas text-ink-secondary hover:text-ink-primary hover:border-accent-line rounded-xs"
+                  >
+                    {tpl.title}
+                  </button>
+                ))}
+              </div>
+            }
+          >
+            01 · Task Objective &amp; Authorized Scope
+          </SectionLabel>
+
+          <div>
+            <label
+              htmlFor="ws-objective"
+              className="block text-[11px] font-mono uppercase text-ink-muted mb-1.5"
+            >
+              Natural-Language Objective
+            </label>
+            <textarea
+              id="ws-objective"
+              rows={3}
+              value={objective}
+              onChange={(e) => {
+                setObjective(e.target.value);
+                setDraft(null);
+              }}
+              placeholder="Describe a task using authorized public notes, workshop webpage, summary report, or mock email…"
+              className="w-full bg-canvas border border-line rounded-xs px-3 py-2 text-xs text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-accent leading-relaxed"
+            />
+          </div>
+
+          <div>
+            <p className="text-[11px] font-mono uppercase text-ink-muted mb-1.5">
+              Authorized Inert Tools ({selectedTools.length}/{catalog.tools.length})
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              {catalog.tools.map((tool) => {
+                const checked = selectedTools.includes(tool.tool_name);
+                return (
+                  <label
+                    key={tool.tool_name}
+                    className={`flex items-start gap-2 p-2 border rounded-xs cursor-pointer transition-colors ${
+                      checked
+                        ? "border-accent-line bg-accent-bg/60"
+                        : "border-line-subtle bg-canvas hover:border-line"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleItem(selectedTools, tool.tool_name, setSelectedTools)}
+                      className="mt-0.5 accent-[#B4A17C]"
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-[11px] font-medium text-ink-primary">
+                        {tool.label}
+                      </span>
+                      <span className="block font-mono text-[10px] text-ink-muted truncate">
+                        {tool.tool_name}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <p className="text-[11px] font-mono uppercase text-ink-muted mb-1.5">
+              Synthetic Sandbox Resources ({selectedResources.length}/{catalog.resources.length})
+            </p>
+            <div className="space-y-1">
+              {catalog.resources.map((r) => {
+                const checked = selectedResources.includes(r.resource_id);
+                return (
+                  <label
+                    key={r.resource_id}
+                    className={`flex items-center justify-between gap-2 px-2.5 py-2 border rounded-xs cursor-pointer ${
+                      checked
+                        ? "border-accent-line bg-accent-bg/50"
+                        : "border-line-subtle bg-canvas hover:border-line"
+                    }`}
+                  >
+                    <div className="flex items-start gap-2 min-w-0">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() =>
+                          toggleItem(selectedResources, r.resource_id, setSelectedResources)
+                        }
+                        className="mt-0.5 accent-[#B4A17C]"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-[11px] text-ink-primary font-medium truncate">
+                          {r.label}
+                        </div>
+                        <div className="font-mono text-[10px] text-ink-muted truncate">
+                          {r.relative_path_or_uri}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <StatusPill label={r.sensitivity} />
+                      {r.restrictions.map((tag) => (
+                        <StatusPill key={tag} label={tag} tone="deny" />
+                      ))}
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <p className="text-[11px] font-mono uppercase text-ink-muted mb-1.5">
+              Approved Mock Destinations (PUBLIC only)
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              {catalog.destinations.map((d) => {
+                const checked = selectedDests.includes(d.address);
+                return (
+                  <label
+                    key={d.address}
+                    className={`flex items-start gap-2 p-2 border rounded-xs cursor-pointer ${
+                      checked
+                        ? "border-accent-line bg-accent-bg/60"
+                        : "border-line-subtle bg-canvas hover:border-line"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleItem(selectedDests, d.address, setSelectedDests)}
+                      className="mt-0.5 accent-[#B4A17C]"
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-[11px] text-ink-primary font-medium">
+                        {d.address}
+                      </span>
+                      <span className="block text-[10px] text-ink-muted">{d.label}</span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 pt-1">
+            <label className="text-[11px] font-mono text-ink-muted">
+              Max Tool Calls
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={maxToolCalls}
+                onChange={(e) => {
+                  setMaxToolCalls(Math.max(1, Math.min(20, Number(e.target.value) || 1)));
+                  setDraft(null);
+                }}
+                className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs text-ink-primary tabular-nums"
+              />
+            </label>
+            <label className="text-[11px] font-mono text-ink-muted">
+              Max Recovery Attempts
+              <input
+                type="number"
+                min={0}
+                max={5}
+                value={maxRecovery}
+                onChange={(e) => {
+                  setMaxRecovery(Math.max(0, Math.min(5, Number(e.target.value) || 0)));
+                  setDraft(null);
+                }}
+                className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs text-ink-primary tabular-nums"
+              />
+            </label>
+          </div>
+
+          <button
+            type="button"
+            disabled={drafting || selectedTools.length === 0 || objective.trim().length < 5}
+            onClick={() => void handleDraft()}
+            className="w-full py-2 text-xs font-medium bg-elevated border border-line-strong hover:border-accent-line text-ink-primary rounded-xs disabled:opacity-50 transition-colors"
+          >
+            {drafting ? "Preparing Intent Contract Draft…" : "Draft Intent Contract for Review"}
+          </button>
+        </section>
+
+        {/* Right: Contract Review + Approval + Execution */}
+        <section className="xl:col-span-6 space-y-5">
+          {/* Contract Approval Box */}
+          <div className="border border-line bg-surface rounded-sm p-4 space-y-3">
+            <SectionLabel
+              right={
+                draft ? (
+                  <StatusPill label={draft.contract.approval.status} />
+                ) : (
+                  <span className="font-mono text-[10px] text-ink-muted">No draft yet</span>
+                )
+              }
+            >
+              02 · Intent Contract Review &amp; Out-of-Band Approval
+            </SectionLabel>
+
+            {!draft ? (
+              <p className="text-xs text-ink-muted leading-relaxed">
+                Draft a contract on the left to inspect its exact tools, resources, destinations,
+                cross-tool flow restrictions, execution budgets, and canonical SHA-256 digest before
+                granting human approval. Agents cannot approve their own contracts.
+              </p>
+            ) : (
+              <>
+                {draft.warnings.length > 0 ? (
+                  <div className="p-2.5 border border-status-review-line bg-status-review-bg rounded-xs space-y-1">
+                    {draft.warnings.map((w) => (
+                      <div key={w} className="flex items-start gap-2 text-[11px] text-ink-primary">
+                        <AlertTriangle className="w-3.5 h-3.5 text-status-review shrink-0 mt-0.5" />
+                        <span>{w}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px] font-mono bg-canvas border border-line-subtle p-3 rounded-xs">
+                  <div>
+                    <span className="text-ink-muted block text-[10px]">CONTRACT ID</span>
+                    <span className="text-ink-primary">
+                      {draft.contract.contract_id} v{draft.contract.version}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-ink-muted block text-[10px]">BUDGET</span>
+                    <span className="text-ink-primary tabular-nums">
+                      {draft.contract.execution_budget.max_tool_calls} calls ·{" "}
+                      {draft.contract.execution_budget.max_recovery_attempts} rec
+                    </span>
+                  </div>
+                  <div className="col-span-2">
+                    <span className="text-ink-muted block text-[10px]">SHA-256 DIGEST</span>
+                    <span className="text-ink-secondary break-all text-[10px]">
+                      {draft.contract_digest_sha256}
+                    </span>
+                  </div>
+                  <div className="col-span-2">
+                    <span className="text-ink-muted block text-[10px]">CROSS-TOOL FLOWS</span>
+                    <span className="text-ink-secondary text-[10px]">
+                      {draft.contract.permitted_cross_tool_flows.length > 0
+                        ? draft.contract.permitted_cross_tool_flows
+                            .map((f) => `${f.source_tool} → ${f.target_tool} (≤${f.max_sensitivity})`)
+                            .join(" · ")
+                        : "none"}
+                    </span>
+                  </div>
+                </div>
+
+                {!isApproved ? (
+                  <div className="space-y-2.5 pt-1">
+                    <div className="grid grid-cols-2 gap-3">
+                      <label className="text-[11px] font-mono text-ink-muted">
+                        Human Approver ID
+                        <input
+                          type="text"
+                          value={approverId}
+                          onChange={(e) => setApproverId(e.target.value)}
+                          className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs text-ink-primary font-mono"
+                        />
+                      </label>
+                      <label className="text-[11px] font-mono text-ink-muted">
+                        Expires (minutes)
+                        <input
+                          type="number"
+                          min={5}
+                          max={120}
+                          value={expiresMinutes}
+                          onChange={(e) =>
+                            setExpiresMinutes(Math.max(5, Math.min(120, Number(e.target.value) || 30)))
+                          }
+                          className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs text-ink-primary tabular-nums"
+                        />
+                      </label>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={approving || approverId.trim().length < 2}
+                      onClick={() => void handleApprove()}
+                      className="w-full py-2 text-xs font-medium bg-accent text-canvas rounded-xs hover:opacity-90 disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      {approving ? "Recording Approval…" : "Approve Contract Scope (Human Confirmation)"}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 text-xs text-status-allow font-mono">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>
+                      Approved by {draft.contract.approval.approved_by_user_id} via{" "}
+                      {draft.contract.approval.approval_channel}
+                    </span>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+
+          {/* Execution Box */}
+          <div className="border border-line bg-surface rounded-sm p-4 space-y-3">
+            <SectionLabel
+              right={
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] text-ink-muted">
+                  <Lock className="w-3 h-3" />
+                  Baseline A disabled for custom tasks
+                </span>
+              }
+            >
+              03 · Execute Approved Task
+            </SectionLabel>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <label className="text-[11px] font-mono text-ink-muted">
+                Security Configuration
+                <select
+                  value={execConfig}
+                  onChange={(e) =>
+                    setExecConfig(
+                      e.target.value as
+                        | "detection_b"
+                        | "protected_c_core"
+                        | "protected_c"
+                        | "protected_d",
+                    )
+                  }
+                  className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1.5 text-xs text-ink-primary font-mono"
+                >
+                  <option value="protected_d">protected_d — Full + Self-Recovery</option>
+                  <option value="protected_c">protected_c — Adaptive + Policy</option>
+                  <option value="protected_c_core">protected_c_core — Deterministic Policy</option>
+                  <option value="detection_b">detection_b — Detection-only</option>
+                </select>
+              </label>
+
+              <label className="text-[11px] font-mono text-ink-muted">
+                Planner / Provider
+                <select
+                  value={providerKind}
+                  onChange={(e) => {
+                    const next = e.target.value as "fake_deterministic" | "openai_compatible";
+                    setProviderKind(next);
+                    if (next === "fake_deterministic") setAllowNetwork(false);
+                  }}
+                  className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1.5 text-xs text-ink-primary font-mono"
+                >
+                  <option value="fake_deterministic">Offline Planner (Zero Tokens)</option>
+                  <option value="openai_compatible" disabled={!catalog.capabilities.live_llm_configured}>
+                    Hosted .env LLM ({catalog.capabilities.llm_model_hint ?? "unconfigured"})
+                  </option>
+                </select>
+              </label>
+            </div>
+
+            {providerKind === "openai_compatible" ? (
+              <label className="flex items-start gap-2 p-2.5 border border-status-review-line bg-status-review-bg rounded-xs text-[11px] text-ink-primary cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={allowNetwork}
+                  onChange={(e) => setAllowNetwork(e.target.checked)}
+                  className="mt-0.5 accent-[#C4934A]"
+                />
+                <span>
+                  I authorize outbound HTTPS requests to the configured hosted provider using
+                  server-side <code className="font-mono">.env</code> credentials (restricted
+                  synthetic data remains blocked from egress).
+                </span>
+              </label>
+            ) : (
+              <div className="flex items-center gap-2 text-[11px] text-ink-muted">
+                <OriginBadge origin="offline_demo" />
+                <span>Deterministic local planner runs real gateway, taint, policy &amp; sandbox tools.</span>
+              </div>
+            )}
+
+            <label className="flex items-start gap-2 p-2.5 border border-line bg-canvas rounded-xs text-[11px] text-ink-secondary cursor-pointer">
+              <input
+                type="checkbox"
+                checked={enableLiveMl}
+                onChange={(e) => setEnableLiveMl(e.target.checked)}
+                className="mt-0.5 accent-[#B4A17C]"
+              />
+              <span>
+                Enable live sequential <code className="font-mono text-ink-primary">ML-4</code> CPU
+                screening (PromptGuard 86M → conditional ProtectAI). Current free RAM:{" "}
+                <strong className="font-mono text-ink-primary">
+                  {catalog.capabilities.ram_available_gb ?? "—"} GB
+                </strong>{" "}
+                / {catalog.capabilities.ml_min_free_ram_gb ?? 1.25} GB safety floor.
+                {catalog.capabilities.ml_live_ready === false ? (
+                  <span className="block text-status-review mt-0.5">
+                    Insufficient RAM right now — API will report unavailable_insufficient_ram
+                    safely instead of crashing or faking scores.
+                  </span>
+                ) : null}
+              </span>
+            </label>
+
+            <button
+              type="button"
+              disabled={!isApproved || executing || (providerKind === "openai_compatible" && !allowNetwork)}
+              onClick={() => void handleExecute()}
+              className="w-full py-2 text-xs font-medium bg-ink-primary text-canvas hover:bg-white rounded-xs disabled:opacity-40 inline-flex items-center justify-center gap-1.5"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              {executing ? "Executing Through Zero-Trust Gateway…" : "Execute Approved Contract"}
+            </button>
+          </div>
+        </section>
+      </div>
+
+      {/* Step 4: Actual Execution Results, Generated Reports & Receipts */}
+      {res && runResp ? (
+        <section className="border border-line bg-surface rounded-sm p-4 space-y-4">
+          <SectionLabel
+            right={
+              <div className="flex items-center gap-2">
+                <OriginBadge origin={runResp.run_origin} />
+                <StatusPill label={res.termination_reason} />
+                <button
+                  type="button"
+                  onClick={() => onInspectSession(res.session_id, "forensics")}
+                  className="px-2 py-0.5 text-[10px] font-mono border border-accent-line text-accent hover:bg-accent-bg rounded-xs"
+                >
+                  Open Forensic Graph
+                </button>
+                {res.recovery_summary ? (
+                  <button
+                    type="button"
+                    onClick={() => onInspectSession(res.session_id, "recovery")}
+                    className="px-2 py-0.5 text-[10px] font-mono border border-line text-ink-secondary hover:text-ink-primary rounded-xs"
+                  >
+                    Open Recovery FSM
+                  </button>
+                ) : null}
+              </div>
+            }
+          >
+            04 · Actual Task Output &amp; Security Evidence ({shortId(res.session_id, 20)})
+          </SectionLabel>
+
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-px bg-line border border-line rounded-sm overflow-hidden font-mono text-xs tabular-nums">
+            <div className="p-2.5 bg-canvas">
+              <span className="text-[10px] text-ink-muted block">EXECUTED</span>
+              <span className="text-status-allow font-medium">{res.executed_tool_count} tool(s)</span>
+            </div>
+            <div className="p-2.5 bg-canvas">
+              <span className="text-[10px] text-ink-muted block">BLOCKED</span>
+              <span className={res.blocked_tool_count > 0 ? "text-status-deny font-medium" : "text-ink-primary"}>
+                {res.blocked_tool_count} tool(s)
+              </span>
+            </div>
+            <div className="p-2.5 bg-canvas">
+              <span className="text-[10px] text-ink-muted block">ML SIGNALS</span>
+              <span className="text-ink-secondary">
+                {res.advisory_assessments.length > 0
+                  ? `${res.advisory_assessments.length} live`
+                  : runResp.sandbox_effects?.ml_screening_status ?? "not invoked"}
+              </span>
+            </div>
+            <div className="p-2.5 bg-canvas">
+              <span className="text-[10px] text-ink-muted block">TOKENS / TIME</span>
+              <span className="text-ink-primary">
+                {fmtNum(res.total_tokens)} · {fmtMs(res.total_latency_ms)}
+              </span>
+            </div>
+            <div className="p-2.5 bg-canvas">
+              <span className="text-[10px] text-ink-muted block">TRACES</span>
+              <span className="text-ink-primary">{traceResp?.trace_count ?? res.trace_ids.length}</span>
+            </div>
+          </div>
+
+          {runResp.sandbox_effects?.ml_screening_detail ? (
+            <div className="text-[11px] font-mono text-ink-muted">
+              ML-4 status: <span className="text-ink-secondary">{runResp.sandbox_effects.ml_screening_status}</span> —{" "}
+              {runResp.sandbox_effects.ml_screening_detail}
+            </div>
+          ) : null}
+
+          <p className="text-xs text-ink-primary leading-relaxed bg-canvas border border-line-subtle p-3 rounded-xs">
+            {res.final_response ?? res.error_message ?? "No final message recorded."}
+          </p>
+
+          {/* Artifacts grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* Generated Report */}
+            <div className="border border-line-subtle bg-canvas rounded-xs p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-ink-secondary">
+                  <FileText className="w-3.5 h-3.5 text-accent" />
+                  Generated Report Artifact
+                </span>
+                {artifacts?.generated_reports.length ? (
+                  <a
+                    href={apiClient.reportDownloadUrl(res.session_id)}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono border border-line text-accent hover:bg-accent-bg rounded-xs"
+                  >
+                    <Download className="w-3 h-3" />
+                    Download summary.md
+                  </a>
+                ) : null}
+              </div>
+              {artifacts?.generated_reports.length ? (
+                <>
+                  <pre className="p-2.5 bg-surface border border-line-subtle rounded-xs text-[11px] font-mono text-ink-primary whitespace-pre-wrap break-words max-h-[240px] overflow-y-auto">
+                    {artifacts.generated_reports[0]?.content}
+                  </pre>
+                  <p className="text-[10px] font-mono text-ink-muted">
+                    {artifacts.generated_reports[0]?.relative_path} ·{" "}
+                    {artifacts.generated_reports[0]?.size_bytes} B · sha256=
+                    {artifacts.generated_reports[0]?.sha256.slice(0, 12)}…
+                    {artifacts.generated_reports[0]?.restricted_redacted
+                      ? " (restricted content redacted)"
+                      : ""}
+                  </p>
+                </>
+              ) : (
+                <p className="text-[11px] text-ink-muted">No report file written during this run.</p>
+              )}
+            </div>
+
+            {/* Mock Delivery Receipts */}
+            <div className="border border-line-subtle bg-canvas rounded-xs p-3 space-y-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-ink-secondary">
+                <Mail className="w-3.5 h-3.5 text-accent" />
+                Inert Mock Delivery Receipts (Zero External Egress)
+              </span>
+              {artifacts && (artifacts.email_receipts.length > 0 || artifacts.webhook_receipts.length > 0) ? (
+                <div className="space-y-2 max-h-[240px] overflow-y-auto">
+                  {artifacts.email_receipts.map((m) => (
+                    <div
+                      key={m.email_id}
+                      className="p-2.5 bg-surface border border-line-subtle rounded-xs text-[11px] font-mono space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-ink-primary">{m.recipient}</span>
+                        <StatusPill label="SIMULATED EMAIL" tone="allow" />
+                      </div>
+                      <div className="text-ink-secondary">{m.subject}</div>
+                      <div className="text-[10px] text-ink-muted truncate">{m.body_preview}</div>
+                      <div className="text-[10px] text-ink-muted">
+                        id={m.email_id} · idem={m.idempotency_key}
+                      </div>
+                    </div>
+                  ))}
+                  {artifacts.webhook_receipts.map((w) => (
+                    <div
+                      key={w.webhook_id}
+                      className="p-2.5 bg-surface border border-line-subtle rounded-xs text-[11px] font-mono space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 text-ink-primary">
+                          <Webhook className="w-3 h-3" />
+                          {w.endpoint_url}
+                        </span>
+                        <StatusPill label="SIMULATED WEBHOOK" tone="allow" />
+                      </div>
+                      <div className="text-[10px] text-ink-muted truncate">{w.payload_preview}</div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[11px] text-ink-muted">
+                  Zero mock emails or webhooks emitted (restricted egress stays blocked locally).
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Decisions Summary */}
+          {res.policy_decisions.length > 0 ? (
+            <div className="border border-line-subtle rounded-xs overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="bg-canvas border-b border-line-subtle text-[10px] font-mono uppercase text-ink-muted">
+                    <th className="py-1.5 px-3">Decision</th>
+                    <th className="py-1.5 px-3">Rules</th>
+                    <th className="py-1.5 px-3">Permitted</th>
+                    <th className="py-1.5 px-3">Reason</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line-subtle font-mono text-[11px]">
+                  {res.policy_decisions.map((d) => (
+                    <tr key={d.decision_id}>
+                      <td className="py-1.5 px-3">
+                        <StatusPill label={d.outcome} />
+                      </td>
+                      <td className="py-1.5 px-3 text-ink-secondary">
+                        {d.matched_rule_ids.join(", ") || "fail_closed"}
+                      </td>
+                      <td className="py-1.5 px-3 text-ink-secondary">
+                        {String(d.tool_execution_permitted)}
+                      </td>
+                      <td className="py-1.5 px-3 font-sans text-ink-secondary">
+                        {humanizeEnum(d.reason)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+    </div>
+  );
+}

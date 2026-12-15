@@ -1,6 +1,6 @@
 # AgentShield Documentation Index
 
-Central navigation index for all technical specifications, empirical reports, dataset research, and reproducibility guides across Phases 1–6.
+Central navigation index for all technical specifications, empirical reports, dataset research, and reproducibility guides across Phases 1–10.
 
 ---
 
@@ -20,6 +20,7 @@ Central navigation index for all technical specifications, empirical reports, da
 ## Agent Runtime, ML Threat Intelligence & Evaluation
 
 - [AGENT_RUNTIME_DESIGN.md](AGENT_RUNTIME_DESIGN.md) — Provider-independent orchestration loop, tool definitions, and termination budgets.
+- [RECOVERY_ENGINE_DESIGN.md](RECOVERY_ENGINE_DESIGN.md) — Module 5 Self-Recovering Agent Engine, AgentSentry mapping, 9-state FSM diagram, checkpoints, quarantine, invariants, and recovery metrics.
 - [LLM_PROVIDER_SELECTION.md](LLM_PROVIDER_SELECTION.md) — Comparison of OpenAI-compatible hosted (`Groq`) vs local (`Ollama`) tool-calling backends.
 - [LLM_PROVENANCE_INTEGRATION.md](LLM_PROVENANCE_INTEGRATION.md) — Session provenance synchronization (`context_source_ids`) and paraphrased taint containment.
 - [ADAPTIVE_INTELLIGENCE_DESIGN.md](ADAPTIVE_INTELLIGENCE_DESIGN.md) & [ADAPTIVE_THREAT_INTELLIGENCE_IMPLEMENTATION.md](ADAPTIVE_THREAT_INTELLIGENCE_IMPLEMENTATION.md) — Module 2 advisory 6-state taxonomy, threshold design, and `ML-4` multi-model runtime router.
@@ -51,4 +52,15 @@ Central navigation index for all technical specifications, empirical reports, da
 5. [PHASE_04A_IMPLEMENTATION_REPORT.md](PHASE_04A_IMPLEMENTATION_REPORT.md) & [LIVE_MODEL_VALIDATION_REPORT.md](LIVE_MODEL_VALIDATION_REPORT.md) — RP-2 evaluation framework & live Groq `gpt-oss-20b` benign validation.
 6. [PHASE_05_IMPLEMENTATION_REPORT.md](PHASE_05_IMPLEMENTATION_REPORT.md) — Dataset acquisition, EDA & leakage-free preprocessing (`19,271` retained records).
 7. [PHASE_06_IMPLEMENTATION_REPORT.md](PHASE_06_IMPLEMENTATION_REPORT.md) — Full 3-model benchmarks, `ML-4` runtime integration & live multi-model validation.
-8. [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md) — Phase dependency graph & Phase 7–10 plan.
+8. [PHASE_07_IMPLEMENTATION_REPORT.md](PHASE_07_IMPLEMENTATION_REPORT.md) — Module 5 Self-Recovering Agent Engine (`Config D`), FSM, quarantine, checkpoints, idempotency & offline verification.
+9. [PHASE_08_IMPLEMENTATION_REPORT.md](PHASE_08_IMPLEMENTATION_REPORT.md) — Local cybersecurity console (`frontend/`), evidence & recovery demo API extensions, live TCP `uvicorn` + Vite proxy verification.
+10. [PHASE_09_EVALUATION_REPORT.md](PHASE_09_EVALUATION_REPORT.md) — Final RP-2 compliance matrix, metrics denominators, ML trade-offs & pending blockers.
+11. [PHASE_10_FINAL_IMPLEMENTATION_REPORT.md](PHASE_10_FINAL_IMPLEMENTATION_REPORT.md) — Combined Phase 9–10 final report, 23-point gate, Agent Workspace, redesign & release security audit.
+12. [FINAL_EVALUATION_SUMMARY.md](FINAL_EVALUATION_SUMMARY.md) — Executive empirical summary separating classifier, benign live LLM, offline, and pending metrics.
+13. [FINAL_TECHNICAL_REPORT.md](FINAL_TECHNICAL_REPORT.md) & [AGENTSHIELD_FINAL_TECHNICAL_REPORT.pdf](../reports/AGENTSHIELD_FINAL_TECHNICAL_REPORT.pdf) — Consolidated final technical report (Markdown source + 5-page editorial PDF).
+14. [AGENTSHIELD_FINAL_PRESENTATION.pdf](../reports/AGENTSHIELD_FINAL_PRESENTATION.pdf) — 10-slide 16:9 presentation deck with embedded empirical charts.
+15. [ORGANIZER_FIXTURE_APPROVAL_REQUEST.md](ORGANIZER_FIXTURE_APPROVAL_REQUEST.md) — Formal RP-2 organizer sign-off request for synthetic adversarial suites.
+16. [FINAL_PROTOTYPE_USER_GUIDE.md](FINAL_PROTOTYPE_USER_GUIDE.md) — Step-by-step operator walkthrough & local startup commands.
+17. [DEMONSTRATION_SCRIPT.md](DEMONSTRATION_SCRIPT.md) — Slide-wise PPT outline & 4-minute video/demo script.
+18. [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md) — Final engineering, privacy, and external-blocker checklist.
+19. [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md) — Phase dependency graph & completion status.

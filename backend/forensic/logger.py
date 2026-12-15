@@ -207,6 +207,8 @@ class ForensicLogger:
         self,
         event: ForensicEvent,
         trace: CausalTraceRecord | None = None,
+        *,
+        edge_type: str = "causal_parent",
     ) -> None:
         self._events.append(event)
         self._session_last_event[event.session_id] = event.event_id
@@ -224,7 +226,7 @@ class ForensicLogger:
         )
         for parent_id in event.parent_event_ids:
             if self._graph.has_node(parent_id):
-                self._graph.add_edge(parent_id, event.event_id, edge_type="causal_parent")
+                self._graph.add_edge(parent_id, event.event_id, edge_type=edge_type)
 
         if trace is not None:
             self._traces.append(trace)
@@ -363,6 +365,49 @@ class ForensicLogger:
             evidence_summary=redact_restricted_text(raw_summary, restricted_texts)[:1000],
         )
         self._persist_event_and_trace(ev, trace=None)
+        return ev
+
+    def record_recovery_event(
+        self,
+        *,
+        session_id: str,
+        contract_id: str,
+        user_objective: str,
+        event_type: ForensicEventType | str,
+        summary: str,
+        source_ids: tuple[str, ...] = (),
+        parent_source_ids: tuple[str, ...] = (),
+        recovery_outcome: RecoveryOutcome = RecoveryOutcome.NOT_APPLICABLE,
+        restricted_texts: tuple[str, ...] = (),
+        edge_type: str = "recovery_transition",
+    ) -> ForensicEvent:
+        """Persist Module 5 recovery FSM, quarantine, checkpoint, or replanning evidence."""
+        resolved_type = (
+            event_type
+            if isinstance(event_type, ForensicEventType)
+            else ForensicEventType(event_type)
+        )
+        parent_events = (
+            (self._session_last_event[session_id],)
+            if session_id in self._session_last_event
+            else ()
+        )
+        safe_summary = redact_restricted_text(summary, restricted_texts)[:1000]
+        ev = ForensicEvent(
+            event_id=f"evt_rec_{uuid4().hex[:12]}",
+            session_id=session_id,
+            contract_id=contract_id,
+            sequence_number=self.next_sequence(session_id),
+            event_type=resolved_type,
+            original_user_objective=user_objective,
+            source_ids=tuple(dict.fromkeys(source_ids)),
+            parent_source_ids=tuple(dict.fromkeys(parent_source_ids)),
+            parent_event_ids=parent_events,
+            tool_executed=False,
+            recovery_outcome=recovery_outcome,
+            evidence_summary=safe_summary,
+        )
+        self._persist_event_and_trace(ev, trace=None, edge_type=edge_type)
         return ev
 
     def record_decision_and_outcome(
@@ -628,6 +673,7 @@ class ForensicLogger:
                 "id": f"e_{src}_{dst}",
                 "source": src,
                 "target": dst,
+                "edge_type": data.get("edge_type", "causal"),
                 "label": data.get("edge_type", "causal"),
             }
             for src, dst, data in sub.edges(data=True)

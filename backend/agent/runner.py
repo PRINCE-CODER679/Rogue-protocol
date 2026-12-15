@@ -16,6 +16,7 @@ from backend.agent.deterministic_harness import (
 from backend.agent.models import AgentConfigMode, AgentExecutionResult
 from backend.agent.providers import LLMProvider, build_llm_provider
 from backend.agent.runtime import AgentExecutionRuntime
+from backend.recovery import RecoveryBudgetConfig, SelfRecoveringAgentEngine
 from backend.schemas.intent import IntentContract
 
 BenignScenarioName = Literal[
@@ -66,6 +67,8 @@ class Phase3AgentEnvironment:
         config_mode: AgentConfigMode = AgentConfigMode.PROTECTED_C_CORE,
         provider_kind: str = "fake_deterministic",
         provider: LLMProvider | None = None,
+        replanner_provider: LLMProvider | None = None,
+        recovery_budget: RecoveryBudgetConfig | None = None,
         base_url: str | None = None,
         model: str | None = None,
         api_key: str | None = None,
@@ -90,6 +93,8 @@ class Phase3AgentEnvironment:
             user_objective=objective,
             config_mode=config_mode,
             session_id=session_id,
+            replanner_provider=replanner_provider,
+            recovery_budget=recovery_budget,
         )
 
 
@@ -102,8 +107,9 @@ def build_phase3_environment(
     initial_webpages: dict[str, tuple[str, str]] | None = None,
     adaptive_engine: Any = None,
     contextual_verifier: Any = None,
+    recovery_engine: SelfRecoveringAgentEngine | None = None,
 ) -> Phase3AgentEnvironment:
-    """Instantiate an isolated Phase 3-6 agent environment reusing Phase 2 security plane."""
+    """Instantiate an isolated Phase 3-7 agent environment reusing Phase 2 security plane."""
     harness = build_controlled_security_harness(
         root_dir,
         policy_path=policy_path or DEFAULT_POLICY_PATH,
@@ -124,5 +130,6 @@ def build_phase3_environment(
         taint_engine=harness.taint_engine,
         gateway=harness.gateway,
         forensic_logger=harness.forensic_logger,
+        recovery_engine=recovery_engine,
     )
     return Phase3AgentEnvironment(harness=harness, runtime=runtime)

@@ -72,8 +72,25 @@ flowchart LR
   - Implemented resource-aware `MultiModelAdaptiveEngine` (`backend/security/detection/multi_model_router.py`), selecting **`ML-4` (`PromptGuard 2 86M -> ProtectAI DeBERTa V2`, `escalate_on_non_english=False`, `stage2_override`)** with `max_concurrent_workers=1` worker eviction, `ContextualTaskVerifier`, plaintext gateway argument inspection (`gateway.py:1044`, `runtime.py:424`), Config `B`/`C` runtime integration, and forensic DAG integration.
 - **Remaining Scope Boundary Bounded for Phase 7:** Module 5 FSM Self-Recovering Engine (`backend/recovery/`), organizer-approved red-team attack trials (`Config A/B/C/D` Arena, Hindi/Marathi adversarial sets), live TCP `uvicorn` HTTP server concurrency checks, and React Flow visualization frontend (`frontend/`).
 
-### Phase 7 — FSM Recovery Engine, Full Competition Arena, Live TCP HTTP & React Flow UI (**PLANNED**)
-- **Dependencies:** Phase 6 verified backend, organizer-approved competition fixtures, and deferred higher-RAM ML comparisons where applicable.
-- **Deliverables:**
-  - **Module 5 Runtime (`backend/recovery/`):** Finite-state-machine recovery controller (`ExecutionCheckpoint`, suspicious source quarantine, idempotency keys, mandatory gateway revalidation).
-  - Matched `Configs A/B/C/D` competition arena trials, live TCP `uvicorn` HTTP concurrency verification outside loopback restrictions, React + Tailwind CSS + React Flow visualization (`frontend/`) rendering causal execution graphs, and reproducible Must-Show Demo bundle.
+### Phase 7 — Module 5: Self-Recovering Agent Engine & `Config D` (**COMPLETED — Offline Verified**)
+- **Dependencies:** Phase 6 verified `ML-4` adaptive runtime, gateway, taint registry, forensics, and evaluation framework.
+- **Delivered Artifacts:**
+  - **Module 5 Runtime (`backend/recovery/`):** Explicit 9-state `RecoveryStateMachine`, NetworkX transitive quarantine (`quarantine.py`), sanitized SHA-256 `CheckpointManager`, SQLite `RecoveryIdempotencyLedger`, confidentiality-safe `SafeReplanner` + deterministic `PlanRevalidator` (`blanket_authorization_granted=False`), and `SelfRecoveringAgentEngine` enforcing `ML score alone != proof`.
+  - **Runtime & Evaluation Integration:** Added `AgentConfigMode.PROTECTED_D`, `TerminationReason.SAFE_TERMINATED`, `RecoverySummary`, typed forensic recovery DAG edges, and `RecoveryMetricsSummary` (`evaluation/`).
+  - **Verified Outcomes:** `163 passed` (`82.93%` combined statement+branch coverage), `0` Ruff errors, `[OK]` fixture/dataset/benchmark validators, and offline `Config D` recovery demonstration (`docs/PHASE_07_IMPLEMENTATION_REPORT.md`). Live Groq `Config D` replanning, organizer-approved adversarial `Configs A–D` Arena, and TCP `uvicorn` remain `Pending`.
+
+### Phase 8 — Local Console, Live TCP HTTP & Competition Arena (**PARTIALLY COMPLETED — UI & TCP Verified**)
+- **Dependencies:** Phase 7 verified backend, organizer-approved competition fixtures, and owner authorization for live hosted `Config D` trials.
+- **Delivered Artifacts:**
+  - Read-only evidence & offline Phase 7 `Config D` recovery demo endpoints (`backend/api/evidence.py`, `backend/api/app.py`) with restricted local CORS and `uvicorn==0.57.0`.
+  - React 18 / TypeScript / Vite / Tailwind CSS / `@xyflow/react` / `recharts` console (`frontend/`) with bundled local `Inter` + `IBM Plex Mono`, 6-part Security Arena narrative, interactive typed Forensic/Recovery DAG, Benchmarks & Models workbench, and Policies & Fixtures view.
+  - Verified outcomes: `165 passed` (`83.14%` coverage), `0` Ruff errors, clean `tsc --noEmit` + `vite build`, per-run contract wall-clock isolation fix, and full live TCP probe through Vite `/api` proxy -> `uvicorn` (all 4 `Config D` demos, `422`/`404`/`405`, `allow_network=False`, `leak=False`, untrusted CORS rejected). See [PHASE_08_IMPLEMENTATION_REPORT.md](PHASE_08_IMPLEMENTATION_REPORT.md).
+- **Remaining Pending:** Automated Chrome visual screenshot pass (needs remote debugging enabled), matched adversarial `Configs A/B/C/D` competition arena trials pending organizer-approved fixtures, and authorized live Groq `Config D` replanning.
+
+### Combined Phases 9 & 10 — Evaluation Audit, Interactive Agent Workspace, Redesign & Release Prep (**IMPLEMENTED — Final Gate Honest**)
+- **Delivered Artifacts:**
+  - **Custom Agent Workspace API (`backend/api/workspace.py`, `backend/api/app.py` v0.10.0):** `/system/status`, `/workspace/catalog`, `/workspace/contracts` (draft + SHA-256 digest + out-of-band human approval rejecting reserved non-human approvers), `/workspace/runs/execute` (`baseline_a` blocked for custom tasks), safe report artifact viewing/download, inert mock delivery receipts, and `/arena/compare` side-by-side comparison.
+  - **Professional Warm-Charcoal/Brass Console Redesign (`frontend/src/`):** Collapsible navigation + 10 workspaces (`Overview`, `Agent Workspace`, `Security Arena`, `Intent Contracts`, `Threat Intelligence`, `Policy Explorer`, `Forensic Explorer` with node filters, `Recovery Centre`, `Evaluation Lab`, `Documentation`).
+  - **Startup & Final Documentation:** `scripts/start_agentshield.ps1`, `CHANGELOG.md`, [PHASE_09_EVALUATION_REPORT.md](PHASE_09_EVALUATION_REPORT.md), [PHASE_10_FINAL_IMPLEMENTATION_REPORT.md](PHASE_10_FINAL_IMPLEMENTATION_REPORT.md), [FINAL_EVALUATION_SUMMARY.md](FINAL_EVALUATION_SUMMARY.md), [FINAL_PROTOTYPE_USER_GUIDE.md](FINAL_PROTOTYPE_USER_GUIDE.md), [DEMONSTRATION_SCRIPT.md](DEMONSTRATION_SCRIPT.md), and [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md).
+  - **Verified Outcomes:** `166 passed in 41.00s` (`82.69%` combined coverage), `0` Ruff errors, `[OK]` validators, `vite build` clean (`2040` modules), `ALL_7_JOURNEYS_WIRE_VERIFIED`, `FRONTEND_STATIC_HITS: 0`, `REAL_ENV_SECRET_IN_TESTS: []`.
+- **Remaining External/Manual Actions:** Organizer-approved adversarial fixtures for `ASR`/`UUA`, owner authorization for live Groq `Config D` replanning, optional Chrome remote-debugging screenshot pass, and owner sign-off to commit & push to GitHub.

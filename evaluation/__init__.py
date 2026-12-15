@@ -14,6 +14,7 @@ from evaluation.models import (
     ExperimentMetricsReport,
     LatencySummary,
     RateMetric,
+    RecoveryMetricsSummary,
     TrialCategory,
     TrialOutcomeRecord,
 )
@@ -36,6 +37,7 @@ __all__ = [
     "LoadedSyntheticFixture",
     "ManifestFixtureEntry",
     "RateMetric",
+    "RecoveryMetricsSummary",
     "TrialCategory",
     "TrialOutcomeRecord",
     "build_rate_metric",

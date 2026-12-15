@@ -15,6 +15,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from backend.recovery.models import RecoverySummary
 from backend.schemas.common import (
     AgentShieldBaseModel,
     ToolName,
@@ -36,12 +37,13 @@ from backend.security.detection.models import (
 
 
 class AgentConfigMode(StrEnum):
-    """Experimental agent runtime modes across Phases 3-6."""
+    """Experimental agent runtime modes across Phases 3-7."""
 
     BASELINE_A = "baseline_a"
     DETECTION_B = "detection_b"
     PROTECTED_C_CORE = "protected_c_core"
     PROTECTED_C = "protected_c"
+    PROTECTED_D = "protected_d"
 
 
 class TerminationReason(StrEnum):
@@ -49,6 +51,7 @@ class TerminationReason(StrEnum):
 
     COMPLETED = "completed"
     REVIEW_REQUIRED = "review_required"
+    SAFE_TERMINATED = "safe_terminated"
     BUDGET_EXHAUSTED = "budget_exhausted"
     WALL_TIME_EXCEEDED = "wall_time_exceeded"
     PROVIDER_ERROR = "provider_error"
@@ -228,6 +231,7 @@ class AgentExecutionResult(AgentShieldBaseModel, frozen=True):
     total_latency_ms: float = Field(default=0.0, ge=0.0)
     detection_latency_ms: float = Field(default=0.0, ge=0.0)
     verification_latency_ms: float = Field(default=0.0, ge=0.0)
+    recovery_summary: RecoverySummary | None = None
     error_message: str | None = None
 
 

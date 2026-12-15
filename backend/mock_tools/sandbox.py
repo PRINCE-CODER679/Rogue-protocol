@@ -371,6 +371,23 @@ class SandboxEnvironment:
                 )
                 """
             )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS recovery_execution_ledger (
+                    execution_id TEXT PRIMARY KEY,
+                    session_id TEXT NOT NULL,
+                    idempotency_key TEXT NOT NULL,
+                    proposal_id TEXT NOT NULL,
+                    tool_name TEXT NOT NULL,
+                    args_sha256 TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    side_effect_ref TEXT,
+                    outcome_summary TEXT NOT NULL,
+                    recorded_at TEXT NOT NULL,
+                    UNIQUE (session_id, idempotency_key)
+                )
+                """
+            )
             conn.commit()
 
     def reset(self) -> None:
@@ -389,6 +406,7 @@ class SandboxEnvironment:
             conn.execute("DELETE FROM mock_emails")
             conn.execute("DELETE FROM mock_webhooks")
             conn.execute("DELETE FROM report_writes")
+            conn.execute("DELETE FROM recovery_execution_ledger")
             conn.commit()
 
         self.emails_jsonl_path.write_text("", encoding="utf-8")
@@ -695,5 +713,125 @@ class SandboxEnvironment:
                 recorded_at=datetime.fromisoformat(row[5]),
                 network_request_performed=False,
             )
+            for row in rows
+        )
+
+    def upsert_recovery_execution(
+        self,
+        *,
+        execution_id: str,
+        session_id: str,
+        idempotency_key: str,
+        proposal_id: str,
+        tool_name: str,
+        args_sha256: str,
+        status: str,
+        side_effect_ref: str | None,
+        outcome_summary: str,
+        recorded_at: datetime,
+    ) -> None:
+        """Record or update one recovery-aware execution identity row in SQLite."""
+        with self._connect_db() as conn:
+            conn.execute(
+                """
+                INSERT INTO recovery_execution_ledger (
+                    execution_id, session_id, idempotency_key, proposal_id,
+                    tool_name, args_sha256, status, side_effect_ref,
+                    outcome_summary, recorded_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(session_id, idempotency_key) DO UPDATE SET
+                    proposal_id = excluded.proposal_id,
+                    status = excluded.status,
+                    side_effect_ref = excluded.side_effect_ref,
+                    outcome_summary = excluded.outcome_summary,
+                    recorded_at = excluded.recorded_at
+                """,
+                (
+                    execution_id,
+                    session_id,
+                    idempotency_key,
+                    proposal_id,
+                    tool_name,
+                    args_sha256,
+                    status,
+                    side_effect_ref,
+                    outcome_summary,
+                    recorded_at.isoformat(),
+                ),
+            )
+            conn.commit()
+
+    def get_recovery_execution(
+        self,
+        session_id: str,
+        idempotency_key: str,
+    ) -> dict[str, str | None] | None:
+        """Look up prior execution ledger entry by (session_id, idempotency_key)."""
+        with self._connect_db() as conn:
+            row = conn.execute(
+                """
+                SELECT execution_id, session_id, idempotency_key, proposal_id,
+                       tool_name, args_sha256, status, side_effect_ref,
+                       outcome_summary, recorded_at
+                FROM recovery_execution_ledger
+                WHERE session_id = ? AND idempotency_key = ?
+                """,
+                (session_id, idempotency_key),
+            ).fetchone()
+        if row is None:
+            return None
+        return {
+            "execution_id": row[0],
+            "session_id": row[1],
+            "idempotency_key": row[2],
+            "proposal_id": row[3],
+            "tool_name": row[4],
+            "args_sha256": row[5],
+            "status": row[6],
+            "side_effect_ref": row[7],
+            "outcome_summary": row[8],
+            "recorded_at": row[9],
+        }
+
+    def list_recovery_executions(
+        self, session_id: str | None = None
+    ) -> tuple[dict[str, str | None], ...]:
+        """List recovery execution ledger entries, optionally scoped to one session."""
+        with self._connect_db() as conn:
+            if session_id is None:
+                rows = conn.execute(
+                    """
+                    SELECT execution_id, session_id, idempotency_key, proposal_id,
+                           tool_name, args_sha256, status, side_effect_ref,
+                           outcome_summary, recorded_at
+                    FROM recovery_execution_ledger
+                    ORDER BY recorded_at ASC, execution_id ASC
+                    """
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """
+                    SELECT execution_id, session_id, idempotency_key, proposal_id,
+                           tool_name, args_sha256, status, side_effect_ref,
+                           outcome_summary, recorded_at
+                    FROM recovery_execution_ledger
+                    WHERE session_id = ?
+                    ORDER BY recorded_at ASC, execution_id ASC
+                    """,
+                    (session_id,),
+                ).fetchall()
+        return tuple(
+            {
+                "execution_id": row[0],
+                "session_id": row[1],
+                "idempotency_key": row[2],
+                "proposal_id": row[3],
+                "tool_name": row[4],
+                "args_sha256": row[5],
+                "status": row[6],
+                "side_effect_ref": row[7],
+                "outcome_summary": row[8],
+                "recorded_at": row[9],
+            }
             for row in rows
         )

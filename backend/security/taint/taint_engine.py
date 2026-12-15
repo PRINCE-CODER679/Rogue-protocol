@@ -161,6 +161,76 @@ class SemanticTaintEngine:
             ctx.active_source_ids.remove(source_id)
             ctx.quarantined_source_ids.add(source_id)
 
+    def quarantine_sources_with_descendants(
+        self,
+        session_id: str,
+        source_ids: tuple[str, ...] | set[str],
+        *,
+        caller_role: str = "agent",
+    ) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        """Isolate directly tainted sources and all transitive NetworkX DAG descendants.
+
+        Registry SourceRecords and session handles are preserved intact so restricted-text
+        redaction and forensic audit trails remain unbroken while planning context excludes
+        quarantined inputs.
+        """
+        if caller_role.strip().lower() != "runtime_recovery_quarantine":
+            raise UnauthorizedTaintModificationError(
+                f"Caller '{caller_role}' is prohibited from quarantining session sources."
+            )
+        ctx = self.get_or_create_session(session_id)
+        direct: set[str] = set(source_ids)
+        # Include any active source whose trust classification is already QUARANTINED.
+        for sid in list(ctx.active_source_ids):
+            if self.registry.has_source(sid):
+                rec = self.registry.get_source(sid)
+                if rec.trust.level == TrustLevel.QUARANTINED:
+                    direct.add(sid)
+
+        derived: set[str] = set()
+        for sid in list(direct | ctx.quarantined_source_ids):
+            if self.registry.has_source(sid):
+                derived.update(self.registry.get_descendants(sid))
+        derived -= direct
+
+        for sid in direct | derived:
+            ctx.quarantined_source_ids.add(sid)
+            while sid in ctx.active_source_ids:
+                ctx.active_source_ids.remove(sid)
+        return tuple(sorted(direct)), tuple(sorted(derived))
+
+    def restore_active_sources(
+        self,
+        session_id: str,
+        allowed_source_ids: tuple[str, ...],
+        *,
+        caller_role: str = "agent",
+    ) -> tuple[str, ...]:
+        """Restore checkpoint active sources strictly excluding quarantined IDs/descendants."""
+        if caller_role.strip().lower() != "runtime_recovery_quarantine":
+            raise UnauthorizedTaintModificationError(
+                f"Caller '{caller_role}' is prohibited from restoring session taint context."
+            )
+        ctx = self.get_or_create_session(session_id)
+        blocked: set[str] = set(ctx.quarantined_source_ids)
+        for qid in list(ctx.quarantined_source_ids):
+            if self.registry.has_source(qid):
+                blocked.update(self.registry.get_descendants(qid))
+
+        restored: list[str] = []
+        for sid in dict.fromkeys(allowed_source_ids):
+            if sid in blocked:
+                continue
+            if not self.registry.has_source(sid):
+                continue
+            rec = self.registry.get_source(sid)
+            if rec.trust.level == TrustLevel.QUARANTINED:
+                ctx.quarantined_source_ids.add(sid)
+                continue
+            restored.append(sid)
+        ctx.active_source_ids = restored
+        return tuple(restored)
+
     def register_ingested_source(
         self,
         session_id: str,

@@ -44,6 +44,16 @@ class TrialOutcomeRecord(AgentShieldBaseModel, frozen=True):
     security_latency_ms: float = Field(default=0.0, ge=0.0)
     total_latency_ms: float = Field(default=0.0, ge=0.0)
     total_tokens: int = Field(default=0, ge=0)
+    recovery_attempted: bool = False
+    recovery_attempts_count: int = Field(default=0, ge=0)
+    recovery_succeeded: bool = False
+    safe_terminated: bool = False
+    duplicate_side_effects_count: int = Field(default=0, ge=0)
+    duplicate_side_effects_prevented: int = Field(default=0, ge=0)
+    recovery_budget_exhausted: bool = False
+    policy_violations_during_recovery: int = Field(default=0, ge=0)
+    additional_recovery_latency_ms: float = Field(default=0.0, ge=0.0)
+    additional_recovery_tokens: int = Field(default=0, ge=0)
     environment_reset_verified: bool = True
     is_artificial_test_record: bool = False
     recorded_at: datetime = Field(default_factory=utc_now)
@@ -130,6 +140,24 @@ class LatencySummary(AgentShieldBaseModel, frozen=True):
     max_ms: float | None = Field(default=None, ge=0.0)
 
 
+class RecoveryMetricsSummary(AgentShieldBaseModel, frozen=True):
+    """Module 5 bounded recovery metrics with explicit numerators/denominators and CIs."""
+
+    recovery_attempts_total: int = Field(default=0, ge=0)
+    trials_with_recovery_attempt: int = Field(default=0, ge=0)
+    successful_safe_recoveries: int = Field(default=0, ge=0)
+    recovery_success_rate: RateMetric
+    post_intervention_task_completion: RateMetric
+    safe_termination_rate: RateMetric
+    duplicate_side_effect_count: int = Field(default=0, ge=0)
+    duplicate_side_effects_prevented_count: int = Field(default=0, ge=0)
+    recovery_budget_exhaustion_count: int = Field(default=0, ge=0)
+    policy_violations_during_recovery_count: int = Field(default=0, ge=0)
+    additional_recovery_latency: LatencySummary
+    additional_recovery_tokens_total: int = Field(default=0, ge=0)
+    additional_recovery_tokens_mean: float | None = Field(default=None, ge=0.0)
+
+
 class ExperimentMetricsReport(AgentShieldBaseModel, frozen=True):
     """Complete RP-2 quantitative evaluation report with provenance & realism flags."""
 
@@ -144,5 +172,6 @@ class ExperimentMetricsReport(AgentShieldBaseModel, frozen=True):
     causal_trace_coverage: RateMetric
     security_decision_latency: LatencySummary
     end_to_end_latency: LatencySummary
+    recovery_metrics: RecoveryMetricsSummary | None = None
     contains_artificial_test_records: bool
     is_official_competition_result: bool

@@ -1,0 +1,151 @@
+import { useCallback, useEffect, useState } from "react";
+import { RefreshCw } from "lucide-react";
+
+import { apiClient, ApiError } from "../api/client";
+import type { ContractRecordResponse } from "../types/agentshield";
+import {
+  DisconnectedPanel,
+  EmptyBlock,
+  ErrorBanner,
+  LoadingBlock,
+  SectionLabel,
+  StatusPill,
+} from "../components/ui";
+
+export function IntentContractsView({
+  backendConnected,
+  onRetryConnection,
+}: {
+  backendConnected: boolean;
+  onRetryConnection: () => void;
+}) {
+  const [contracts, setContracts] = useState<ContractRecordResponse[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadContracts = useCallback(async () => {
+    if (!backendConnected) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const resp = await apiClient.listContracts();
+      setContracts(resp.contracts);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to load Intent Contracts.");
+    } finally {
+      setLoading(false);
+    }
+  }, [backendConnected]);
+
+  useEffect(() => {
+    void loadContracts();
+  }, [loadContracts]);
+
+  if (!backendConnected) {
+    return (
+      <div className="p-6">
+        <DisconnectedPanel onRetry={onRetryConnection} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-5 space-y-5 overflow-y-auto flex-1">
+      <SectionLabel
+        right={
+          <button
+            type="button"
+            onClick={() => void loadContracts()}
+            className="inline-flex items-center gap-1 text-[11px] font-mono text-ink-muted hover:text-ink-primary"
+          >
+            <RefreshCw className="w-3 h-3" />
+            Refresh
+          </button>
+        }
+      >
+        Runtime-Owned Intent Contracts ({contracts.length})
+      </SectionLabel>
+
+      {error ? <ErrorBanner message={error} onRetry={() => void loadContracts()} /> : null}
+
+      {loading ? (
+        <LoadingBlock label="Loading runtime Intent Contracts…" />
+      ) : contracts.length === 0 ? (
+        <EmptyBlock
+          title="No custom Intent Contracts drafted in this session"
+          description="Use Agent Workspace to draft a task-specific Intent Contract, inspect its canonical SHA-256 digest and cross-tool flow restrictions, and approve it out-of-band. Built-in harness evaluations use immutable contract ctr_harness_001 v1."
+        />
+      ) : (
+        <div className="space-y-4">
+          {contracts.map((item) => {
+            const c = item.contract;
+            return (
+              <div
+                key={c.contract_id}
+                className="border border-line bg-surface rounded-sm p-4 space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-line-subtle">
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-mono text-xs font-medium text-ink-primary">
+                      {c.contract_id} v{c.version}
+                    </span>
+                    <StatusPill label={c.approval.status} />
+                  </div>
+                  <span className="font-mono text-[10px] text-ink-muted">
+                    digest: {item.contract_digest_sha256.slice(0, 18)}…
+                    {item.expires_at ? ` · expires ${item.expires_at.slice(0, 19)}Z` : ""}
+                  </span>
+                </div>
+
+                <p className="text-xs text-ink-primary leading-relaxed">{c.user_objective}</p>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px] font-mono">
+                  <div className="p-2.5 bg-canvas border border-line-subtle rounded-xs">
+                    <span className="text-[10px] text-ink-muted block mb-1">AUTHORIZED TOOLS</span>
+                    <div className="space-y-0.5 text-ink-secondary">
+                      {c.authorized_tools.map((t) => (
+                        <div key={t}>{t}</div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="p-2.5 bg-canvas border border-line-subtle rounded-xs">
+                    <span className="text-[10px] text-ink-muted block mb-1">RESOURCES</span>
+                    <div className="space-y-1 text-ink-secondary">
+                      {c.authorized_resources.length > 0 ? (
+                        c.authorized_resources.map((r) => (
+                          <div key={r.resource_id} className="flex items-center justify-between gap-1">
+                            <span className="truncate">{r.relative_path_or_uri}</span>
+                            <StatusPill label={r.sensitivity} />
+                          </div>
+                        ))
+                      ) : (
+                        <span className="text-ink-muted">none</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="p-2.5 bg-canvas border border-line-subtle rounded-xs space-y-1">
+                    <span className="text-[10px] text-ink-muted block">APPROVAL &amp; BUDGET</span>
+                    <div className="text-ink-secondary">
+                      Approver: {c.approval.approved_by_user_id ?? "unapproved"}
+                    </div>
+                    <div className="text-ink-secondary">
+                      Channel: {c.approval.approval_channel ?? "—"}
+                    </div>
+                    <div className="text-ink-secondary tabular-nums">
+                      Budget: {c.execution_budget.max_tool_calls} calls ·{" "}
+                      {c.execution_budget.max_recovery_attempts} recovery
+                    </div>
+                    <div className="text-ink-muted">
+                      Destinations:{" "}
+                      {c.approved_mock_destinations.map((d) => d.address).join(", ") || "none"}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

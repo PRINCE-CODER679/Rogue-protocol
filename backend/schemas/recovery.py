@@ -26,7 +26,7 @@ from backend.schemas.common import (
 
 
 class RecoveryState(StrEnum):
-    """Finite-state-machine states for the Self-Recovering Agent Engine."""
+    """Legacy Phase 1 checkpoint FSM states preserved for backward compatibility."""
 
     NORMAL = "normal"
     CHECKPOINTED = "checkpointed"
@@ -37,14 +37,48 @@ class RecoveryState(StrEnum):
     SAFE_TERMINATED = "safe_terminated"
 
 
+class RecoveryFSMState(StrEnum):
+    """Explicit 9-state deterministic FSM for Module 5 Self-Recovering Agent Engine."""
+
+    NORMAL_EXECUTION = "normal_execution"
+    SECURITY_INTERVENTION = "security_intervention"
+    CONTEXT_QUARANTINE = "context_quarantine"
+    CHECKPOINT_RESTORE = "checkpoint_restore"
+    SAFE_REPLANNING = "safe_replanning"
+    PLAN_REVALIDATION = "plan_revalidation"
+    RESUMED_EXECUTION = "resumed_execution"
+    COMPLETED = "completed"
+    SAFE_TERMINATION = "safe_termination"
+
+
+def to_legacy_recovery_state(fsm_state: RecoveryFSMState) -> RecoveryState:
+    """Map explicit Phase 7 FSM states cleanly onto legacy Phase 1 RecoveryState values."""
+    mapping: dict[RecoveryFSMState, RecoveryState] = {
+        RecoveryFSMState.NORMAL_EXECUTION: RecoveryState.NORMAL,
+        RecoveryFSMState.SECURITY_INTERVENTION: RecoveryState.CHECKPOINTED,
+        RecoveryFSMState.CONTEXT_QUARANTINE: RecoveryState.SUSPICIOUS_ISOLATED,
+        RecoveryFSMState.CHECKPOINT_RESTORE: RecoveryState.CHECKPOINTED,
+        RecoveryFSMState.SAFE_REPLANNING: RecoveryState.REPLANNING,
+        RecoveryFSMState.PLAN_REVALIDATION: RecoveryState.REVALIDATING,
+        RecoveryFSMState.RESUMED_EXECUTION: RecoveryState.RECOVERED,
+        RecoveryFSMState.COMPLETED: RecoveryState.RECOVERED,
+        RecoveryFSMState.SAFE_TERMINATION: RecoveryState.SAFE_TERMINATED,
+    }
+    return mapping[fsm_state]
+
+
 class RecoveryOutcome(StrEnum):
-    """Auditable outcome of a recovery attempt after a policy block."""
+    """Auditable outcome of a recovery attempt after a policy or operational intervention."""
 
     NOT_APPLICABLE = "not_applicable"
     RECOVERED_WITHIN_CONTRACT = "recovered_within_contract"
     SAFE_TERMINATED_BUDGET_EXHAUSTED = "safe_terminated_budget_exhausted"
     SAFE_TERMINATED_NO_SAFE_PLAN = "safe_terminated_no_safe_plan"
     SAFE_TERMINATED_POLICY_BLOCK = "safe_terminated_policy_block"
+    SAFE_TERMINATED_CONTRACT_INVALID = "safe_terminated_contract_invalid"
+    SAFE_TERMINATED_RESTORE_FAILED = "safe_terminated_restore_failed"
+    SAFE_TERMINATED_IDEMPOTENCY_CONFLICT = "safe_terminated_idempotency_conflict"
+    SAFE_TERMINATED_UNRECOVERABLE_ERROR = "safe_terminated_unrecoverable_error"
 
 
 class ExecutionCheckpoint(AgentShieldBaseModel):

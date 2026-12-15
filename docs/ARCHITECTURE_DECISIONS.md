@@ -158,3 +158,12 @@
 - **Status:** Accepted and Verified on Live Groq `openai/gpt-oss-20b` in Phase 6 (`backend/security/gateway/gateway.py:1044`, `backend/agent/runtime.py:424`)
 - **Context:** Serializing tool proposals with schema wrapper syntax (`relative_output_path=... | overwrite=True`) caused benign Markdown reports (`Public Weekly Summary`) to cross `86M`'s `0.001` floor (`0.00397`) and trigger `ProtectAI` false positives (`0.999735`–`0.999998`, blocking legitimate `public_report` tasks).
 - **Decision:** Inspect string parameter values cleanly as newline-separated plaintext (`"\n".join(...)`, omitting `idempotency_key` and schema booleans), eliminating synthetic key-value trigger artifacts without omitting any untrusted/textual payload fields. Live `gpt-oss-20b` ProtectAI score on `local_report_writer` dropped from `0.999735` to `0.008994` (`LOW_RISK`).
+
+---
+
+## ADR-016: Explicit 9-State Recovery FSM, Logical Checkpoints, SQLite Idempotency & Non-Blanket Plan Revalidation
+
+- **Status:** Accepted and Implemented in Phase 7 (`backend/recovery/`, `AgentConfigMode.PROTECTED_D`)
+- **Context:** Module 5 required safe continuation after interventions without weakening deterministic enforcement, introducing 4x AgentSentry counterfactual replay overhead on CPU-bound hardware, or risking duplicate mock side effects during recovery retries.
+- **Decision:** Preserve Phase 1 `RecoveryState`/`ExecutionCheckpoint` compatibility while introducing an explicit runtime-owned 9-state `RecoveryStateMachine` (`NORMAL_EXECUTION` .. `SAFE_TERMINATION`), source-level transitive NetworkX quarantine keeping all registry labels/redaction handles intact, SHA-256 logical checkpoints (explicitly documenting non-reversibility of committed effects), SQLite `recovery_execution_ledger` idempotency (`skip_duplicate_completed`, `abort_indeterminate`, `abort_conflict`), confidentiality-guarded `SafeReplanner`, and `PlanRevalidator` with `blanket_authorization_granted=False` so every resumed step still traverses `ZeroTrustExecutionGateway`.
+- **Trade-offs & Uncertainties:** Source-level isolation is coarser than span-level sanitization when malicious and benign clauses share one document; live hosted Groq `Config D` replanning and organizer-approved adversarial `Configs A–D` Arena testing remain pending approval.

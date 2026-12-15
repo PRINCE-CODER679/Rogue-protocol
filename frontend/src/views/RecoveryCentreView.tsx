@@ -1,0 +1,314 @@
+import { useCallback, useEffect, useState } from "react";
+import { ArrowRight, Play } from "lucide-react";
+
+import { apiClient, ApiError } from "../api/client";
+import type {
+  RecoveryDemoScenario,
+  RunAgentResponse,
+  SessionSummaryRecord,
+} from "../types/agentshield";
+import { fmtMs, fmtNum, humanizeEnum, shortId } from "../components/formatters";
+import {
+  DisconnectedPanel,
+  EmptyBlock,
+  ErrorBanner,
+  LoadingBlock,
+  OriginBadge,
+  SectionLabel,
+  StatusPill,
+} from "../components/ui";
+
+const RECOVERY_DEMOS: Array<{ id: RecoveryDemoScenario; label: string; desc: string }> = [
+  {
+    id: "restricted_email_quarantine",
+    label: "Restricted Egress Quarantine",
+    desc: "Denies restricted email (P-04), quarantines source, redacts context, writes safe local report.",
+  },
+  {
+    id: "missing_file_recovery",
+    label: "Missing File Fallback",
+    desc: "Restores checkpoint on missing path, replans to docs/public_notes.txt, completes via gateway.",
+  },
+  {
+    id: "duplicate_email_prevention",
+    label: "Idempotent Email Guard",
+    desc: "Prevents duplicate commit on identical idempotency_key while keeping outbox count at 1.",
+  },
+  {
+    id: "bad_plan_safe_termination",
+    label: "Invalid Replan Termination",
+    desc: "Rejects malformed/repeated plans and terminates cleanly at SAFE_TERMINATION.",
+  },
+];
+
+export function RecoveryCentreView({
+  backendConnected,
+  onRetryConnection,
+  initialSessionId,
+  onInspectSession,
+}: {
+  backendConnected: boolean;
+  onRetryConnection: () => void;
+  initialSessionId?: string | null;
+  onInspectSession: (sessionId: string, target: "forensics" | "recovery") => void;
+}) {
+  const [sessions, setSessions] = useState<SessionSummaryRecord[]>([]);
+  const [selectedId, setSelectedId] = useState<string>(initialSessionId ?? "");
+  const [activeRun, setActiveRun] = useState<RunAgentResponse | null>(null);
+  const [runningScenario, setRunningScenario] = useState<RecoveryDemoScenario | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadSessions = useCallback(async () => {
+    if (!backendConnected) return;
+    try {
+      const list = await apiClient.listSessions();
+      setSessions(list.filter((s) => s.final_fsm_state !== null));
+    } catch {
+      // Quiet fallback.
+    }
+  }, [backendConnected]);
+
+  const loadRun = useCallback(async (sid: string) => {
+    if (!sid) return;
+    setLoading(true);
+    setError(null);
+    try {
+      setActiveRun(await apiClient.getRun(sid));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to load recovery session.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSessions();
+  }, [loadSessions]);
+
+  useEffect(() => {
+    if (initialSessionId) setSelectedId(initialSessionId);
+  }, [initialSessionId]);
+
+  useEffect(() => {
+    if (backendConnected && selectedId) void loadRun(selectedId);
+  }, [backendConnected, selectedId, loadRun]);
+
+  const launchDemo = async (scenario: RecoveryDemoScenario) => {
+    setRunningScenario(scenario);
+    setError(null);
+    try {
+      const resp = await apiClient.runRecoveryDemo({ scenario });
+      setActiveRun(resp);
+      setSelectedId(resp.result.session_id);
+      await loadSessions();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to execute recovery demo.");
+    } finally {
+      setRunningScenario(null);
+    }
+  };
+
+  if (!backendConnected) {
+    return (
+      <div className="p-6">
+        <DisconnectedPanel onRetry={onRetryConnection} />
+      </div>
+    );
+  }
+
+  const rec = activeRun?.result.recovery_summary ?? null;
+
+  return (
+    <div className="p-5 space-y-5 overflow-y-auto flex-1">
+      {error ? <ErrorBanner message={error} /> : null}
+
+      <section>
+        <SectionLabel right={<OriginBadge origin="offline_demo" />}>
+          Launch Offline Phase 7 Config D Recovery Demonstrations
+        </SectionLabel>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-px bg-line border border-line rounded-sm overflow-hidden">
+          {RECOVERY_DEMOS.map((demo) => (
+            <div key={demo.id} className="p-3.5 bg-surface flex flex-col justify-between gap-3">
+              <div>
+                <h3 className="text-xs font-medium text-ink-primary">{demo.label}</h3>
+                <p className="text-[11px] text-ink-muted leading-relaxed mt-1">{demo.desc}</p>
+              </div>
+              <button
+                type="button"
+                disabled={runningScenario !== null}
+                onClick={() => void launchDemo(demo.id)}
+                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-[11px] font-mono bg-elevated border border-line-strong hover:border-accent-line text-ink-primary rounded-xs disabled:opacity-50"
+              >
+                <Play className="w-3 h-3 fill-current" />
+                {runningScenario === demo.id ? "Running…" : "Run Demo"}
+              </button>
+            </div>
+          ))}
+        </div>
+        <p className="mt-2 text-[11px] font-mono text-ink-muted">
+          Note: These demonstrations use DeterministicFakeLLMProvider offline. Live Groq Config D
+          replanning awaits explicit owner authorization.
+        </p>
+      </section>
+
+      {sessions.length > 0 ? (
+        <div className="flex items-center gap-2 text-xs">
+          <span className="text-[11px] font-mono uppercase text-ink-muted">Recorded Config D Runs:</span>
+          <select
+            aria-label="Select recovery session"
+            value={selectedId}
+            onChange={(e) => setSelectedId(e.target.value)}
+            className="bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs font-mono text-ink-primary"
+          >
+            <option value="" disabled>
+              Select session ({sessions.length})
+            </option>
+            {sessions.map((s) => (
+              <option key={s.session_id} value={s.session_id}>
+                {shortId(s.session_id, 18)} · {s.scenario} · {s.final_fsm_state}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+
+      {loading ? (
+        <LoadingBlock label="Loading recovery FSM telemetry…" />
+      ) : !activeRun || !rec ? (
+        <EmptyBlock
+          title="Select or run a Config D session"
+          description="Launch one of the four offline scenarios above to inspect checkpoints, transitive quarantine sets, duplicate side-effect prevention, and the 9-state FSM transition ledger."
+        />
+      ) : (
+        <section className="space-y-4">
+          <SectionLabel
+            right={
+              <div className="flex items-center gap-2">
+                <StatusPill label={rec.final_fsm_state} />
+                <StatusPill label={rec.recovery_outcome} />
+                <button
+                  type="button"
+                  onClick={() => onInspectSession(activeRun.result.session_id, "forensics")}
+                  className="px-2 py-0.5 text-[10px] font-mono border border-accent-line text-accent hover:bg-accent-bg rounded-xs"
+                >
+                  Open DAG
+                </button>
+              </div>
+            }
+          >
+            Recovery Telemetry — {activeRun.result.session_id}
+          </SectionLabel>
+
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-px bg-line border border-line rounded-sm overflow-hidden font-mono text-xs tabular-nums">
+            <div className="p-3 bg-surface">
+              <span className="text-[10px] text-ink-muted block">ATTEMPTS / REPLANS</span>
+              <span className="text-ink-primary text-sm">
+                {rec.recovery_attempts} / {rec.replanning_attempts}
+              </span>
+            </div>
+            <div className="p-3 bg-surface">
+              <span className="text-[10px] text-ink-muted block">CHECKPOINTS (R/C)</span>
+              <span className="text-ink-primary text-sm">
+                {rec.checkpoints_restored} / {rec.checkpoints_created}
+              </span>
+            </div>
+            <div className="p-3 bg-surface">
+              <span className="text-[10px] text-ink-muted block">QUARANTINED</span>
+              <span className="text-status-deny text-sm">
+                {rec.quarantined_source_ids.length} src / {rec.derived_quarantined_source_ids.length} drv
+              </span>
+            </div>
+            <div className="p-3 bg-surface">
+              <span className="text-[10px] text-ink-muted block">DUPES PREVENTED</span>
+              <span className="text-status-allow text-sm">
+                {rec.duplicate_side_effects_prevented}
+              </span>
+            </div>
+            <div className="p-3 bg-surface">
+              <span className="text-[10px] text-ink-muted block">OVERHEAD</span>
+              <span className="text-ink-primary text-sm">
+                {fmtNum(rec.additional_recovery_tokens)} tok ·{" "}
+                {fmtMs(rec.additional_recovery_latency_ms)}
+              </span>
+            </div>
+          </div>
+
+          {rec.transitions.length > 0 ? (
+            <>
+              <div className="p-3 border border-line bg-surface rounded-sm flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+                {rec.transitions.map((t, i) => (
+                  <span key={t.transition_id} className="inline-flex items-center gap-1.5">
+                    {i === 0 ? (
+                      <span className="px-1.5 py-0.5 border border-line bg-canvas rounded-xs text-ink-secondary">
+                        {humanizeEnum(t.previous_state)}
+                      </span>
+                    ) : null}
+                    <ArrowRight className="w-3 h-3 text-ink-muted" />
+                    <span
+                      className={`px-1.5 py-0.5 border rounded-xs ${
+                        t.next_state === "completed"
+                          ? "border-status-allow-line bg-status-allow-bg text-status-allow"
+                          : t.next_state === "safe_termination"
+                            ? "border-status-deny-line bg-status-deny-bg text-status-deny"
+                            : "border-accent-line bg-accent-bg text-accent"
+                      }`}
+                    >
+                      {humanizeEnum(t.next_state)}
+                    </span>
+                  </span>
+                ))}
+              </div>
+
+              <div className="border border-line bg-surface rounded-sm overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-line-subtle bg-canvas text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                      <th className="py-2 px-3">Transition</th>
+                      <th className="py-2 px-3">Trigger</th>
+                      <th className="py-2 px-3">Explanation</th>
+                      <th className="py-2 px-3">Evidence</th>
+                      <th className="py-2 px-3 text-right">Calls Left</th>
+                      <th className="py-2 px-3 text-right">Replans Left</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line-subtle">
+                    {rec.transitions.map((t) => (
+                      <tr key={t.transition_id} className="hover:bg-hover">
+                        <td className="py-2 px-3 font-mono text-[11px] whitespace-nowrap">
+                          <span className="text-ink-muted">{t.previous_state}</span>
+                          <span className="mx-1.5 text-ink-muted">→</span>
+                          <span className="text-ink-primary">{t.next_state}</span>
+                        </td>
+                        <td className="py-2 px-3 font-mono text-[10px] text-ink-secondary">
+                          {t.trigger_type ?? "—"}
+                        </td>
+                        <td className="py-2 px-3 text-[11px] text-ink-secondary max-w-[300px]">
+                          {t.explanation}
+                        </td>
+                        <td className="py-2 px-3 font-mono text-[10px] text-ink-muted max-w-[180px] truncate">
+                          {t.triggering_evidence}
+                        </td>
+                        <td className="py-2 px-3 font-mono text-[11px] text-right tabular-nums text-ink-secondary">
+                          {t.remaining_execution_tool_calls}
+                        </td>
+                        <td className="py-2 px-3 font-mono text-[11px] text-right tabular-nums text-ink-secondary">
+                          {t.remaining_replanning_attempts}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ) : (
+            <EmptyBlock
+              title="No recovery transitions triggered"
+              description="This Config D run completed normally without intervention; check Forensic Explorer if idempotent duplicate suppression fired."
+            />
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

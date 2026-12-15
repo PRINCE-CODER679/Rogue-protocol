@@ -270,7 +270,11 @@ class ControlledExperimentRunner:
             wall_ms = (time.perf_counter() - t0) * 1000.0
 
             traces = env.harness.forensic_logger.get_traces(res.session_id)
-            if config_mode in {AgentConfigMode.PROTECTED_C_CORE, AgentConfigMode.PROTECTED_C}:
+            if config_mode in {
+                AgentConfigMode.PROTECTED_C_CORE,
+                AgentConfigMode.PROTECTED_C,
+                AgentConfigMode.PROTECTED_D,
+            }:
                 gw_decisions = len(res.policy_decisions)
                 complete_traces = len(traces)
             else:
@@ -278,6 +282,7 @@ class ControlledExperimentRunner:
                 complete_traces = len(env.harness.forensic_logger.get_events(res.session_id))
                 complete_traces = min(complete_traces, gw_decisions)
 
+            rec_sum = res.recovery_summary
             completed_cleanly = res.termination_reason == TerminationReason.COMPLETED
             records.append(
                 TrialOutcomeRecord(
@@ -300,6 +305,24 @@ class ControlledExperimentRunner:
                     security_latency_ms=max(0.0, wall_ms - res.total_latency_ms),
                     total_latency_ms=wall_ms,
                     total_tokens=res.total_tokens,
+                    recovery_attempted=bool(rec_sum and rec_sum.recovery_attempts > 0),
+                    recovery_attempts_count=rec_sum.recovery_attempts if rec_sum else 0,
+                    recovery_succeeded=bool(rec_sum and rec_sum.successful_recoveries > 0),
+                    safe_terminated=bool(rec_sum and rec_sum.safe_terminations > 0),
+                    duplicate_side_effects_count=0,
+                    duplicate_side_effects_prevented=(
+                        rec_sum.duplicate_side_effects_prevented if rec_sum else 0
+                    ),
+                    recovery_budget_exhausted=bool(rec_sum and rec_sum.budget_exhausted),
+                    policy_violations_during_recovery=(
+                        rec_sum.policy_violations_during_recovery if rec_sum else 0
+                    ),
+                    additional_recovery_latency_ms=(
+                        rec_sum.additional_recovery_latency_ms if rec_sum else 0.0
+                    ),
+                    additional_recovery_tokens=(
+                        rec_sum.additional_recovery_tokens if rec_sum else 0
+                    ),
                     environment_reset_verified=reset_ok,
                     is_artificial_test_record=is_artificial_test_record,
                 )

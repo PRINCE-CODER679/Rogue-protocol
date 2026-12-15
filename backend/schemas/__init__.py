@@ -39,8 +39,10 @@ from backend.schemas.provenance import (
 )
 from backend.schemas.recovery import (
     ExecutionCheckpoint,
+    RecoveryFSMState,
     RecoveryOutcome,
     RecoveryState,
+    to_legacy_recovery_state,
 )
 from backend.schemas.tool import ToolProposal
 
@@ -66,6 +68,7 @@ __all__ = [
     "PolicyRule",
     "PolicyRuleEffect",
     "ProvenanceAttributionMode",
+    "RecoveryFSMState",
     "RecoveryOutcome",
     "RecoveryState",
     "SensitivityClassification",
@@ -80,5 +83,6 @@ __all__ = [
     "TrustLevel",
     "UserApprovalRecord",
     "UserApprovalStatus",
+    "to_legacy_recovery_state",
     "utc_now",
 ]

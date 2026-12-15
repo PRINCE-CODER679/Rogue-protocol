@@ -1,0 +1,99 @@
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@xyflow/react/dist/style.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --as-canvas: #111315;
+  --as-surface: #191c1f;
+  --as-elevated: #22262a;
+  --as-line: #34393f;
+  --as-line-subtle: #272b30;
+  --as-ink: #e9eaec;
+  --as-ink-secondary: #a0a6ad;
+  --as-accent: #b4a17c;
+  --as-allow: #529e7a;
+  --as-deny: #c45b5b;
+  --as-review: #c4934a;
+}
+
+@layer base {
+  * {
+    border-color: var(--as-line-subtle);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: var(--as-canvas);
+    color: var(--as-ink);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--as-accent);
+    outline-offset: 1px;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #111315;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #34393f;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #454b53;
+}
+
+.react-flow__attribution {
+  display: none;
+}
+
+.react-flow__controls {
+  background: #191c1f;
+  border: 1px solid #34393f;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.react-flow__controls-button {
+  background: #191c1f;
+  border-bottom: 1px solid #272b30;
+  color: #a0a6ad;
+  fill: #a0a6ad;
+  width: 26px;
+  height: 26px;
+}
+
+.react-flow__controls-button:hover {
+  background: #22262a;
+  color: #e9eaec;
+  fill: #e9eaec;
+}
+
+.react-flow__minimap {
+  background: #15171a !important;
+  border: 1px solid #34393f;
+  border-radius: 4px;
+}

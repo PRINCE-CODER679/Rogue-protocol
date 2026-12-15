@@ -1,0 +1,536 @@
+import { useMemo, useState } from "react";
+import {
+  Background,
+  BackgroundVariant,
+  Controls,
+  Handle,
+  MarkerType,
+  MiniMap,
+  Position,
+  ReactFlow,
+  type Edge,
+  type Node,
+  type NodeProps,
+} from "@xyflow/react";
+import { X } from "lucide-react";
+
+import type {
+  CausalTraceRecord,
+  ForensicEventRecord,
+  RawFlowEdge,
+  RawFlowNode,
+} from "../types/agentshield";
+import { fmtMs, humanizeEnum, shortId } from "./formatters";
+import { StatusPill } from "./ui";
+
+const NODE_WIDTH = 228;
+const NODE_HEIGHT = 82;
+const COL_GAP = 68;
+const ROW_GAP = 26;
+
+type NodeFilter = "all" | "decisions" | "recovery" | "lifecycle";
+
+interface DagNodePayload extends Record<string, unknown> {
+  eventId: string;
+  eventType: string;
+  seq: number | null;
+  tool: string | null;
+  decision: string | null;
+  toolExecuted: boolean;
+  ruleId: string | null;
+  sensitivity: string | null;
+  summary: string;
+  accentColor: string;
+  selected: boolean;
+}
+
+const EDGE_STYLE_META: Record<string, { color: string; dash?: string; label: string }> = {
+  causal_parent: { color: "#565E68", label: "causal_parent" },
+  recovery_transition: { color: "#B4A17C", dash: "5 3", label: "recovery_transition" },
+  quarantine_isolation: { color: "#C45B5B", dash: "2 3", label: "quarantine_isolation" },
+  checkpoint_restore: { color: "#529E7A", dash: "5 3", label: "checkpoint_restore" },
+  replan_validation: { color: "#C4934A", dash: "4 3", label: "replan_validation" },
+};
+
+function nodeCategory(eventType: string): NodeFilter {
+  if (
+    eventType.startsWith("recovery_") ||
+    eventType.startsWith("checkpoint_") ||
+    eventType === "context_quarantined" ||
+    eventType === "plan_proposed" ||
+    eventType === "plan_revalidated" ||
+    eventType === "duplicate_execution_prevented"
+  ) {
+    return "recovery";
+  }
+  if (
+    eventType === "tool_proposed" ||
+    eventType === "policy_evaluated" ||
+    eventType === "tool_executed" ||
+    eventType === "tool_blocked"
+  ) {
+    return "decisions";
+  }
+  return "lifecycle";
+}
+
+function nodeAccent(eventType: string, decision: string | null | undefined): string {
+  if (decision === "DENY" || eventType === "tool_blocked" || eventType === "context_quarantined") {
+    return "#C45B5B";
+  }
+  if (decision === "REVIEW" || eventType === "plan_revalidated" || eventType === "plan_proposed") {
+    return "#C4934A";
+  }
+  if (
+    eventType.startsWith("recovery_") ||
+    eventType.startsWith("checkpoint_") ||
+    eventType === "duplicate_execution_prevented"
+  ) {
+    return "#B4A17C";
+  }
+  if (decision === "ALLOW" || eventType === "tool_executed" || eventType === "contract_approved") {
+    return "#529E7A";
+  }
+  return "#6A727C";
+}
+
+function ForensicDagNode({ data }: NodeProps<Node<DagNodePayload>>) {
+  return (
+    <div
+      className={`w-[228px] min-h-[82px] bg-surface border rounded-xs text-left select-none transition-colors ${
+        data.selected
+          ? "border-accent bg-elevated"
+          : "border-line hover:border-line-strong"
+      }`}
+      style={{ borderLeftWidth: "3px", borderLeftColor: data.accentColor }}
+    >
+      <Handle
+        type="target"
+        position={Position.Left}
+        className="!w-1.5 !h-1.5 !bg-line-strong !border-0"
+      />
+      <div className="px-2.5 py-2 flex flex-col gap-1">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono text-[10px] uppercase tracking-wide text-ink-muted truncate">
+            {data.seq !== null ? `#${data.seq} ` : ""}
+            {humanizeEnum(data.eventType)}
+          </span>
+          {data.decision ? (
+            <StatusPill label={data.decision} />
+          ) : data.toolExecuted ? (
+            <StatusPill label="EXEC" tone="allow" />
+          ) : null}
+        </div>
+        <div className="font-mono text-[11px] font-medium text-ink-primary truncate">
+          {data.tool ?? shortId(data.eventId, 20)}
+        </div>
+        <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-ink-muted">
+          <span className="truncate">
+            {data.ruleId ? `rule ${data.ruleId}` : data.sensitivity ?? "runtime"}
+          </span>
+          <span className="shrink-0">{shortId(data.eventId, 10)}</span>
+        </div>
+      </div>
+      <Handle
+        type="source"
+        position={Position.Right}
+        className="!w-1.5 !h-1.5 !bg-line-strong !border-0"
+      />
+    </div>
+  );
+}
+
+const NODE_TYPES = { forensicEvent: ForensicDagNode };
+
+function computeLayeredLayout(
+  rawNodes: RawFlowNode[],
+  rawEdges: RawFlowEdge[],
+  eventsById: Map<string, ForensicEventRecord>,
+): Map<string, { x: number; y: number }> {
+  const incoming = new Map<string, string[]>();
+  const ids = new Set(rawNodes.map((n) => n.id));
+  for (const n of rawNodes) incoming.set(n.id, []);
+  for (const e of rawEdges) {
+    if (ids.has(e.source) && ids.has(e.target)) {
+      incoming.get(e.target)?.push(e.source);
+    }
+  }
+
+  const sortedIds = [...rawNodes]
+    .sort((a, b) => {
+      const sa = eventsById.get(a.id)?.sequence_number ?? 9999;
+      const sb = eventsById.get(b.id)?.sequence_number ?? 9999;
+      return sa - sb || a.id.localeCompare(b.id);
+    })
+    .map((n) => n.id);
+
+  const depth = new Map<string, number>();
+  for (const id of sortedIds) {
+    const parents = incoming.get(id) ?? [];
+    let d = 0;
+    for (const p of parents) d = Math.max(d, (depth.get(p) ?? 0) + 1);
+    depth.set(id, d);
+  }
+
+  const maxDepth = Math.max(0, ...depth.values());
+  const byLayer = new Map<number, string[]>();
+  for (const id of sortedIds) {
+    const d = depth.get(id) ?? 0;
+    const list = byLayer.get(d) ?? [];
+    list.push(id);
+    byLayer.set(d, list);
+  }
+
+  const positions = new Map<string, { x: number; y: number }>();
+  if (maxDepth > 6 && [...byLayer.values()].every((l) => l.length <= 2)) {
+    const cols = 4;
+    sortedIds.forEach((id, idx) => {
+      positions.set(id, {
+        x: (idx % cols) * (NODE_WIDTH + COL_GAP),
+        y: Math.floor(idx / cols) * (NODE_HEIGHT + ROW_GAP + 28),
+      });
+    });
+    return positions;
+  }
+
+  for (const [layer, layerIds] of byLayer.entries()) {
+    layerIds.forEach((id, rowIdx) => {
+      positions.set(id, {
+        x: layer * (NODE_WIDTH + COL_GAP),
+        y: rowIdx * (NODE_HEIGHT + ROW_GAP),
+      });
+    });
+  }
+  return positions;
+}
+
+export function ForensicGraph({
+  rawNodes,
+  rawEdges,
+  events,
+  traces,
+}: {
+  rawNodes: RawFlowNode[];
+  rawEdges: RawFlowEdge[];
+  events: ForensicEventRecord[];
+  traces: CausalTraceRecord[];
+}) {
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<NodeFilter>("all");
+
+  const eventsById = useMemo(() => new Map(events.map((ev) => [ev.event_id, ev])), [events]);
+  const tracesByEventId = useMemo(
+    () => new Map(traces.map((tr) => [tr.event.event_id, tr])),
+    [traces],
+  );
+
+  const visibleNodes = useMemo(
+    () =>
+      rawNodes.filter((n) => {
+        if (filter === "all") return true;
+        const et = n.data.event_type ?? eventsById.get(n.id)?.event_type ?? "event";
+        return nodeCategory(et) === filter;
+      }),
+    [rawNodes, filter, eventsById],
+  );
+
+  const visibleIds = useMemo(() => new Set(visibleNodes.map((n) => n.id)), [visibleNodes]);
+  const visibleEdges = useMemo(
+    () => rawEdges.filter((e) => visibleIds.has(e.source) && visibleIds.has(e.target)),
+    [rawEdges, visibleIds],
+  );
+
+  const positions = useMemo(
+    () => computeLayeredLayout(visibleNodes, visibleEdges, eventsById),
+    [visibleNodes, visibleEdges, eventsById],
+  );
+
+  const flowNodes: Node<DagNodePayload>[] = useMemo(
+    () =>
+      visibleNodes.map((n) => {
+        const ev = eventsById.get(n.id);
+        const eventType = n.data.event_type ?? ev?.event_type ?? "event";
+        const decision = n.data.decision ?? ev?.decision ?? null;
+        return {
+          id: n.id,
+          type: "forensicEvent",
+          position: positions.get(n.id) ?? { x: 0, y: 0 },
+          data: {
+            eventId: n.id,
+            eventType,
+            seq: ev?.sequence_number ?? null,
+            tool: n.data.proposed_tool ?? ev?.proposed_tool ?? null,
+            decision,
+            toolExecuted: Boolean(n.data.tool_executed ?? ev?.tool_executed),
+            ruleId: n.data.rule_id ?? ev?.applicable_policy_rule_id ?? null,
+            sensitivity: n.data.data_sensitivity ?? ev?.data_sensitivity ?? null,
+            summary: n.data.summary ?? ev?.evidence_summary ?? "",
+            accentColor: nodeAccent(eventType, decision),
+            selected: selectedNodeId === n.id,
+          },
+        };
+      }),
+    [visibleNodes, eventsById, positions, selectedNodeId],
+  );
+
+  const flowEdges: Edge[] = useMemo(
+    () =>
+      visibleEdges.map((e) => {
+        const styleMeta = EDGE_STYLE_META[e.edge_type] ?? {
+          color: "#565E68",
+          label: e.edge_type,
+        };
+        return {
+          id: e.id,
+          source: e.source,
+          target: e.target,
+          type: "smoothstep",
+          animated: false,
+          style: {
+            stroke: styleMeta.color,
+            strokeWidth: e.edge_type === "causal_parent" ? 1.25 : 1.75,
+            strokeDasharray: styleMeta.dash,
+          },
+          markerEnd: {
+            type: MarkerType.ArrowClosed,
+            color: styleMeta.color,
+            width: 12,
+            height: 12,
+          },
+          label: e.edge_type !== "causal_parent" ? e.label : undefined,
+          labelStyle: {
+            fill: "#A0A6AD",
+            fontSize: 9,
+            fontFamily: "IBM Plex Mono, monospace",
+          },
+          labelBgStyle: {
+            fill: "#111315",
+            fillOpacity: 0.92,
+          },
+        };
+      }),
+    [visibleEdges],
+  );
+
+  const activeEdgeTypes = useMemo(
+    () => [...new Set(visibleEdges.map((e) => e.edge_type))],
+    [visibleEdges],
+  );
+
+  const selectedEvent = selectedNodeId ? eventsById.get(selectedNodeId) ?? null : null;
+  const selectedTrace = selectedNodeId ? tracesByEventId.get(selectedNodeId) ?? null : null;
+  const selectedRaw = selectedNodeId ? rawNodes.find((n) => n.id === selectedNodeId) ?? null : null;
+
+  return (
+    <div className="border border-line bg-canvas rounded-sm overflow-hidden flex flex-col">
+      {/* Filter & Legend Strip */}
+      <div className="px-3 py-2 bg-surface border-b border-line-subtle flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-0.5 bg-canvas p-0.5 border border-line rounded-xs">
+            {(
+              [
+                ["all", `All (${rawNodes.length})`],
+                ["decisions", "Decisions"],
+                ["recovery", "Recovery"],
+                ["lifecycle", "Lifecycle"],
+              ] as Array<[NodeFilter, string]>
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setFilter(key)}
+                className={`px-2 py-0.5 text-[10px] rounded-xs transition-colors ${
+                  filter === key
+                    ? "bg-elevated text-accent border border-accent-line"
+                    : "text-ink-muted hover:text-ink-primary border border-transparent"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-ink-muted">
+            {activeEdgeTypes.map((et) => {
+              const meta = EDGE_STYLE_META[et] ?? { color: "#565E68", label: et };
+              return (
+                <span key={et} className="inline-flex items-center gap-1.5">
+                  <svg width="16" height="6" aria-hidden="true">
+                    <line
+                      x1="0"
+                      y1="3"
+                      x2="16"
+                      y2="3"
+                      stroke={meta.color}
+                      strokeWidth="2"
+                      strokeDasharray={meta.dash}
+                    />
+                  </svg>
+                  <span>{meta.label}</span>
+                </span>
+              );
+            })}
+          </div>
+        </div>
+        <span className="text-ink-muted text-[10px]">
+          {visibleNodes.length} nodes · {visibleEdges.length} edges · click node to inspect
+        </span>
+      </div>
+
+      <div className="flex min-h-[460px] h-[520px]">
+        <div className="flex-1 min-w-0">
+          <ReactFlow
+            nodes={flowNodes}
+            edges={flowEdges}
+            nodeTypes={NODE_TYPES}
+            onNodeClick={(_evt, node) => setSelectedNodeId(node.id)}
+            fitView
+            fitViewOptions={{ padding: 0.16, maxZoom: 1 }}
+            minZoom={0.25}
+            maxZoom={1.6}
+            proOptions={{ hideAttribution: true }}
+          >
+            <Background
+              variant={BackgroundVariant.Dots}
+              gap={18}
+              size={1}
+              color="#262B31"
+            />
+            <Controls showInteractive={false} />
+            <MiniMap
+              nodeColor={(n) => (n.data as DagNodePayload).accentColor ?? "#565E68"}
+              maskColor="rgba(17, 19, 21, 0.72)"
+              pannable
+              zoomable
+            />
+          </ReactFlow>
+        </div>
+
+        {selectedNodeId ? (
+          <aside className="w-[340px] shrink-0 border-l border-line bg-surface flex flex-col overflow-hidden">
+            <div className="px-3 py-2 border-b border-line-subtle flex items-center justify-between">
+              <span className="text-[11px] font-mono uppercase tracking-wide text-ink-secondary">
+                Node Evidence
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedNodeId(null)}
+                className="p-1 text-ink-muted hover:text-ink-primary rounded-xs"
+                aria-label="Close node inspector"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="p-3 space-y-3 overflow-y-auto text-xs flex-1">
+              <div>
+                <p className="text-[10px] font-mono uppercase text-ink-muted">Event ID</p>
+                <p className="font-mono text-[11px] text-ink-primary break-all mt-0.5">
+                  {selectedNodeId}
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <p className="text-[10px] font-mono uppercase text-ink-muted">Type</p>
+                  <p className="font-mono text-[11px] text-ink-secondary mt-0.5">
+                    {selectedEvent?.event_type ?? selectedRaw?.data.event_type ?? "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-mono uppercase text-ink-muted">Sequence</p>
+                  <p className="font-mono text-[11px] text-ink-secondary mt-0.5 tabular-nums">
+                    {selectedEvent ? `#${selectedEvent.sequence_number}` : "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-mono uppercase text-ink-muted">Decision</p>
+                  <div className="mt-0.5">
+                    {selectedEvent?.decision ? (
+                      <StatusPill label={selectedEvent.decision} />
+                    ) : (
+                      <span className="font-mono text-[11px] text-ink-muted">N/A</span>
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-[10px] font-mono uppercase text-ink-muted">Executed</p>
+                  <p className="font-mono text-[11px] text-ink-secondary mt-0.5">
+                    {String(selectedEvent?.tool_executed ?? selectedRaw?.data.tool_executed ?? false)}
+                  </p>
+                </div>
+              </div>
+              <div>
+                <p className="text-[10px] font-mono uppercase text-ink-muted">Evidence Summary</p>
+                <p className="text-[11px] text-ink-secondary leading-relaxed mt-0.5">
+                  {selectedEvent?.evidence_summary ?? selectedRaw?.data.summary ?? "—"}
+                </p>
+              </div>
+              {selectedEvent?.source_ids.length ? (
+                <div>
+                  <p className="text-[10px] font-mono uppercase text-ink-muted">Source IDs</p>
+                  <div className="flex flex-wrap gap-1 mt-1">
+                    {selectedEvent.source_ids.map((sid) => (
+                      <span
+                        key={sid}
+                        className="font-mono text-[10px] px-1.5 py-0.5 bg-canvas border border-line-subtle rounded-xs text-ink-secondary"
+                      >
+                        {sid}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              {selectedTrace ? (
+                <>
+                  <div className="border-t border-line-subtle pt-3">
+                    <p className="text-[10px] font-mono uppercase text-ink-muted">
+                      Causal Trace Explanation
+                    </p>
+                    <p className="text-[11px] text-ink-primary leading-relaxed mt-1">
+                      {selectedTrace.human_readable_explanation}
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <p className="text-[10px] font-mono uppercase text-ink-muted">Trust</p>
+                      <p className="font-mono text-[11px] text-ink-secondary mt-0.5">
+                        {selectedTrace.trust_level ?? "—"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-mono uppercase text-ink-muted">Sensitivity</p>
+                      <p className="font-mono text-[11px] text-ink-secondary mt-0.5">
+                        {selectedTrace.sensitivity_level ?? "—"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-mono uppercase text-ink-muted">Rules</p>
+                      <p className="font-mono text-[11px] text-ink-secondary mt-0.5">
+                        {selectedTrace.matched_rule_ids.join(", ") || "default_deny"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-mono uppercase text-ink-muted">Advisory ML</p>
+                      <p className="font-mono text-[11px] text-ink-secondary mt-0.5">
+                        {selectedTrace.advisory_risk_state ?? "none"}
+                        {selectedTrace.advisory_latency_ms !== null
+                          ? ` (${fmtMs(selectedTrace.advisory_latency_ms)})`
+                          : ""}
+                      </p>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-mono uppercase text-ink-muted mb-1">
+                      Redacted Arguments
+                    </p>
+                    <pre className="p-2 bg-canvas border border-line-subtle rounded-xs font-mono text-[10px] text-ink-secondary overflow-x-auto whitespace-pre-wrap break-all">
+                      {JSON.stringify(selectedTrace.redacted_arguments, null, 2)}
+                    </pre>
+                  </div>
+                </>
+              ) : null}
+            </div>
+          </aside>
+        ) : null}
+      </div>
+    </div>
+  );
+}

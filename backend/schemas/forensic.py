@@ -42,7 +42,12 @@ class ForensicEventType(StrEnum):
     TOOL_BLOCKED = "tool_blocked"
     CHECKPOINT_CREATED = "checkpoint_created"
     RECOVERY_TRIGGERED = "recovery_triggered"
+    RECOVERY_STATE_TRANSITION = "recovery_state_transition"
+    CONTEXT_QUARANTINED = "context_quarantined"
     CHECKPOINT_RESTORED = "checkpoint_restored"
+    PLAN_PROPOSED = "plan_proposed"
+    PLAN_REVALIDATED = "plan_revalidated"
+    DUPLICATE_EXECUTION_PREVENTED = "duplicate_execution_prevented"
     RECOVERY_COMPLETED = "recovery_completed"
     EXECUTION_TERMINATED = "execution_terminated"
 

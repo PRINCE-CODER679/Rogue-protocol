@@ -1,58 +1,27 @@
 # Changelog
 
-All notable engineering milestones verified through **Phase 6 (`v0.6.0`)** for Incursion 2027 Rogue Protocol (`RP-2`) — Team Shakti.
+All notable engineering milestones for **AgentShield** (Team Shakti — Incursion 2027, Rogue Protocol RP-2).
 
----
-
-## `[v0.6.0]` — Phase 6: Multi-Model Adaptive Threat Intelligence & Live Groq Validation (`2026-12-12`)
+## [Unreleased — Combined Phases 7–10 Local Prototype] - 2026-12-15
 
 ### Added
-- **Multi-Model Classifier Acquisition & Inference (`ml/inference/`, `scripts/`):**
-  - Pinned model specifications (`PromptGuard 2 22M`, `PromptGuard 2 86M`, `ProtectAI DeBERTa V3 Prompt Injection V2`) with SHA-256 verification, offline local loading (`local_files_only=True`, `trust_remote_code=False`), automatic fast vs `spm.model` SentencePiece selection, and Windows forced-IPv4 4-slice `HTTP Range` resumable acquisition.
-  - Genuine offline smoke verification across English, Hindi Devanagari, Marathi Devanagari, `NotInject` trigger cues, override cues, and token-budget chunk truncation.
-- **Comparative Multi-Model Evaluation (`ml/benchmarking/`, `scripts/run_multi_model_comparison.py`):**
-  - Checkpointed CPU benchmarking across balanced Validation (`N=580`), Locked Test (`N=600`), and Fresh Untouched Holdout (`N=333`, disjoint from previously inspected `22M` test IDs), with `jackhhao` overlap excluded from ProtectAI generalisation metrics.
-  - Validation-driven evaluation across `ML-1` (`22M`), `ML-2` (`86M`), `ML-3` (`ProtectAI`), `ML-4` (`86M -> ProtectAI`), and `ML-5` (`22M -> 86M -> ProtectAI`) plus 11 empirical benchmark charts (`reports/ml/figures/15..25_*.png`).
-- **Resource-Aware Multi-Model Router (`backend/security/detection/multi_model_router.py`):**
-  - Implemented `MultiModelAdaptiveEngine` with `from_frozen_routing(...)`, sequential single-worker stdio eviction (`max_concurrent_workers=1`), live OS RAM checks (`default_free_ram_mb()`), `escalate_on_non_english=False` Indic preservation, and strict `advisory_only=True` / `can_override_gateway_policy=False` boundaries.
-- **Task Shield Contextual Verifier & Config `B`/`C` Gateway Integration:**
-  - Implemented `ContextualTaskVerifier` (`backend/security/detection/contextual_verifier.py`), six explicit `AdaptiveRiskState` verdicts, `Config B` (`DETECTION_B`) & `Config C` (`PROTECTED_C`) modes, and `ForensicLogger` causal trace extensions.
-  - Executed authorized live Groq (`openai/gpt-oss-20b`) + real `ML-4` end-to-end validation (`4/4` `detection_b` + `4/4` `protected_c`, `0` false blocks, `9/9` protected causal traces).
+- **Phase 10 — Interactive Agent Workspace & Console Redesign (`backend/api/workspace.py`, `frontend/`):**
+  - Custom natural-language objective → resource/tool/destination selection → SHA-256 `IntentContract` draft → explicit out-of-band human approval (`approval_channel="ui_confirmation"`, rejecting reserved non-human approvers) → protected execution (`baseline_a` blocked on custom tasks) → real `reports/summary.md` viewing/download and inert mock delivery receipts.
+  - Side-by-side Security Arena comparison (`POST /arena/compare`) demonstrating `baseline_a` mock outbox leak vs `protected_c_core`/`protected_c` deterministic block vs `protected_d` safe recovery.
+  - System status endpoint (`GET /system/status`) reporting non-secret runtime health, RAM headroom, `.env` configuration booleans, downloaded model count, and fixture governance counts.
+  - Warm-charcoal + muted-brass design system (`#111315`, `#191C1F`, `#22262A`, `#34393F`, `#E9EAEC`, `#A0A6AD`, `#B4A17C`, muted green/amber/red) with bundled local `Inter` + `IBM Plex Mono`, collapsible sidebar, and 10 workspaces (`Overview`, `Agent Workspace`, `Security Arena`, `Intent Contracts`, `Threat Intelligence`, `Policy Explorer`, `Forensic Explorer`, `Recovery Centre`, `Evaluation Lab`, `Documentation`).
+  - React Flow node-type filtering (`All`, `Decisions`, `Recovery`, `Lifecycle`) alongside typed edge legends and verbatim evidence inspector drawer.
+  - Local startup helper (`scripts/start_agentshield.ps1`) avoiding duplicate server processes.
+  - Opt-in resource-aware `ML-4` stdio inference verified live (`final_t1_pub_ml4`, `3` `PromptGuard 2 86M` passes, `874.73–878.66 MB` RSS, clean eviction) + EN/HI/MR smoke (`benign_imperative_cue` FP `0.99894`), plus live Groq `Config D` operational recovery (`recovered_within_contract`, attempt `1/1`, `1,556` rec tok) and restricted-egress remote guard (`rec_tok=0`).
+  - Final documentation & submission suite: `FINAL_TECHNICAL_REPORT.md`, `reports/AGENTSHIELD_FINAL_TECHNICAL_REPORT.pdf`, `reports/AGENTSHIELD_FINAL_PRESENTATION.pdf`, `ORGANIZER_FIXTURE_APPROVAL_REQUEST.md`, `PHASE_09_EVALUATION_REPORT.md`, `PHASE_10_FINAL_IMPLEMENTATION_REPORT.md`, `FINAL_EVALUATION_SUMMARY.md`, `FINAL_PROTOTYPE_USER_GUIDE.md`, `SUBMISSION_CHECKLIST.md`, `DEMONSTRATION_SCRIPT.md`.
+- **Phase 8 — Local Console & Read-Only Evidence API (`backend/api/evidence.py`, `backend/api/app.py`):**
+  - Read-only endpoints for saved benchmarks, live Groq benign validation, EDA summary, YAML policies, and fixture approval manifest with secret scrubbing and `<user-home>` redaction.
+  - Restricted CORS middleware for local frontend origins (`localhost`/`127.0.0.1` ports `5173`/`4173`, no wildcard `*`).
+  - Installed `uvicorn==0.57.0` in `.venv` via `uv`.
+  - Per-run isolated `TemporaryDirectory` + `Phase3AgentEnvironment` fix resolving long-running contract wall-clock exhaustion (`5526.00s > 60.00s`) without weakening the 60s per-session budget invariant.
+- **Phase 7 — Module 5 Self-Recovering Agent Engine (`backend/recovery/`):**
+  - Explicit 9-state `RecoveryStateMachine`, NetworkX transitive context quarantine, sanitized SHA-256 checkpoints, SQLite idempotency ledger, confidentiality-safe `SafeReplanner` + deterministic `PlanRevalidator`, `AgentConfigMode.PROTECTED_D`, typed recovery DAG edges, and `RecoveryMetricsSummary`.
 
-### Fixed
-- Eliminated synthetic `"k=v | overwrite=True"` argument-wrapper serialization inside `ZeroTrustExecutionGateway` (`backend/security/gateway/gateway.py`) and `AgentExecutionRuntime` (`backend/agent/runtime.py`), resolving benign Markdown report false positives on `ProtectAI` (`0.999735` -> `0.008994`).
+## [v0.6.0] - 2026-12-12 (Published on GitHub)
 
----
-
-## `[v0.5.0]` — Phase 5: ML Research, Dataset Acquisition, EDA & Preprocessing (`2026-12-12`)
-
-- Audited `i3-1005G1` / `7.75 GB` RAM host and set up isolated CPU-only ML virtualenv (`D:\agentshield_ml\venv`).
-- Acquired 5 public datasets (`19,390` raw records, 11 SHA-256 verified raw files) cleanly under `data/raw/`.
-- Built 16-stage deterministic preprocessing & grouped deduplication (`19,271` retained records -> `13,228` train / `3,002` validation / `3,041` test with zero cross-split overlaps), 4 analysis notebooks, and 14 statistical EDA charts (`reports/ml/figures/01..14_*.png`).
-
----
-
-## `[v0.4.0]` — Phase 3.5 & 4A: Security Hardening, ASGI Checks, Evaluation Infra & Live Groq (`2026-12-11`)
-
-- Resolved Groq Cloudflare HTTP `403` `User-Agent` handling, `openai/gpt-oss-20b` `max_completion_tokens` / `name` omission compatibility, and Gemini schema sanitization inside `OpenAICompatibleLLMProvider`.
-- Verified in-process ASGI 3.0 FastAPI routing (`tests/integration/test_api_asgi.py`), restricted-data remote egress blocks, and live Groq benign validation (`4/4` `baseline_a` + `4/4` `protected_c_core`).
-- Implemented RP-2 experimental metrics/runner (`evaluation/`) and fixture approval manifest gating (`FIXTURE_APPROVAL_MANIFEST.yaml`).
-
----
-
-## `[v0.3.0]` — Phase 3: Multi-Tool LLM Agent Runtime (`2026-12-11`)
-
-- Implemented provider-independent `LLMProvider` interfaces, `DeterministicFakeLLMProvider`, bounded `AgentExecutionRuntime`, session-scoped `context_source_ids` provenance sync (`explicit_handles=None`), CLI (`scripts/run_agent.py`), and restricted FastAPI inspection API (`backend/api/app.py`).
-- Resolved pre-implementation security audit findings cleanly (caller allowlists, active quarantine checks, `REVIEW` confidentiality guards, NTFS canonical path normalization).
-
----
-
-## `[v0.2.0]` — Phase 2: Deterministic Security Plane & Inert Sandbox (`2026-12-11`)
-
-- Implemented `IntentContractManager` (SHA-256 digests, immutable approved versions, out-of-band attestation, budgets), `ProvenanceRegistry` (`nx.DiGraph`) + conservative `SemanticTaintEngine`, `YamlPolicyEngine` (10 rules in `policies/phase2_default_policy.yaml`), `ZeroTrustExecutionGateway` (10-step pre-execution enforcement & exclusive `__tools` handle custody), five inert Windows-hardened mock tools (`backend/mock_tools/`), SQLite+JSONL+NetworkX `ForensicLogger`, and offline deterministic harness.
-
----
-
-## `[v0.1.0]` — Phase 1: Foundational Architecture & Schemas (`2026-12-11`)
-
-- Created typed Pydantic v2 schemas (`backend/schemas/`), inert mock tool interfaces, declarative YAML rule/fixture examples (`approval_status=PENDING`), OWASP risk mapping (`LLM01:2026`, `LLM03:2026`, `ASI01:Dec2025`, `ASI02:Dec2025`), architectural docs, and initial foundational test suite.
+- **Phases 1–6:** Foundational schemas, 5 inert mock tools, `IntentContractManager`, `ProvenanceRegistry`, `SemanticTaintEngine`, `YamlPolicyEngine` (`10` rules), `ZeroTrustExecutionGateway`, `ForensicLogger`, provider-independent agent runtime with Groq `openai/gpt-oss-20b` live benign validation (`8/8` runs), `19,271`-record leakage-free dataset preprocessing + 14 EDA charts, 3 acquired classifiers (`PromptGuard 2 22M/86M`, `ProtectAI DeBERTa V2`), `ML-1`..`ML-5` comparative benchmarks (`ML-4_Adaptive_2Model` selected) + 11 benchmark charts, and `ContextualTaskVerifier`.
