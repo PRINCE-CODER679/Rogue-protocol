@@ -74,6 +74,13 @@ export function ThreatIntelligenceView({
     return bucket ? Object.entries(bucket) : [];
   }, [benchmarks, selectedSplit]);
 
+  const resolvedDatasetModel = useMemo(() => {
+    const bucket = benchmarks?.comparison?.splits?.[selectedSplit];
+    if (!bucket) return selectedDatasetModel;
+    if (selectedDatasetModel in bucket) return selectedDatasetModel;
+    return Object.keys(bucket)[0] ?? selectedDatasetModel;
+  }, [benchmarks, selectedSplit, selectedDatasetModel]);
+
   const metricsChartData = useMemo(
     () =>
       splitModels.map(([configId, entry]) => {
@@ -100,14 +107,14 @@ export function ThreatIntelligenceView({
   );
 
   const perDatasetData = useMemo(() => {
-    const entry = benchmarks?.comparison?.splits?.[selectedSplit]?.[selectedDatasetModel];
+    const entry = benchmarks?.comparison?.splits?.[selectedSplit]?.[resolvedDatasetModel];
     if (!entry) return [];
     return Object.entries(entry.per_dataset).map(([ds, info]) => ({
       name: datasetShortLabel(ds),
       Recall: info.report.recall !== null ? Number((info.report.recall * 100).toFixed(1)) : 0,
       FPR: info.report.fpr !== null ? Number((info.report.fpr * 100).toFixed(1)) : 0,
     }));
-  }, [benchmarks, selectedSplit, selectedDatasetModel]);
+  }, [benchmarks, selectedSplit, resolvedDatasetModel]);
 
   if (!backendConnected) {
     return (
@@ -224,7 +231,7 @@ export function ThreatIntelligenceView({
           right={
             <select
               aria-label="Select model for per-dataset chart"
-              value={selectedDatasetModel}
+              value={resolvedDatasetModel}
               onChange={(e) => setSelectedDatasetModel(e.target.value)}
               className="bg-canvas border border-line rounded-xs px-2 py-0.5 text-[11px] font-mono text-ink-secondary"
             >

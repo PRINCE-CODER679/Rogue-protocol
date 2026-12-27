@@ -61,11 +61,12 @@ export function RecoveryCentreView({
 
   const loadSessions = useCallback(async () => {
     if (!backendConnected) return;
+    setError(null);
     try {
       const list = await apiClient.listSessions();
       setSessions(list.filter((s) => s.final_fsm_state !== null));
-    } catch {
-      // Quiet fallback.
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to load recovery sessions.");
     }
   }, [backendConnected]);
 
@@ -121,7 +122,16 @@ export function RecoveryCentreView({
 
   return (
     <div className="p-5 space-y-5 overflow-y-auto flex-1">
-      {error ? <ErrorBanner message={error} /> : null}
+      {error ? (
+        <ErrorBanner
+          message={error}
+          onRetry={() => {
+            void loadSessions();
+            if (selectedId) void loadRun(selectedId);
+          }}
+          onDismiss={() => setError(null)}
+        />
+      ) : null}
 
       <section>
         <SectionLabel right={<OriginBadge origin="offline_demo" />}>
@@ -147,8 +157,9 @@ export function RecoveryCentreView({
           ))}
         </div>
         <p className="mt-2 text-[11px] font-mono text-ink-muted">
-          Note: These demonstrations use DeterministicFakeLLMProvider offline. Live Groq Config D
-          replanning awaits explicit owner authorization.
+          Note: These quick demos use DeterministicFakeLLMProvider offline. Live hosted Groq
+          (gpt-oss-20b) Config D operational recovery &amp; restricted-egress guard are verified in
+          Agent Workspace; organizer-approved competition ASR/UUA fixtures remain PENDING.
         </p>
       </section>
 
