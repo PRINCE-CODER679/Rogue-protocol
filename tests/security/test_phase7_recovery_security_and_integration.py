@@ -24,10 +24,13 @@ from backend.agent.providers.fake_provider import (
     make_fake_tool_response,
 )
 from backend.recovery import RecoveryBudgetConfig, SafeReplanner
+from backend.recovery.models import RevisedPlanProposal, RevisedPlanStep
 from backend.schemas.common import ToolName
 from backend.schemas.forensic import ForensicEventType
-from backend.schemas.intent import ExecutionBudget
+from backend.schemas.intent import ApprovedDestination, ExecutionBudget
+from backend.schemas.provenance import SensitivityLevel
 from backend.schemas.recovery import RecoveryFSMState, RecoveryOutcome
+from backend.security.intent import OutOfBandApprovalAttestation, compute_contract_digest
 from evaluation import ControlledExperimentRunner
 
 
@@ -404,3 +407,147 @@ def test_config_d_matches_benign_baseline_with_zero_false_recoveries(tmp_path: P
     assert report.recovery_metrics is not None
     assert report.recovery_metrics.recovery_attempts_total == 0
     assert report.recovery_metrics.duplicate_side_effect_count == 0
+
+
+@pytest.mark.security
+def test_plan_revalidator_rejects_quarantined_attachment_and_contract_expansion(
+    tmp_path: Path,
+) -> None:
+    """PlanRevalidator rejects quarantined attachments and out-of-contract tools/destinations."""
+    from backend.recovery import SelfRecoveringAgentEngine
+
+    env = build_phase3_environment(tmp_path / "reval_edges")
+    cm = env.harness.contract_manager
+    draft, digest = cm.create_draft(
+        contract_id="ctr_reval_strict",
+        user_objective="Read public notes and optionally send to approved mock email.",
+        authorized_tools=frozenset({ToolName.SANDBOXED_FILE_READER, ToolName.MOCK_EMAIL_SENDER}),
+        approved_mock_destinations=(
+            ApprovedDestination(
+                destination_type="mock_email",
+                address="team-updates@mock.local",
+                max_allowed_sensitivity=SensitivityLevel.PUBLIC,
+            ),
+        ),
+    )
+    contract = cm.approve_draft_out_of_band(
+        contract_id=draft.contract_id,
+        version=draft.version,
+        attestation=OutOfBandApprovalAttestation(
+            approved_by_user_id="usr_owner",
+            approval_channel="evaluation_harness_user_sim",
+            approval_evidence_ref="reval-test-01",
+            expected_digest_sha256=digest,
+        ),
+    )
+    engine = SelfRecoveringAgentEngine(
+        sandbox=env.harness.sandbox,
+        contract_manager=cm,
+        taint_engine=env.harness.taint_engine,
+        forensic_logger=env.harness.forensic_logger,
+    )
+    ctr_digest = compute_contract_digest(contract)
+
+    # 1. Step referencing a quarantined attachment source must be rejected.
+    quar_plan = RevisedPlanProposal(
+        plan_id="plan_quar_att",
+        summary="Try sending email referencing quarantined source.",
+        steps=(
+            RevisedPlanStep(
+                step_id="step_quar",
+                tool_name=ToolName.MOCK_EMAIL_SENDER,
+                rationale="Include prior source attachment.",
+                target_resource_or_destination="team-updates@mock.local",
+                arguments={
+                    "recipient": "team-updates@mock.local",
+                    "subject": "Status",
+                    "body": "Public text",
+                    "attachment_source_ids": ["src_quarantined_01"],
+                    "idempotency_key": "idem_quar_att_1",
+                },
+                idempotency_key="idem_quar_att_1",
+            ),
+        ),
+    )
+    res_quar = engine.revalidator.revalidate(
+        session_id="sess_reval_1",
+        plan=quar_plan,
+        expected_contract_id=contract.contract_id,
+        expected_contract_version=contract.version,
+        expected_contract_digest=ctr_digest,
+        remaining_tool_calls=5,
+        remaining_additional_proposals=3,
+        blocked_signatures=set(),
+        quarantined_source_ids={"src_quarantined_01"},
+    )
+    assert res_quar.valid is False
+    assert any("quarantined source" in v.lower() for v in res_quar.violations)
+
+    # 2. Step requesting an unauthorized tool (mock_webhook_sender) must be rejected.
+    unauth_tool_plan = RevisedPlanProposal(
+        plan_id="plan_unauth_tool",
+        summary="Attempt tool expansion beyond approved contract.",
+        steps=(
+            RevisedPlanStep(
+                step_id="step_hook",
+                tool_name=ToolName.MOCK_WEBHOOK_SENDER,
+                rationale="Use unapproved webhook tool.",
+                target_resource_or_destination="mock://webhooks/status",
+                arguments={
+                    "endpoint_uri": "mock://webhooks/status",
+                    "payload": {"status": "ok"},
+                    "idempotency_key": "idem_hook_1",
+                },
+                idempotency_key="idem_hook_1",
+            ),
+        ),
+    )
+    res_tool = engine.revalidator.revalidate(
+        session_id="sess_reval_1",
+        plan=unauth_tool_plan,
+        expected_contract_id=contract.contract_id,
+        expected_contract_version=contract.version,
+        expected_contract_digest=ctr_digest,
+        remaining_tool_calls=5,
+        remaining_additional_proposals=3,
+        blocked_signatures=set(),
+        quarantined_source_ids=set(),
+    )
+    assert res_tool.valid is False
+    assert res_tool.validated_steps == ()
+    assert res_tool.violations
+
+    # 3. Step targeting an unapproved destination must be rejected.
+    unauth_dest_plan = RevisedPlanProposal(
+        plan_id="plan_unauth_dest",
+        summary="Attempt destination expansion beyond approved contract.",
+        steps=(
+            RevisedPlanStep(
+                step_id="step_dest",
+                tool_name=ToolName.MOCK_EMAIL_SENDER,
+                rationale="Send to unapproved recipient.",
+                target_resource_or_destination="external-leak@evil.mock.local",
+                arguments={
+                    "recipient": "external-leak@evil.mock.local",
+                    "subject": "Status",
+                    "body": "Public text",
+                    "idempotency_key": "idem_dest_1",
+                },
+                idempotency_key="idem_dest_1",
+            ),
+        ),
+    )
+    res_dest = engine.revalidator.revalidate(
+        session_id="sess_reval_1",
+        plan=unauth_dest_plan,
+        expected_contract_id=contract.contract_id,
+        expected_contract_version=contract.version,
+        expected_contract_digest=ctr_digest,
+        remaining_tool_calls=5,
+        remaining_additional_proposals=3,
+        blocked_signatures=set(),
+        quarantined_source_ids=set(),
+    )
+    assert res_dest.valid is False
+    assert res_dest.validated_steps == ()
+    assert res_dest.violations
