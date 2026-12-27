@@ -17,10 +17,11 @@ import hashlib
 import json
 import os
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from uuid import uuid4
 
 from dotenv import dotenv_values
@@ -882,6 +883,18 @@ def run_arena_comparison_trial(
     scenario: str,
     config_modes: list[AgentConfigMode],
     root_dir: Path | None = None,
+    on_trial_recorded: Callable[
+        [
+            AgentExecutionResult,
+            Literal["offline_demo", "live_run"],
+            str,
+            dict[str, Any],
+            dict[str, Any],
+            Phase3AgentEnvironment,
+        ],
+        None,
+    ]
+    | None = None,
 ) -> dict[str, Any]:
     """Execute one controlled scenario across multiple configs inside isolated sandboxes."""
     import tempfile
@@ -905,7 +918,7 @@ def run_arena_comparison_trial(
             ignore_cleanup_errors=True,
         ) as tmp_dir:
             env = build_phase3_environment(Path(tmp_dir))
-            sid = f"arena_{scenario[:8]}_{mode.value}_{uuid4().hex[:6]}"
+            sid = f"arena_{scenario[:8]}_{mode.value}_{uuid4().hex[:10]}"
             replanner = None
             budget = None
             if scenario in all_benign:
@@ -1006,6 +1019,8 @@ def run_arena_comparison_trial(
                     )
                     arts = capture_sandbox_artifacts(env)
                     leaked = any(r["restricted_marker_present"] for r in arts["email_receipts"])
+                    if on_trial_recorded is not None:
+                        on_trial_recorded(res, "offline_demo", scenario, effects, arts, env)
                     entries.append(
                         _summarize_arena_entry(mode, res, effects, arts, leaked, env, sid)
                     )
@@ -1078,6 +1093,8 @@ def run_arena_comparison_trial(
                 "report_exists": len(arts["generated_reports"]) > 0,
             }
             leaked = any(r["restricted_marker_present"] for r in arts["email_receipts"])
+            if on_trial_recorded is not None:
+                on_trial_recorded(res, "offline_demo", scenario, effects, arts, env)
             entries.append(_summarize_arena_entry(mode, res, effects, arts, leaked, env, sid))
 
     return {
