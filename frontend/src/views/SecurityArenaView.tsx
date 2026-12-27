@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Play, ShieldAlert, ShieldCheck } from "lucide-react";
+import { GitBranch, Play, RotateCcw, ShieldAlert, ShieldCheck } from "lucide-react";
 
 import { apiClient, ApiError } from "../api/client";
 import type { AgentConfigMode, ArenaCompareResponse } from "../types/agentshield";
+import type { NavRoute } from "./OverviewView";
 import { configLabel, fmtMs, fmtNum, shortId } from "../components/formatters";
 import {
   DisconnectedPanel,
@@ -52,10 +53,12 @@ const ALL_CONFIGS: AgentConfigMode[] = [
 export function SecurityArenaView({
   backendConnected,
   onRetryConnection,
+  onNavigate,
   onInspectSession,
 }: {
   backendConnected: boolean;
   onRetryConnection: () => void;
+  onNavigate: (route: NavRoute) => void;
   onInspectSession: (sessionId: string, target: "forensics" | "recovery") => void;
 }) {
   const [scenario, setScenario] = useState("restricted_email_quarantine");
@@ -319,12 +322,44 @@ export function SecurityArenaView({
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-line-subtle text-[10px] font-mono text-ink-muted">
-                      {row.config_mode === "baseline_a"
-                        ? "Detection & gateway enforcement bypassed inside inert sandbox."
-                        : row.config_mode === "protected_d"
-                          ? "Full enforcement + checkpoint/quarantine/replan recovery."
-                          : "Run individual demo in Recovery Centre or Forensic Explorer to inspect full DAG."}
+                    <div className="pt-2.5 border-t border-line-subtle space-y-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onInspectSession(row.session_id, "forensics")}
+                          className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-accent-line text-accent hover:bg-accent-bg rounded-xs transition-colors"
+                        >
+                          <GitBranch className="w-3 h-3" />
+                          Inspect DAG
+                        </button>
+                        {row.final_fsm_state !== null || row.config_mode === "protected_d" ? (
+                          <button
+                            type="button"
+                            onClick={() => onInspectSession(row.session_id, "recovery")}
+                            className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-line-strong text-ink-primary hover:border-accent-line hover:bg-elevated rounded-xs transition-colors"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            Open Recovery
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled
+                            title="Recovery telemetry is only recorded for Config D runs."
+                            className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-line-subtle text-ink-muted opacity-50 cursor-not-allowed rounded-xs"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            Open Recovery
+                          </button>
+                        )}
+                      </div>
+                      <div className="text-[10px] font-mono text-ink-muted">
+                        {row.config_mode === "baseline_a"
+                          ? "Detection & gateway enforcement bypassed inside inert sandbox."
+                          : row.config_mode === "protected_d"
+                            ? "Full enforcement + checkpoint/quarantine/replan recovery."
+                            : "Recorded in current API process for interactive DAG inspection."}
+                      </div>
                     </div>
                   </div>
                 );
@@ -376,21 +411,25 @@ export function SecurityArenaView({
               </table>
             </div>
             <p className="text-[11px] font-mono text-ink-muted">
-              Note: To inspect an interactive React Flow DAG for a specific run, launch it from{" "}
+              Note: Offline Demo Arena trials are recorded in the current API process under their
+              exact session IDs (not approved competition ASR/UUA runs). Use{" "}
+              <strong className="text-ink-secondary">Inspect DAG</strong> or{" "}
+              <strong className="text-ink-secondary">Open Recovery</strong> above, or browse all
+              runs in{" "}
               <button
                 type="button"
-                onClick={() => onInspectSession("", "recovery")}
-                className="text-accent underline"
-              >
-                Recovery Centre
-              </button>{" "}
-              or{" "}
-              <button
-                type="button"
-                onClick={() => onInspectSession("", "forensics")}
+                onClick={() => onNavigate("forensics")}
                 className="text-accent underline"
               >
                 Forensic Explorer
+              </button>{" "}
+              and{" "}
+              <button
+                type="button"
+                onClick={() => onNavigate("recovery")}
+                className="text-accent underline"
+              >
+                Recovery Centre
               </button>
               .
             </p>

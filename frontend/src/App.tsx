@@ -288,6 +288,7 @@ export default function App() {
             <SecurityArenaView
               backendConnected={connected}
               onRetryConnection={() => void checkHealth()}
+              onNavigate={setRoute}
               onInspectSession={inspectSession}
             />
           ) : null}
