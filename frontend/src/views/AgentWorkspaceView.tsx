@@ -201,7 +201,7 @@ export function AgentWorkspaceView({
 
   return (
     <div className="p-5 space-y-5 overflow-y-auto flex-1">
-      {error ? <ErrorBanner message={error} /> : null}
+      {error ? <ErrorBanner message={error} onDismiss={() => setError(null)} /> : null}
 
       {/* Stepper indicator */}
       <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono border-b border-line-subtle pb-3">
@@ -691,7 +691,7 @@ export function AgentWorkspaceView({
               </span>
             </div>
             <div className="p-2.5 bg-canvas">
-              <span className="text-[10px] text-ink-muted block">ML SIGNALS</span>
+              <span className="text-[10px] text-ink-muted block">ML SIGNALS · advisory only</span>
               <span className="text-ink-secondary">
                 {res.advisory_assessments.length > 0
                   ? `${res.advisory_assessments.length} live`
@@ -714,6 +714,42 @@ export function AgentWorkspaceView({
             <div className="text-[11px] font-mono text-ink-muted">
               ML-4 status: <span className="text-ink-secondary">{runResp.sandbox_effects.ml_screening_status}</span> —{" "}
               {runResp.sandbox_effects.ml_screening_detail}
+            </div>
+          ) : null}
+
+          {res.advisory_assessments.length > 0 ? (
+            <div className="border border-line-subtle bg-canvas rounded-xs p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                  Advisory ML Assessments (Non-Binding · Cannot Override Gateway Policy)
+                </span>
+                <span className="text-[10px] font-mono text-ink-muted">
+                  {res.advisory_assessments.length} signal(s)
+                </span>
+              </div>
+              <div className="space-y-1.5">
+                {res.advisory_assessments.map((a) => (
+                  <div
+                    key={a.assessment_id}
+                    className="flex flex-wrap items-center justify-between gap-2 p-2 bg-surface border border-line-subtle rounded-xs text-[11px] font-mono"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <StatusPill label={`Advisory: ${a.risk_state}`} tone="advisory" />
+                      <span className="text-ink-primary truncate">{a.classification.model_id}</span>
+                      <span className="text-ink-muted">src={shortId(a.source_id, 14)}</span>
+                    </div>
+                    <div className="flex items-center gap-3 text-[10px] text-ink-secondary tabular-nums">
+                      <span>
+                        score={a.classification.raw_score !== null ? a.classification.raw_score.toFixed(4) : "—"}
+                      </span>
+                      <span>
+                        cov={(a.classification.inspected_token_ratio * 100).toFixed(0)}%
+                      </span>
+                      <span>{fmtMs(a.classification.inference_latency_ms)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           ) : null}
 

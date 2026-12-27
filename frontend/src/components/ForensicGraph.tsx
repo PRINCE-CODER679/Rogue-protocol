@@ -508,13 +508,24 @@ export function ForensicGraph({
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-mono uppercase text-ink-muted">Advisory ML</p>
-                      <p className="font-mono text-[11px] text-ink-secondary mt-0.5">
-                        {selectedTrace.advisory_risk_state ?? "none"}
-                        {selectedTrace.advisory_latency_ms !== null
-                          ? ` (${fmtMs(selectedTrace.advisory_latency_ms)})`
-                          : ""}
+                      <p className="text-[10px] font-mono uppercase text-ink-muted">
+                        Advisory ML (non-binding)
                       </p>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                        {selectedTrace.advisory_risk_state ? (
+                          <StatusPill
+                            label={`Advisory: ${selectedTrace.advisory_risk_state}`}
+                            tone="advisory"
+                          />
+                        ) : (
+                          <span className="font-mono text-[11px] text-ink-muted">none</span>
+                        )}
+                        {selectedTrace.advisory_latency_ms !== null ? (
+                          <span className="font-mono text-[10px] text-ink-muted">
+                            ({fmtMs(selectedTrace.advisory_latency_ms)})
+                          </span>
+                        ) : null}
+                      </div>
                     </div>
                   </div>
                   <div>

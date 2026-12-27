@@ -32,14 +32,15 @@ export function ForensicExplorerView({
 
   const loadSessions = useCallback(async () => {
     if (!backendConnected) return;
+    setError(null);
     try {
       const list = await apiClient.listSessions();
       setSessions(list);
       if (!selectedId && list.length > 0 && list[0]) {
         setSelectedId(list[0].session_id);
       }
-    } catch {
-      // Handled gracefully.
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to load recorded sessions.");
     }
   }, [backendConnected, selectedId]);
 
@@ -111,7 +112,16 @@ export function ForensicExplorerView({
         </button>
       </div>
 
-      {error ? <ErrorBanner message={error} onRetry={() => void loadTrace(selectedId)} /> : null}
+      {error ? (
+        <ErrorBanner
+          message={error}
+          onRetry={() => {
+            void loadSessions();
+            if (selectedId) void loadTrace(selectedId);
+          }}
+          onDismiss={() => setError(null)}
+        />
+      ) : null}
 
       {loading ? (
         <LoadingBlock label="Loading provenance DAG and causal trace records…" />
@@ -220,7 +230,17 @@ export function ForensicExplorerView({
                                       {tr.conservative_source_ids.join(", ") || "none"}
                                     </div>
                                     <div>Trust: {tr.trust_level ?? "—"}</div>
-                                    <div>Advisory ML: {tr.advisory_risk_state ?? "none"}</div>
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      <span>Advisory ML:</span>
+                                      {tr.advisory_risk_state ? (
+                                        <StatusPill
+                                          label={`Advisory: ${tr.advisory_risk_state}`}
+                                          tone="advisory"
+                                        />
+                                      ) : (
+                                        <span className="text-ink-muted">none</span>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
                               </td>

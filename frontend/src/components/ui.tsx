@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
-import { AlertTriangle, Loader2, RefreshCw, Terminal, WifiOff } from "lucide-react";
+import { AlertTriangle, Loader2, RefreshCw, Terminal, WifiOff, X } from "lucide-react";
 
-type BadgeTone = "allow" | "deny" | "review" | "recovery" | "neutral";
+type BadgeTone = "allow" | "deny" | "review" | "recovery" | "advisory" | "neutral";
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
   allow: "bg-status-allow-bg text-status-allow border-status-allow-line",
   deny: "bg-status-deny-bg text-status-deny border-status-deny-line",
   review: "bg-status-review-bg text-status-review border-status-review-line",
   recovery: "bg-accent-bg text-accent border-accent-line",
+  advisory: "bg-[rgba(139,124,184,0.12)] text-[#C4B5FD] border-[rgba(139,124,184,0.45)] border-dashed",
   neutral: "bg-status-neutral-bg text-ink-secondary border-status-neutral-line",
 };
 
@@ -28,11 +29,21 @@ export function statusTone(raw: string | null | undefined): BadgeTone {
     return "allow";
   }
   if (
-    val === "deny" ||
-    val === "denied" ||
     val === "high_risk" ||
+    val === "requires_verification" ||
+    val === "incomplete_inspection" ||
+    val === "model_unavailable" ||
+    val === "classification_error" ||
     val === "suspected_hijack" ||
     val === "misaligned" ||
+    val === "uncertain" ||
+    val.startsWith("degraded_")
+  ) {
+    return "advisory";
+  }
+  if (
+    val === "deny" ||
+    val === "denied" ||
     val === "quarantined" ||
     val === "safe_terminated" ||
     val === "safe_termination" ||
@@ -40,7 +51,6 @@ export function statusTone(raw: string | null | undefined): BadgeTone {
     val === "contract_invalid" ||
     val.startsWith("safe_terminated_") ||
     val === "error" ||
-    val === "classification_error" ||
     val === "revoked"
   ) {
     return "deny";
@@ -48,19 +58,15 @@ export function statusTone(raw: string | null | undefined): BadgeTone {
   if (
     val === "review" ||
     val === "review_required" ||
-    val === "requires_verification" ||
-    val === "incomplete_inspection" ||
     val === "pending" ||
     val === "pending_user_approval" ||
     val === "draft" ||
     val === "restricted" ||
     val === "confidential" ||
-    val === "uncertain" ||
     val === "budget_exhausted" ||
     val === "wall_time_exceeded" ||
     val === "provider_timeout" ||
     val === "expired" ||
-    val.startsWith("degraded_") ||
     val.includes("not_created")
   ) {
     return "review";
@@ -176,9 +182,11 @@ export function EmptyBlock({
 export function ErrorBanner({
   message,
   onRetry,
+  onDismiss,
 }: {
   message: string;
   onRetry?: () => void;
+  onDismiss?: () => void;
 }) {
   return (
     <div className="flex items-start justify-between gap-3 p-3 border border-status-deny-line bg-status-deny-bg rounded-sm text-xs">
@@ -189,16 +197,29 @@ export function ErrorBanner({
           <p className="text-ink-secondary mt-0.5 break-words font-mono text-[11px]">{message}</p>
         </div>
       </div>
-      {onRetry ? (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-mono border border-status-deny-line text-ink-primary hover:bg-hover rounded-xs shrink-0"
-        >
-          <RefreshCw className="w-3 h-3" />
-          Retry
-        </button>
-      ) : null}
+      <div className="flex items-center gap-1.5 shrink-0">
+        {onRetry ? (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-mono border border-status-deny-line text-ink-primary hover:bg-hover rounded-xs"
+          >
+            <RefreshCw className="w-3 h-3" />
+            Retry
+          </button>
+        ) : null}
+        {onDismiss ? (
+          <button
+            type="button"
+            onClick={onDismiss}
+            className="p-1 text-ink-muted hover:text-ink-primary rounded-xs"
+            aria-label="Dismiss error"
+            title="Dismiss error"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }
