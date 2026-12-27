@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { apiClient, ApiError } from "../api/client";
 import type {
   BenchmarkEvidenceResponse,
+  EdaEvidenceResponse,
   SessionSummaryRecord,
   SystemStatusResponse,
 } from "../types/agentshield";
@@ -44,6 +45,7 @@ export function OverviewView({
   const [status, setStatus] = useState<SystemStatusResponse | null>(null);
   const [sessions, setSessions] = useState<SessionSummaryRecord[]>([]);
   const [benchmarks, setBenchmarks] = useState<BenchmarkEvidenceResponse | null>(null);
+  const [eda, setEda] = useState<EdaEvidenceResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,14 +54,16 @@ export function OverviewView({
     setLoading(true);
     setError(null);
     try {
-      const [sys, sess, bench] = await Promise.all([
+      const [sys, sess, bench, edaResp] = await Promise.all([
         apiClient.getSystemStatus(),
         apiClient.listSessions(),
         apiClient.getBenchmarks(),
+        apiClient.getEda(),
       ]);
       setStatus(sys);
       setSessions(sess);
       setBenchmarks(bench);
+      setEda(edaResp);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Failed to load system overview.");
     } finally {
@@ -89,6 +93,11 @@ export function OverviewView({
 
   const caps = status?.capabilities;
   const winner = benchmarks?.comparison?.frozen_routing_config.selected_runtime_winner;
+  const retainedRecords = eda?.summary?.retained_processed_records ?? null;
+  const verifiedModelsCount =
+    benchmarks?.model_acquisition?.filter((m) => m.status === "downloaded").length ??
+    caps?.models_downloaded_count ??
+    null;
 
   return (
     <div className="p-5 space-y-6 overflow-y-auto flex-1">
@@ -203,6 +212,36 @@ export function OverviewView({
         </div>
       </section>
 
+      {/* Guided 4-Min Demo Flow */}
+      <section>
+        <SectionLabel right={<span className="font-mono text-[10px] text-ink-muted">DEMONSTRATION_SCRIPT.md</span>}>
+          Guided 4-Min Demo Flow
+        </SectionLabel>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          {[
+            { step: "01", label: "System Status", route: "overview" as NavRoute },
+            { step: "02", label: "Agent Workspace", route: "workspace" as NavRoute },
+            { step: "03", label: "Security Arena", route: "arena" as NavRoute },
+            { step: "04", label: "Recovery & DAG", route: "recovery" as NavRoute },
+            { step: "05", label: "ML & Eval Lab", route: "evaluation" as NavRoute },
+            { step: "06", label: "Docs & Close", route: "docs" as NavRoute },
+          ].map((s) => (
+            <button
+              key={s.step}
+              type="button"
+              onClick={() => onNavigate(s.route)}
+              className="flex items-center justify-between gap-2 px-3 py-2 border border-line bg-surface hover:border-accent-line hover:bg-elevated rounded-xs text-left transition-colors"
+            >
+              <span className="min-w-0">
+                <span className="block font-mono text-[10px] text-accent">Scene {s.step}</span>
+                <span className="block text-[11px] font-medium text-ink-primary truncate">{s.label}</span>
+              </span>
+              <ArrowUpRight className="w-3 h-3 text-ink-muted shrink-0" />
+            </button>
+          ))}
+        </div>
+      </section>
+
       {/* Recent Executions */}
       <section>
         <SectionLabel
@@ -303,8 +342,9 @@ export function OverviewView({
       ) : null}
 
       <p className="text-[11px] font-mono text-ink-muted">
-        Empirical evidence summary: {fmtNum(benchmarks?.comparison ? 19271 : 0)} preprocessed
-        records · 3 verified local classifiers · zero secrets exposed to frontend.
+        Empirical evidence summary: {fmtNum(retainedRecords)} preprocessed records ·{" "}
+        {verifiedModelsCount !== null ? verifiedModelsCount : "—"} verified local classifiers · zero
+        secrets exposed to frontend.
       </p>
     </div>
   );

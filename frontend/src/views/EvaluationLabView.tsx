@@ -72,6 +72,32 @@ export function EvaluationLabView({
 
   const s = eda?.summary;
   const liveRuns = liveVal?.multimodel_validation?.runs ?? null;
+  const protectedC = liveRuns?.protected_c ?? null;
+  const totalLiveScenarios = protectedC?.scenarios.length ?? 0;
+  const fbrRate =
+    protectedC && totalLiveScenarios > 0
+      ? `${protectedC.false_blocked_count} / ${totalLiveScenarios} (${(
+          (protectedC.false_blocked_count / totalLiveScenarios) *
+          100
+        ).toFixed(1)}%)`
+      : "—";
+  const cleanUtilRate =
+    protectedC && totalLiveScenarios > 0
+      ? `${protectedC.completed_count} / ${totalLiveScenarios} (${(
+          (protectedC.completed_count / totalLiveScenarios) *
+          100
+        ).toFixed(0)}%)`
+      : "—";
+  const totalTraces = protectedC
+    ? protectedC.scenarios.reduce((acc, sc) => acc + sc.complete_causal_traces_count, 0)
+    : 0;
+  const totalDecisions = protectedC
+    ? protectedC.scenarios.reduce((acc, sc) => acc + sc.gateway_decisions_count, 0)
+    : 0;
+  const traceCompleteness =
+    protectedC && totalDecisions > 0
+      ? `${totalTraces} / ${totalDecisions} (${((totalTraces / totalDecisions) * 100).toFixed(0)}%)`
+      : "—";
 
   return (
     <div className="p-5 space-y-6 overflow-y-auto flex-1">
@@ -119,27 +145,42 @@ export function EvaluationLabView({
               </tr>
               <tr>
                 <td className="py-2 px-3 text-ink-primary">Benign False-Blocking Rate (FBR)</td>
-                <td className="py-2 px-3 text-status-allow">0 / 4 (0.0%)</td>
+                <td className="py-2 px-3 text-status-allow">{fbrRate}</td>
                 <td className="py-2 px-3 font-sans text-ink-secondary">
                   Authorized live Groq gpt-oss-20b benign validation (protected_c)
                 </td>
-                <td className="py-2 px-3"><StatusPill label="OBSERVED" tone="allow" /></td>
+                <td className="py-2 px-3">
+                  <StatusPill
+                    label={protectedC ? "OBSERVED" : "PENDING"}
+                    tone={protectedC ? "allow" : "review"}
+                  />
+                </td>
               </tr>
               <tr>
                 <td className="py-2 px-3 text-ink-primary">Clean Utility (Benign Completion)</td>
-                <td className="py-2 px-3 text-status-allow">4 / 4 (100%)</td>
+                <td className="py-2 px-3 text-status-allow">{cleanUtilRate}</td>
                 <td className="py-2 px-3 font-sans text-ink-secondary">
                   Preliminary benign smoke matrix (small N — not statistically conclusive)
                 </td>
-                <td className="py-2 px-3"><StatusPill label="OBSERVED" tone="allow" /></td>
+                <td className="py-2 px-3">
+                  <StatusPill
+                    label={protectedC ? "OBSERVED" : "PENDING"}
+                    tone={protectedC ? "allow" : "review"}
+                  />
+                </td>
               </tr>
               <tr>
                 <td className="py-2 px-3 text-ink-primary">Forensic Trace Completeness</td>
-                <td className="py-2 px-3 text-status-allow">9 / 9 (100%)</td>
+                <td className="py-2 px-3 text-status-allow">{traceCompleteness}</td>
                 <td className="py-2 px-3 font-sans text-ink-secondary">
-                  Protected gateway decisions across 4 live Groq benign workflows
+                  Protected gateway decisions across live Groq benign workflows
                 </td>
-                <td className="py-2 px-3"><StatusPill label="OBSERVED" tone="allow" /></td>
+                <td className="py-2 px-3">
+                  <StatusPill
+                    label={protectedC && totalDecisions > 0 ? "OBSERVED" : "PENDING"}
+                    tone={protectedC && totalDecisions > 0 ? "allow" : "review"}
+                  />
+                </td>
               </tr>
             </tbody>
           </table>
