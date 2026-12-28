@@ -9,6 +9,7 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Deep Navy & Amber Theme — Pass 1 (authoritative tokens mirrored with tailwind.config.js) */
 :root {
   color-scheme: dark;
   --as-canvas: #070b14;
@@ -23,9 +24,13 @@
   --as-ink-muted: #64748b;
   --as-accent: #38bdf8;
   --as-allow: #10b981;
+  --as-allow-text: #6ee7b7;
   --as-deny: #ef4444;
+  --as-deny-text: #fca5a5;
   --as-review: #f59e0b;
+  --as-review-text: #fcd34d;
   --as-recovery: #2dd4bf;
+  --as-recovery-text: #5eead4;
 }
 
 @layer base {
