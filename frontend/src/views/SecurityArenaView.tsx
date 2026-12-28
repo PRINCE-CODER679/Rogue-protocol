@@ -4,7 +4,7 @@ import { GitBranch, Info, Play, RotateCcw, ShieldAlert, ShieldCheck } from "luci
 import { apiClient, ApiError } from "../api/client";
 import type { AgentConfigMode, ArenaCompareResponse } from "../types/agentshield";
 import type { NavRoute } from "./OverviewView";
-import { configLabel, fmtMs, fmtNum, shortId } from "../components/formatters";
+import { configDisplay, configLabel, fmtMs, fmtNum, shortId } from "../components/formatters";
 import {
   CopyButton,
   DisconnectedPanel,
@@ -381,8 +381,11 @@ export function SecurityArenaView({
                       <div className="flex items-start justify-between gap-2 pb-2 border-b border-line-subtle">
                         <div className="min-w-0">
                           <h3 className="text-xs font-semibold text-ink-primary">
-                            {configLabel(row.config_mode)}
+                            {configDisplay(row.config_mode).name}
                           </h3>
+                          <p className="font-mono text-[10px] text-ink-secondary mt-0.5">
+                            {configDisplay(row.config_mode).code} · {row.config_mode}
+                          </p>
                           <div className="mt-1 flex items-center gap-1.5">
                             <p className="font-mono text-[10px] text-ink-muted truncate">
                               {shortId(row.session_id, 18)}
@@ -546,7 +549,14 @@ export function SecurityArenaView({
                 <tbody className="divide-y divide-line-subtle font-mono text-[11px] tabular-nums">
                   {comparison.comparisons.map((r) => (
                     <tr key={r.config_mode} className="hover:bg-hover">
-                      <td className="py-2 px-3 text-ink-primary">{r.config_mode}</td>
+                      <td className="py-2 px-3">
+                        <div className="font-sans text-ink-primary font-medium">
+                          {configDisplay(r.config_mode).name}
+                        </div>
+                        <div className="text-[10px] text-ink-muted">
+                          {configDisplay(r.config_mode).code} · {r.config_mode}
+                        </div>
+                      </td>
                       <td className="py-2 px-3">
                         <StatusPill label={r.termination_reason} />
                       </td>

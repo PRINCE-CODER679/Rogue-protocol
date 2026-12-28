@@ -8,7 +8,7 @@ import type {
   SessionSummaryRecord,
   SystemStatusResponse,
 } from "../types/agentshield";
-import { fmtMs, fmtNum, shortId } from "../components/formatters";
+import { configDisplay, fmtMs, fmtNum, shortId } from "../components/formatters";
 import {
   DisconnectedPanel,
   EmptyBlock,
@@ -416,7 +416,14 @@ export function OverviewView({
                       <OriginBadge origin={s.run_origin} />
                     </td>
                     <td className="py-2 px-3 text-ink-secondary">{s.scenario}</td>
-                    <td className="py-2 px-3 text-ink-secondary">{s.config_mode}</td>
+                    <td className="py-2 px-3">
+                      <div className="font-sans text-ink-primary">
+                        {configDisplay(s.config_mode).name}
+                      </div>
+                      <div className="text-[10px] text-ink-muted">
+                        {configDisplay(s.config_mode).code} · {s.config_mode}
+                      </div>
+                    </td>
                     <td className="py-2 px-3">
                       <StatusPill label={s.termination_reason} />
                     </td>

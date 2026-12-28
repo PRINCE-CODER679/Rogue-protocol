@@ -197,7 +197,9 @@ export function RecoveryCentreView({
 
       {sessions.length > 0 ? (
         <div className="flex items-center gap-2 text-xs">
-          <span className="text-[11px] font-mono uppercase text-ink-muted">Recorded Config D Runs:</span>
+          <span className="text-[11px] font-mono uppercase text-ink-muted">
+            Recorded Safe Recovery Runs (Config D):
+          </span>
           <select
             aria-label="Select recovery session"
             value={selectedId}

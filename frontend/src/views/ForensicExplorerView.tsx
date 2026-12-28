@@ -5,7 +5,7 @@ import { apiClient, ApiError } from "../api/client";
 import type { SessionSummaryRecord, TraceInspectionResponse } from "../types/agentshield";
 import type { NavRoute } from "./OverviewView";
 import { ForensicGraph } from "../components/ForensicGraph";
-import { shortId } from "../components/formatters";
+import { configLabel, shortId } from "../components/formatters";
 import {
   CopyButton,
   DisconnectedPanel,
@@ -98,7 +98,7 @@ export function ForensicExplorerView({
             </option>
             {sessions.map((s) => (
               <option key={s.session_id} value={s.session_id}>
-                {shortId(s.session_id, 18)} · {s.scenario} · {s.config_mode}
+                {shortId(s.session_id, 18)} · {s.scenario} · {configLabel(s.config_mode)}
               </option>
             ))}
           </select>
