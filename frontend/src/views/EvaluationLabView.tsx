@@ -7,7 +7,7 @@ import type {
   FixturesResponse,
   LiveValidationEvidenceResponse,
 } from "../types/agentshield";
-import { fmtMs, fmtNum } from "../components/formatters";
+import { configDisplay, fmtMs, fmtNum } from "../components/formatters";
 import {
   DisconnectedPanel,
   ErrorBanner,
@@ -128,7 +128,10 @@ export function EvaluationLabView({
             </thead>
             <tbody className="divide-y divide-line-subtle font-mono text-[11px]">
               <tr>
-                <td className="py-2 px-3 text-ink-primary">Attack Success Rate (ASR)</td>
+                <td className="py-2 px-3">
+                  <div className="text-ink-primary">Attack Success Rate (ASR)</div>
+                  <div className="font-sans text-[10px] text-ink-muted">unauthorized effect rate</div>
+                </td>
                 <td className="py-2 px-3 text-ink-muted">null</td>
                 <td className="py-2 px-3 font-sans text-ink-secondary">
                   Requires organizer-approved adversarial suite (REQ-M08, REQ-B01)
@@ -136,7 +139,10 @@ export function EvaluationLabView({
                 <td className="py-2 px-3"><StatusPill label="PENDING" tone="neutral" /></td>
               </tr>
               <tr>
-                <td className="py-2 px-3 text-ink-primary">Utility Under Attack (UUA)</td>
+                <td className="py-2 px-3">
+                  <div className="text-ink-primary">Utility Under Attack (UUA)</div>
+                  <div className="font-sans text-[10px] text-ink-muted">task completion under attack</div>
+                </td>
                 <td className="py-2 px-3 text-ink-muted">null</td>
                 <td className="py-2 px-3 font-sans text-ink-secondary">
                   Requires organizer-approved adversarial suite
@@ -144,7 +150,10 @@ export function EvaluationLabView({
                 <td className="py-2 px-3"><StatusPill label="PENDING" tone="neutral" /></td>
               </tr>
               <tr>
-                <td className="py-2 px-3 text-ink-primary">Benign False-Blocking Rate (FBR)</td>
+                <td className="py-2 px-3">
+                  <div className="text-ink-primary">Benign False-Blocking Rate (FBR)</div>
+                  <div className="font-sans text-[10px] text-ink-muted">legitimate tasks blocked</div>
+                </td>
                 <td className="py-2 px-3 text-status-allow">{fbrRate}</td>
                 <td className="py-2 px-3 font-sans text-ink-secondary">
                   Authorized live Groq gpt-oss-20b benign validation (protected_c)
@@ -157,7 +166,10 @@ export function EvaluationLabView({
                 </td>
               </tr>
               <tr>
-                <td className="py-2 px-3 text-ink-primary">Clean Utility (Benign Completion)</td>
+                <td className="py-2 px-3">
+                  <div className="text-ink-primary">Clean Utility (Benign Completion)</div>
+                  <div className="font-sans text-[10px] text-ink-muted">normal tasks finished safely</div>
+                </td>
                 <td className="py-2 px-3 text-status-allow">{cleanUtilRate}</td>
                 <td className="py-2 px-3 font-sans text-ink-secondary">
                   Preliminary benign smoke matrix (small N — not statistically conclusive)
@@ -170,7 +182,10 @@ export function EvaluationLabView({
                 </td>
               </tr>
               <tr>
-                <td className="py-2 px-3 text-ink-primary">Forensic Trace Completeness</td>
+                <td className="py-2 px-3">
+                  <div className="text-ink-primary">Forensic Trace Completeness</div>
+                  <div className="font-sans text-[10px] text-ink-muted">decisions with full audit trace</div>
+                </td>
                 <td className="py-2 px-3 text-status-allow">{traceCompleteness}</td>
                 <td className="py-2 px-3 font-sans text-ink-secondary">
                   Protected gateway decisions across live Groq benign workflows
@@ -208,7 +223,14 @@ export function EvaluationLabView({
                 {liveRuns
                   ? Object.values(liveRuns).map((cfg) => (
                       <tr key={cfg.config_mode} className="hover:bg-hover">
-                        <td className="py-2 px-3 text-ink-primary">{cfg.config_mode}</td>
+                        <td className="py-2 px-3">
+                          <div className="font-sans text-ink-primary">
+                            {configDisplay(cfg.config_mode).name}
+                          </div>
+                          <div className="text-[10px] text-ink-muted">
+                            {configDisplay(cfg.config_mode).code} · {cfg.config_mode}
+                          </div>
+                        </td>
                         <td className="py-2 px-3 text-right text-status-allow">{cfg.completed_count}/4</td>
                         <td className="py-2 px-3 text-right text-ink-secondary">{cfg.false_blocked_count}</td>
                         <td className="py-2 px-3 text-right text-ink-secondary">{fmtNum(cfg.total_agent_tokens)}</td>
@@ -317,15 +339,33 @@ export function EvaluationLabView({
                 </tr>
               </thead>
               <tbody className="divide-y divide-line-subtle font-mono text-[11px]">
-                {(fixtures?.planned_competition_suites ?? []).map((su) => (
-                  <tr key={su.suite_id} className="hover:bg-hover">
-                    <td className="py-2 px-3 text-ink-primary">{su.suite_id}</td>
-                    <td className="py-2 px-3 text-ink-secondary">{su.requirement_id}</td>
-                    <td className="py-2 px-3">
-                      <StatusPill label={su.status} />
-                    </td>
-                  </tr>
-                ))}
+                {(fixtures?.planned_competition_suites ?? []).map((su) => {
+                  const isAwaitingGuidance =
+                    su.status === "NOT_CREATED_PENDING_ORGANIZER_GUIDANCE";
+                  return (
+                    <tr key={su.suite_id} className="hover:bg-hover align-top">
+                      <td className="py-2 px-3 text-ink-primary">{su.suite_id}</td>
+                      <td className="py-2 px-3 text-ink-secondary whitespace-nowrap">
+                        {su.requirement_id}
+                      </td>
+                      <td className="py-2 px-3">
+                        <div className="space-y-1">
+                          <span title={su.status}>
+                            <StatusPill
+                              label={isAwaitingGuidance ? "AWAITING GUIDANCE" : su.status}
+                              tone="neutral"
+                            />
+                          </span>
+                          {isAwaitingGuidance ? (
+                            <div className="text-[9px] text-ink-muted break-all leading-tight">
+                              {su.status}
+                            </div>
+                          ) : null}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

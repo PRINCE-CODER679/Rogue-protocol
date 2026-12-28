@@ -17,6 +17,7 @@ import {
   fmtBytesMb,
   fmtMs,
   fmtPct,
+  modelLatencyTickLabel,
   modelShortLabel,
   splitLabel,
 } from "../components/formatters";
@@ -100,7 +101,8 @@ export function ThreatIntelligenceView({
   const latencyChartData = useMemo(
     () =>
       splitModels.map(([configId, entry]) => ({
-        name: modelShortLabel(configId),
+        name: modelLatencyTickLabel(configId),
+        fullName: `${modelShortLabel(configId)} (${configId})`,
         "Mean ms": Number(entry.overall_all_datasets.mean_latency_ms.toFixed(1)),
         "p95 ms": Number(entry.overall_all_datasets.p95_latency_ms.toFixed(1)),
       })),
@@ -217,7 +219,14 @@ export function ThreatIntelligenceView({
                   axisLine={false}
                   tickLine={false}
                 />
-                <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "rgba(56, 189, 248, 0.06)" }} />
+                <Tooltip
+                  contentStyle={TOOLTIP_STYLE}
+                  cursor={{ fill: "rgba(56, 189, 248, 0.06)" }}
+                  labelFormatter={(label, payload) => {
+                    const first = payload?.[0]?.payload as { fullName?: string } | undefined;
+                    return first?.fullName ?? String(label);
+                  }}
+                />
                 <Legend wrapperStyle={{ fontSize: "10px", fontFamily: "IBM Plex Mono", color: "#94A3B8" }} />
                 <Bar dataKey="Mean ms" fill="#38BDF8" radius={[2, 2, 0, 0]} />
                 <Bar dataKey="p95 ms" fill="#F59E0B" radius={[2, 2, 0, 0]} />
