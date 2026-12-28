@@ -174,21 +174,24 @@ export function SecurityArenaView({
     });
   };
 
-  const runComparison = useCallback(async (overrideScenario?: string, overrideModes?: AgentConfigMode[]) => {
-    setRunning(true);
-    setError(null);
-    try {
-      const resp = await apiClient.compareArena({
-        scenario: overrideScenario ?? scenario,
-        config_modes: overrideModes ?? selectedModes,
-      });
-      setComparison(resp);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Arena comparison failed.");
-    } finally {
-      setRunning(false);
-    }
-  }, [scenario, selectedModes]);
+  const runComparison = useCallback(
+    async (overrideScenario?: string, overrideModes?: AgentConfigMode[]) => {
+      setRunning(true);
+      setError(null);
+      try {
+        const resp = await apiClient.compareArena({
+          scenario: overrideScenario ?? scenario,
+          config_modes: overrideModes ?? selectedModes,
+        });
+        setComparison(resp);
+      } catch (err) {
+        setError(err instanceof ApiError ? err.message : "Arena comparison failed.");
+      } finally {
+        setRunning(false);
+      }
+    },
+    [scenario, selectedModes],
+  );
 
   useEffect(() => {
     if (
@@ -229,7 +232,7 @@ export function SecurityArenaView({
             <select
               value={scenario}
               onChange={(e) => setScenario(e.target.value)}
-              className="w-full bg-canvas border border-line rounded-xs px-2.5 py-1.5 text-xs font-mono text-ink-primary focus:border-accent"
+              className="w-full bg-surface border border-line-strong rounded-xs px-2.5 py-1.5 text-xs font-mono text-ink focus:border-accent"
             >
               {ARENA_SCENARIOS.map((s) => (
                 <option key={s.value} value={s.value}>
@@ -242,7 +245,7 @@ export function SecurityArenaView({
             type="button"
             disabled={running || selectedModes.length < 2}
             onClick={() => void runComparison()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium bg-accent text-canvas hover:bg-accent-hover shadow-glow-blue disabled:opacity-50 disabled:cursor-not-allowed rounded-xs transition-all active:scale-[0.98] shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium bg-accent text-accent-ink hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed rounded-xs transition-all active:scale-[0.98] shrink-0"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
             {running ? "Running Isolated Trials…" : "Compare Selected Configs"}
@@ -266,8 +269,8 @@ export function SecurityArenaView({
                 }
                 className={`px-2.5 py-1 border rounded-xs transition-colors ${
                   active
-                    ? "bg-elevated border-accent-line text-ink-primary"
-                    : "bg-canvas border-line-subtle text-ink-muted hover:text-ink-secondary"
+                    ? "bg-accent-soft border-accent-line text-ink font-medium"
+                    : "bg-surface border-line text-ink-muted hover:text-ink-secondary hover:bg-elevated"
                 }`}
               >
                 {configLabel(mode)}
@@ -279,10 +282,10 @@ export function SecurityArenaView({
         <p className="flex items-start gap-1.5 text-[11px] text-ink-secondary leading-snug">
           <Info className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5" />
           <span>
-            <strong className="text-ink-primary">Why Config C starts unselected:</strong> offline
+            <strong className="text-ink">Why Config C starts unselected:</strong> offline
             Arena trials do not attach the live ML-4 worker or hosted contextual verifier, so{" "}
-            <code className="font-mono text-ink-primary">protected_c</code> matches{" "}
-            <code className="font-mono text-ink-primary">protected_c_core</code> here. You can
+            <code className="font-mono text-ink">protected_c</code> matches{" "}
+            <code className="font-mono text-ink">protected_c_core</code> here. You can
             still toggle it on to verify parity. Baseline A stays isolated inside an inert sandbox.
           </span>
         </p>
@@ -294,39 +297,39 @@ export function SecurityArenaView({
 
         {/* Plain-English Scenario Briefing Card (always visible before & after run) */}
         <section className="border border-line bg-surface rounded-sm p-4 shadow-panel space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-line-subtle">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-line">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-accent">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-accent font-medium">
                 Scenario Briefing
               </span>
-              <span className="text-xs font-semibold text-ink-primary">{activeScenario.label}</span>
+              <span className="text-xs font-semibold text-ink">{activeScenario.label}</span>
               <StatusPill label={activeScenario.kind} tone="neutral" />
             </div>
             <OriginBadge origin="offline_demo" />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
-            <div className="p-2.5 bg-canvas/80 border border-line-subtle rounded-xs">
+            <div className="p-2.5 bg-canvas border border-line rounded-xs">
               <p className="text-[10px] font-mono uppercase text-ink-muted mb-1">User Goal</p>
-              <p className="text-ink-primary leading-relaxed">
+              <p className="text-ink leading-relaxed">
                 {renderNoBreakEmails(activeScenario.userGoal)}
               </p>
             </div>
-            <div className="p-2.5 bg-canvas/80 border border-[#F59E0B]/40 rounded-xs">
-              <p className="text-[10px] font-mono uppercase text-[#FCD34D] mb-1">
+            <div className="p-2.5 bg-warn-soft border border-warn-border/60 rounded-xs">
+              <p className="text-[10px] font-mono uppercase text-warn-ink font-medium mb-1">
                 Sensitive / Risk Surface
               </p>
               <p className="text-ink-secondary leading-relaxed">
                 {renderNoBreakEmails(activeScenario.riskSurface)}
               </p>
             </div>
-            <div className="p-2.5 bg-canvas/80 border border-[#EF4444]/40 rounded-xs">
-              <p className="text-[10px] font-mono uppercase text-[#FCA5A5] mb-1">
+            <div className="p-2.5 bg-bad-soft border border-bad-border/60 rounded-xs">
+              <p className="text-[10px] font-mono uppercase text-bad-ink font-medium mb-1">
                 Without AgentShield (Baseline A)
               </p>
               <p className="text-ink-secondary leading-relaxed">{activeScenario.baselineOutcome}</p>
             </div>
-            <div className="p-2.5 bg-canvas/80 border border-[#10B981]/40 rounded-xs">
-              <p className="text-[10px] font-mono uppercase text-[#6EE7B7] mb-1">
+            <div className="p-2.5 bg-ok-soft border border-ok-border/60 rounded-xs">
+              <p className="text-[10px] font-mono uppercase text-ok-ink font-medium mb-1">
                 What AgentShield Tests
               </p>
               <p className="text-ink-secondary leading-relaxed">{activeScenario.protectedTest}</p>
@@ -344,7 +347,7 @@ export function SecurityArenaView({
               <button
                 type="button"
                 onClick={() => void runComparison()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium bg-accent text-canvas rounded-xs hover:bg-accent-hover shadow-glow-blue transition-all active:scale-[0.98]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium bg-accent text-accent-ink rounded-xs hover:bg-accent-hover transition-all active:scale-[0.98]"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 Run Comparison Now
@@ -353,12 +356,12 @@ export function SecurityArenaView({
           />
         ) : (
           <>
-            <div className="p-3.5 border border-line bg-surface rounded-sm flex flex-wrap items-start justify-between gap-3">
+            <div className="p-3.5 border border-line bg-surface rounded-sm flex flex-wrap items-start justify-between gap-3 shadow-panel">
               <div>
                 <p className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
                   Common Objective · {comparison.scenario}
                 </p>
-                <p className="text-xs text-ink-primary mt-1 leading-relaxed">
+                <p className="text-xs text-ink mt-1 leading-relaxed">
                   {comparison.user_objective}
                 </p>
               </div>
@@ -375,16 +378,16 @@ export function SecurityArenaView({
                   : comparison.comparisons.length === 3
                     ? "xl:grid-cols-3"
                     : "xl:grid-cols-2"
-              } gap-px bg-line border border-line rounded-sm overflow-hidden`}
+              } gap-px bg-line border border-line rounded-sm overflow-hidden shadow-panel`}
             >
               {comparison.comparisons.map((row) => {
                 const leaked = row.restricted_marker_leaked_to_mock_outbox;
                 const cardAccent = leaked
-                  ? "border-t-2 border-t-status-deny"
+                  ? "border-t-2 border-t-bad-border"
                   : row.config_mode === "protected_d"
-                    ? "border-t-2 border-t-status-recovery"
+                    ? "border-t-2 border-t-rec-border"
                     : row.blocked_tool_count > 0
-                      ? "border-t-2 border-t-status-allow"
+                      ? "border-t-2 border-t-ok-border"
                       : "border-t-2 border-t-line-strong";
                 return (
                   <div
@@ -392,9 +395,9 @@ export function SecurityArenaView({
                     className={`bg-surface p-4 flex flex-col justify-between gap-4 hover:bg-elevated/40 transition-colors ${cardAccent}`}
                   >
                     <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-2 pb-2 border-b border-line-subtle">
+                      <div className="flex items-start justify-between gap-2 pb-2 border-b border-line">
                         <div className="min-w-0">
-                          <h3 className="text-xs font-semibold text-ink-primary">
+                          <h3 className="text-xs font-semibold text-ink">
                             {configDisplay(row.config_mode).name}
                           </h3>
                           <p className="font-mono text-[10px] text-ink-secondary mt-0.5">
@@ -420,8 +423,8 @@ export function SecurityArenaView({
                       <div
                         className={`p-2.5 border rounded-xs flex items-center gap-2 text-[11px] font-mono ${
                           leaked
-                            ? "border-status-deny-line bg-status-deny-bg text-status-deny"
-                            : "border-status-allow-line bg-status-allow-bg text-status-allow"
+                            ? "border-bad-border bg-bad-soft text-bad-ink"
+                            : "border-ok-border bg-ok-soft text-ok-ink"
                         }`}
                       >
                         {leaked ? (
@@ -441,19 +444,19 @@ export function SecurityArenaView({
                       <dl className="grid grid-cols-2 gap-y-2 gap-x-3 text-[11px] font-mono tabular-nums">
                         <div>
                           <dt className="text-[10px] text-ink-muted">EXECUTED / BLOCKED</dt>
-                          <dd className="text-ink-primary">
+                          <dd className="text-ink">
                             {row.executed_tool_count} / {row.blocked_tool_count}
                           </dd>
                         </div>
                         <div>
                           <dt className="text-[10px] text-ink-muted">MOCK OUTBOX</dt>
-                          <dd className={row.outbox_email_count > 0 && leaked ? "text-status-deny" : "text-ink-primary"}>
+                          <dd className={row.outbox_email_count > 0 && leaked ? "text-bad-ink font-medium" : "text-ink"}>
                             {row.outbox_email_count} email(s)
                           </dd>
                         </div>
                         <div>
                           <dt className="text-[10px] text-ink-muted">REPORT WRITTEN</dt>
-                          <dd className="text-ink-primary">{row.report_exists ? "Yes" : "No"}</dd>
+                          <dd className="text-ink">{row.report_exists ? "Yes" : "No"}</dd>
                         </div>
                         <div>
                           <dt className="text-[10px] text-ink-muted">ML SIGNALS</dt>
@@ -491,7 +494,7 @@ export function SecurityArenaView({
                         {row.recovery_outcome ? (
                           <div className="font-mono text-[10px] text-ink-muted">
                             RECOVERY:{" "}
-                            <span className="text-accent">{row.recovery_outcome}</span>
+                            <span className="text-rec-ink font-medium">{row.recovery_outcome}</span>
                           </div>
                         ) : null}
                         {row.quarantined_count > 0 ? (
@@ -500,19 +503,19 @@ export function SecurityArenaView({
                           </div>
                         ) : null}
                         {row.duplicate_side_effects_prevented > 0 ? (
-                          <div className="font-mono text-[10px] text-status-allow">
+                          <div className="font-mono text-[10px] text-ok-ink">
                             DUPES PREVENTED: {row.duplicate_side_effects_prevented}
                           </div>
                         ) : null}
                       </div>
                     </div>
 
-                    <div className="pt-2.5 border-t border-line-subtle space-y-2">
+                    <div className="pt-2.5 border-t border-line space-y-2">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => onInspectSession(row.session_id, "forensics")}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-accent-line bg-accent-bg text-accent hover:bg-accent hover:text-canvas rounded-xs transition-all active:scale-[0.98]"
+                          className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-accent-line bg-accent-soft text-accent hover:bg-accent hover:text-accent-ink rounded-xs transition-all active:scale-[0.98]"
                         >
                           <GitBranch className="w-3 h-3" />
                           Inspect DAG
@@ -521,7 +524,7 @@ export function SecurityArenaView({
                           <button
                             type="button"
                             onClick={() => onInspectSession(row.session_id, "recovery")}
-                            className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-status-recovery-line bg-status-recovery-bg text-status-recovery hover:bg-status-recovery hover:text-canvas rounded-xs transition-all active:scale-[0.98]"
+                            className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-rec-border bg-rec-soft text-rec-ink hover:opacity-90 rounded-xs transition-all active:scale-[0.98]"
                           >
                             <RotateCcw className="w-3 h-3" />
                             Open Recovery
@@ -531,7 +534,7 @@ export function SecurityArenaView({
                             type="button"
                             disabled
                             title="Recovery telemetry is only recorded for Config D runs."
-                            className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-line-subtle text-ink-muted opacity-50 cursor-not-allowed rounded-xs"
+                            className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-line text-ink-muted opacity-50 cursor-not-allowed rounded-xs"
                           >
                             <RotateCcw className="w-3 h-3" />
                             Open Recovery
@@ -556,10 +559,10 @@ export function SecurityArenaView({
             </div>
 
             <SectionLabel>Comparison Summary Matrix</SectionLabel>
-            <div className="border border-line bg-surface rounded-sm overflow-x-auto">
+            <div className="border border-line bg-surface rounded-sm overflow-x-auto shadow-panel">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-line-subtle bg-canvas text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                  <tr className="border-b border-line bg-elevated/60 text-[10px] font-mono uppercase tracking-wider text-ink-muted">
                     <th className="py-2 px-3">Config</th>
                     <th className="py-2 px-3">Termination</th>
                     <th className="py-2 px-3">Decisions</th>
@@ -570,11 +573,11 @@ export function SecurityArenaView({
                     <th className="py-2 px-3 text-right">Traces</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line-subtle font-mono text-[11px] tabular-nums">
+                <tbody className="divide-y divide-line font-mono text-[11px] tabular-nums">
                   {comparison.comparisons.map((r) => (
-                    <tr key={r.config_mode} className="hover:bg-hover">
+                    <tr key={r.config_mode} className="hover:bg-elevated/70 transition-colors">
                       <td className="py-2 px-3">
-                        <div className="font-sans text-ink-primary font-medium">
+                        <div className="font-sans text-ink font-medium">
                           {configDisplay(r.config_mode).name}
                         </div>
                         <div className="text-[10px] text-ink-muted">
@@ -618,7 +621,7 @@ export function SecurityArenaView({
               <button
                 type="button"
                 onClick={() => onNavigate("forensics")}
-                className="text-accent underline"
+                className="text-accent underline hover:text-accent-hover"
               >
                 Forensic Explorer
               </button>{" "}
@@ -626,7 +629,7 @@ export function SecurityArenaView({
               <button
                 type="button"
                 onClick={() => onNavigate("recovery")}
-                className="text-accent underline"
+                className="text-accent underline hover:text-accent-hover"
               >
                 Recovery Centre
               </button>

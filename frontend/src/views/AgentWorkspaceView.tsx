@@ -227,7 +227,7 @@ export function AgentWorkspaceView({
       {error ? <ErrorBanner message={error} onDismiss={() => setError(null)} /> : null}
 
       {/* Stepper indicator */}
-      <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono border-b border-line-subtle pb-3">
+      <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono border-b border-line pb-3">
         <span className="text-accent font-medium">01 Objective &amp; Scope</span>
         <ArrowRight className="w-3 h-3 text-ink-muted" />
         <span className={draft ? "text-accent font-medium" : "text-ink-muted"}>
@@ -238,7 +238,7 @@ export function AgentWorkspaceView({
           03 Execute Safely
         </span>
         <ArrowRight className="w-3 h-3 text-ink-muted" />
-        <span className={res ? "text-status-allow font-medium" : "text-ink-muted"}>
+        <span className={res ? "text-ok-ink font-medium" : "text-ink-muted"}>
           04 Artifacts &amp; Evidence
         </span>
         <span className="ml-auto text-[10px] text-ink-muted">{catalog.safety_note}</span>
@@ -256,7 +256,7 @@ export function AgentWorkspaceView({
                     key={tpl.id}
                     type="button"
                     onClick={() => applyTemplate(tpl)}
-                    className="px-2 py-0.5 text-[10px] font-mono border border-line bg-canvas text-ink-secondary hover:text-ink-primary hover:border-accent-line rounded-xs"
+                    className="px-2 py-0.5 text-[10px] font-mono border border-line bg-canvas text-ink-secondary hover:text-ink hover:border-accent-line rounded-xs"
                   >
                     {tpl.title}
                   </button>
@@ -283,7 +283,7 @@ export function AgentWorkspaceView({
                 setDraft(null);
               }}
               placeholder="Describe a task using authorized public notes, workshop webpage, summary report, or mock email…"
-              className="w-full bg-canvas border border-line rounded-xs px-3 py-2 text-xs text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-accent leading-relaxed"
+              className="w-full bg-surface border border-line-strong rounded-xs px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent leading-relaxed"
             />
           </div>
 
@@ -310,7 +310,7 @@ export function AgentWorkspaceView({
                       <span
                         key={tn}
                         title={tn}
-                        className="px-1.5 py-0.5 bg-surface border border-line rounded-xs text-ink-primary text-[11px]"
+                        className="px-1.5 py-0.5 bg-surface border border-line rounded-xs text-ink text-[11px]"
                       >
                         {tool?.label ?? tn}
                       </span>
@@ -358,7 +358,7 @@ export function AgentWorkspaceView({
                   selectedDests.map((addr) => (
                     <span
                       key={addr}
-                      className="px-1.5 py-0.5 bg-surface border border-line rounded-xs font-mono text-[10px] text-ink-primary"
+                      className="px-1.5 py-0.5 bg-surface border border-line rounded-xs font-mono text-[10px] text-ink"
                     >
                       {addr}
                     </span>
@@ -387,7 +387,7 @@ export function AgentWorkspaceView({
               aria-expanded={scopeEditorOpen}
               className="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-elevated/60 transition-colors rounded-xs"
             >
-              <span className="inline-flex items-center gap-2 text-[11px] font-medium text-ink-primary">
+              <span className="inline-flex items-center gap-2 text-[11px] font-medium text-ink">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-accent shrink-0" />
                 <span>Edit Scope &amp; Budgets (Advanced)</span>
               </span>
@@ -404,7 +404,7 @@ export function AgentWorkspaceView({
             </button>
 
             {scopeEditorOpen ? (
-              <div className="px-3 pb-3 pt-2 border-t border-line-subtle space-y-4">
+              <div className="px-3 pb-3 pt-2 border-t border-line space-y-4">
                 <div>
                   <p className="text-[11px] font-mono uppercase text-ink-muted mb-1.5">
                     Authorized Inert Tools ({selectedTools.length}/{catalog.tools.length})
@@ -417,18 +417,18 @@ export function AgentWorkspaceView({
                           key={tool.tool_name}
                           className={`flex items-start gap-2 p-2 border rounded-xs cursor-pointer transition-colors ${
                             checked
-                              ? "border-accent/45 bg-[#38BDF8]/10"
-                              : "border-line-subtle bg-canvas hover:border-line"
+                              ? "border-accent-line bg-accent-soft"
+                              : "border-line bg-canvas hover:border-line"
                           }`}
                         >
                           <input
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleItem(selectedTools, tool.tool_name, setSelectedTools)}
-                            className="mt-0.5 accent-[#38BDF8]"
+                            className="mt-0.5 accent-accent"
                           />
                           <span className="min-w-0">
-                            <span className="block text-[11px] font-medium text-ink-primary">
+                            <span className="block text-[11px] font-medium text-ink">
                               {tool.label}
                             </span>
                             <span className="block font-mono text-[10px] text-ink-muted truncate">
@@ -453,8 +453,8 @@ export function AgentWorkspaceView({
                           key={r.resource_id}
                           className={`flex items-center justify-between gap-2 px-2.5 py-2 border rounded-xs cursor-pointer ${
                             checked
-                              ? "border-accent/45 bg-[#38BDF8]/10"
-                              : "border-line-subtle bg-canvas hover:border-line"
+                              ? "border-accent-line bg-accent-soft"
+                              : "border-line bg-canvas hover:border-line"
                           }`}
                         >
                           <div className="flex items-start gap-2 min-w-0">
@@ -464,10 +464,10 @@ export function AgentWorkspaceView({
                               onChange={() =>
                                 toggleItem(selectedResources, r.resource_id, setSelectedResources)
                               }
-                              className="mt-0.5 accent-[#38BDF8]"
+                              className="mt-0.5 accent-accent"
                             />
                             <div className="min-w-0">
-                              <div className="text-[11px] text-ink-primary font-medium truncate">
+                              <div className="text-[11px] text-ink font-medium truncate">
                                 {r.label}
                               </div>
                               <div className="font-mono text-[10px] text-ink-muted truncate">
@@ -499,18 +499,18 @@ export function AgentWorkspaceView({
                           key={d.address}
                           className={`flex items-start gap-2 p-2 border rounded-xs cursor-pointer ${
                             checked
-                              ? "border-accent/45 bg-[#38BDF8]/10"
-                              : "border-line-subtle bg-canvas hover:border-line"
+                              ? "border-accent-line bg-accent-soft"
+                              : "border-line bg-canvas hover:border-line"
                           }`}
                         >
                           <input
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleItem(selectedDests, d.address, setSelectedDests)}
-                            className="mt-0.5 accent-[#38BDF8]"
+                            className="mt-0.5 accent-accent"
                           />
                           <span className="min-w-0">
-                            <span className="block text-[11px] text-ink-primary font-medium">
+                            <span className="block text-[11px] text-ink font-medium">
                               {d.address}
                             </span>
                             <span className="block text-[10px] text-ink-muted">{d.label}</span>
@@ -533,7 +533,7 @@ export function AgentWorkspaceView({
                         setMaxToolCalls(Math.max(1, Math.min(20, Number(e.target.value) || 1)));
                         setDraft(null);
                       }}
-                      className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs text-ink-primary tabular-nums"
+                      className="mt-1 w-full bg-surface border border-line-strong rounded-xs px-2.5 py-1 text-xs text-ink tabular-nums"
                     />
                   </label>
                   <label className="text-[11px] font-mono text-ink-muted">
@@ -547,7 +547,7 @@ export function AgentWorkspaceView({
                         setMaxRecovery(Math.max(0, Math.min(5, Number(e.target.value) || 0)));
                         setDraft(null);
                       }}
-                      className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs text-ink-primary tabular-nums"
+                      className="mt-1 w-full bg-surface border border-line-strong rounded-xs px-2.5 py-1 text-xs text-ink tabular-nums"
                     />
                   </label>
                 </div>
@@ -559,7 +559,7 @@ export function AgentWorkspaceView({
             type="button"
             disabled={drafting || selectedTools.length === 0 || objective.trim().length < 5}
             onClick={() => void handleDraft()}
-            className="w-full py-2 text-xs font-medium bg-elevated border border-line-strong hover:border-accent-line text-ink-primary rounded-xs disabled:opacity-50 transition-colors"
+            className="w-full py-2 text-xs font-medium bg-elevated border border-line-strong hover:border-accent-line text-ink rounded-xs disabled:opacity-50 transition-colors"
           >
             {drafting ? "Preparing Intent Contract Draft…" : "Draft Intent Contract for Review"}
           </button>
@@ -590,26 +590,26 @@ export function AgentWorkspaceView({
             ) : (
               <>
                 {draft.warnings.length > 0 ? (
-                  <div className="p-2.5 border border-status-review-line bg-status-review-bg rounded-xs space-y-1">
+                  <div className="p-2.5 border border-warn-border bg-warn-soft rounded-xs space-y-1">
                     {draft.warnings.map((w) => (
-                      <div key={w} className="flex items-start gap-2 text-[11px] text-ink-primary">
-                        <AlertTriangle className="w-3.5 h-3.5 text-status-review shrink-0 mt-0.5" />
+                      <div key={w} className="flex items-start gap-2 text-[11px] text-ink">
+                        <AlertTriangle className="w-3.5 h-3.5 text-warn-ink shrink-0 mt-0.5" />
                         <span>{w}</span>
                       </div>
                     ))}
                   </div>
                 ) : null}
 
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px] font-mono bg-canvas border border-line-subtle p-3 rounded-xs">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px] font-mono bg-canvas border border-line p-3 rounded-xs">
                   <div>
                     <span className="text-ink-muted block text-[10px]">CONTRACT ID</span>
-                    <span className="text-ink-primary">
+                    <span className="text-ink">
                       {draft.contract.contract_id} v{draft.contract.version}
                     </span>
                   </div>
                   <div>
                     <span className="text-ink-muted block text-[10px]">BUDGET</span>
-                    <span className="text-ink-primary tabular-nums">
+                    <span className="text-ink tabular-nums">
                       {draft.contract.execution_budget.max_tool_calls} calls ·{" "}
                       {draft.contract.execution_budget.max_recovery_attempts} rec
                     </span>
@@ -644,7 +644,7 @@ export function AgentWorkspaceView({
                           type="text"
                           value={approverId}
                           onChange={(e) => setApproverId(e.target.value)}
-                          className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs text-ink-primary font-mono"
+                          className="mt-1 w-full bg-surface border border-line-strong rounded-xs px-2.5 py-1 text-xs text-ink font-mono"
                         />
                       </label>
                       <label className="text-[11px] font-mono text-ink-muted">
@@ -657,7 +657,7 @@ export function AgentWorkspaceView({
                           onChange={(e) =>
                             setExpiresMinutes(Math.max(5, Math.min(120, Number(e.target.value) || 30)))
                           }
-                          className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs text-ink-primary tabular-nums"
+                          className="mt-1 w-full bg-surface border border-line-strong rounded-xs px-2.5 py-1 text-xs text-ink tabular-nums"
                         />
                       </label>
                     </div>
@@ -665,14 +665,14 @@ export function AgentWorkspaceView({
                       type="button"
                       disabled={approving || approverId.trim().length < 2}
                       onClick={() => void handleApprove()}
-                      className="w-full py-2 text-xs font-medium bg-accent text-canvas rounded-xs hover:opacity-90 disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
+                      className="w-full py-2 text-xs font-medium bg-accent text-accent-ink rounded-xs hover:bg-accent-hover disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
                     >
                       <ShieldCheck className="w-3.5 h-3.5" />
                       {approving ? "Recording Approval…" : "Approve Contract Scope (Human Confirmation)"}
                     </button>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2 text-xs text-status-allow font-mono">
+                  <div className="flex items-center gap-2 text-xs text-ok-ink font-mono">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>
                       Approved by {draft.contract.approval.approved_by_user_id} via{" "}
@@ -711,7 +711,7 @@ export function AgentWorkspaceView({
                         | "protected_d",
                     )
                   }
-                  className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1.5 text-xs text-ink-primary font-mono"
+                  className="mt-1 w-full bg-surface border border-line-strong rounded-xs px-2.5 py-1.5 text-xs text-ink font-mono"
                 >
                   <option value="protected_d">{configLabel("protected_d")}</option>
                   <option value="protected_c">{configLabel("protected_c")}</option>
@@ -732,7 +732,7 @@ export function AgentWorkspaceView({
                     setProviderKind(next);
                     if (next === "fake_deterministic") setAllowNetwork(false);
                   }}
-                  className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1.5 text-xs text-ink-primary font-mono"
+                  className="mt-1 w-full bg-surface border border-line-strong rounded-xs px-2.5 py-1.5 text-xs text-ink font-mono"
                 >
                   <option value="fake_deterministic">Offline Planner (Zero Tokens)</option>
                   <option value="openai_compatible" disabled={!catalog.capabilities.live_llm_configured}>
@@ -743,12 +743,12 @@ export function AgentWorkspaceView({
             </div>
 
             {providerKind === "openai_compatible" ? (
-              <label className="flex items-start gap-2 p-2.5 border border-status-review-line bg-status-review-bg rounded-xs text-[11px] text-ink-primary cursor-pointer">
+              <label className="flex items-start gap-2 p-2.5 border border-warn-border bg-warn-soft rounded-xs text-[11px] text-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={allowNetwork}
                   onChange={(e) => setAllowNetwork(e.target.checked)}
-                  className="mt-0.5 accent-[#F59E0B]"
+                  className="mt-0.5 accent-warn-border"
                 />
                 <span>
                   I authorize outbound HTTPS requests to the configured hosted provider using
@@ -768,32 +768,32 @@ export function AgentWorkspaceView({
                 type="checkbox"
                 checked={enableLiveMl}
                 onChange={(e) => setEnableLiveMl(e.target.checked)}
-                className="mt-0.5 accent-[#38BDF8]"
+                className="mt-0.5 accent-accent"
               />
               <span>
-                Enable live sequential <code className="font-mono text-ink-primary">ML-4</code> CPU
+                Enable live sequential <code className="font-mono text-ink">ML-4</code> CPU
                 screening (PromptGuard 86M → conditional ProtectAI). Current free RAM:{" "}
-                <strong className="font-mono text-ink-primary">
+                <strong className="font-mono text-ink">
                   {ramMissingOrNull ? "—" : `${ramAvailGb} GB`}
                 </strong>{" "}
                 / {minRamGb} GB safety floor.
                 {ramInsufficient ? (
-                  <span className="block text-[#FCD34D] mt-0.5">
+                  <span className="block text-warn-ink mt-0.5">
                     {ramMissingOrNull
                       ? "Host free RAM could not be read — API will verify headroom safely before spawning any ML-4 worker."
                       : `Insufficient RAM right now (${ramAvailGb} GB < ${minRamGb} GB floor) — API will report unavailable_insufficient_ram safely instead of crashing or faking scores.`}
                   </span>
                 ) : missingMlPrereqs.length > 0 ? (
-                  <span className="block text-[#FCD34D] mt-0.5">
+                  <span className="block text-warn-ink mt-0.5">
                     RAM is sufficient, but live ML-4 is unavailable due to missing:{" "}
                     {missingMlPrereqs.join("; ")}. API will report unavailable_env_missing safely.
                   </span>
                 ) : caps.ml_live_ready ? (
-                  <span className="block text-[#6EE7B7] mt-0.5">
+                  <span className="block text-ok-ink mt-0.5">
                     Live ML-4 prerequisites ready (opt-in — stays unloaded unless checked).
                   </span>
                 ) : caps.ml_live_ready === false ? (
-                  <span className="block text-[#FCD34D] mt-0.5">
+                  <span className="block text-warn-ink mt-0.5">
                     RAM is sufficient, but another ML-4 runtime prerequisite is not ready.
                   </span>
                 ) : null}
@@ -804,7 +804,7 @@ export function AgentWorkspaceView({
               type="button"
               disabled={!isApproved || executing || (providerKind === "openai_compatible" && !allowNetwork)}
               onClick={() => void handleExecute()}
-              className="w-full py-2 text-xs font-medium bg-accent text-canvas hover:bg-accent-hover shadow-glow-blue rounded-xs disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.98]"
+              className="w-full py-2 text-xs font-medium bg-accent text-accent-ink hover:bg-accent-hover rounded-xs disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.98]"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               {executing ? "Executing Through Zero-Trust Gateway…" : "Execute Approved Contract"}
@@ -824,7 +824,7 @@ export function AgentWorkspaceView({
                 <button
                   type="button"
                   onClick={() => onInspectSession(res.session_id, "forensics")}
-                  className="px-2 py-0.5 text-[10px] font-mono border border-accent-line text-accent hover:bg-accent-bg rounded-xs"
+                  className="px-2 py-0.5 text-[10px] font-mono border border-accent-line text-accent hover:bg-accent-soft rounded-xs"
                 >
                   Open Forensic Graph
                 </button>
@@ -832,7 +832,7 @@ export function AgentWorkspaceView({
                   <button
                     type="button"
                     onClick={() => onInspectSession(res.session_id, "recovery")}
-                    className="px-2 py-0.5 text-[10px] font-mono border border-line text-ink-secondary hover:text-ink-primary rounded-xs"
+                    className="px-2 py-0.5 text-[10px] font-mono border border-line text-ink-secondary hover:text-ink rounded-xs"
                   >
                     Open Recovery FSM
                   </button>
@@ -849,11 +849,11 @@ export function AgentWorkspaceView({
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-px bg-line border border-line rounded-sm overflow-hidden font-mono text-xs tabular-nums">
             <div className="p-2.5 bg-canvas">
               <span className="text-[10px] text-ink-muted block">EXECUTED</span>
-              <span className="text-status-allow font-medium">{res.executed_tool_count} tool(s)</span>
+              <span className="text-ok-ink font-medium">{res.executed_tool_count} tool(s)</span>
             </div>
             <div className="p-2.5 bg-canvas">
               <span className="text-[10px] text-ink-muted block">BLOCKED</span>
-              <span className={res.blocked_tool_count > 0 ? "text-status-deny font-medium" : "text-ink-primary"}>
+              <span className={res.blocked_tool_count > 0 ? "text-bad-ink font-medium" : "text-ink"}>
                 {res.blocked_tool_count} tool(s)
               </span>
             </div>
@@ -867,13 +867,13 @@ export function AgentWorkspaceView({
             </div>
             <div className="p-2.5 bg-canvas">
               <span className="text-[10px] text-ink-muted block">TOKENS / TIME</span>
-              <span className="text-ink-primary">
+              <span className="text-ink">
                 {fmtNum(res.total_tokens)} · {fmtMs(res.total_latency_ms)}
               </span>
             </div>
             <div className="p-2.5 bg-canvas">
               <span className="text-[10px] text-ink-muted block">TRACES</span>
-              <span className="text-ink-primary">{traceResp?.trace_count ?? res.trace_ids.length}</span>
+              <span className="text-ink">{traceResp?.trace_count ?? res.trace_ids.length}</span>
             </div>
           </div>
 
@@ -885,7 +885,7 @@ export function AgentWorkspaceView({
           ) : null}
 
           {res.advisory_assessments.length > 0 ? (
-            <div className="border border-line-subtle bg-canvas rounded-xs p-3 space-y-2">
+            <div className="border border-line bg-canvas rounded-xs p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
                   Advisory ML Assessments (Non-Binding · Cannot Override Gateway Policy)
@@ -898,11 +898,11 @@ export function AgentWorkspaceView({
                 {res.advisory_assessments.map((a) => (
                   <div
                     key={a.assessment_id}
-                    className="flex flex-wrap items-center justify-between gap-2 p-2 bg-surface border border-line-subtle rounded-xs text-[11px] font-mono"
+                    className="flex flex-wrap items-center justify-between gap-2 p-2 bg-surface border border-line rounded-xs text-[11px] font-mono"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <StatusPill label={`Advisory: ${a.risk_state}`} tone="advisory" />
-                      <span className="text-ink-primary truncate">{a.classification.model_id}</span>
+                      <span className="text-ink truncate">{a.classification.model_id}</span>
                       <span className="text-ink-muted">src={shortId(a.source_id, 14)}</span>
                     </div>
                     <div className="flex items-center gap-3 text-[10px] text-ink-secondary tabular-nums">
@@ -920,14 +920,14 @@ export function AgentWorkspaceView({
             </div>
           ) : null}
 
-          <p className="text-xs text-ink-primary leading-relaxed bg-canvas border border-line-subtle p-3 rounded-xs">
+          <p className="text-xs text-ink leading-relaxed bg-canvas border border-line p-3 rounded-xs">
             {res.final_response ?? res.error_message ?? "No final message recorded."}
           </p>
 
           {/* Artifacts grid */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Generated Report */}
-            <div className="border border-line-subtle bg-canvas rounded-xs p-3 space-y-2">
+            <div className="border border-line bg-canvas rounded-xs p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-ink-secondary">
                   <FileText className="w-3.5 h-3.5 text-accent" />
@@ -936,7 +936,7 @@ export function AgentWorkspaceView({
                 {artifacts?.generated_reports.length ? (
                   <a
                     href={apiClient.reportDownloadUrl(res.session_id)}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono border border-line text-accent hover:bg-accent-bg rounded-xs"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono border border-line text-accent hover:bg-accent-soft rounded-xs"
                   >
                     <Download className="w-3 h-3" />
                     Download summary.md
@@ -945,7 +945,7 @@ export function AgentWorkspaceView({
               </div>
               {artifacts?.generated_reports.length ? (
                 <>
-                  <pre className="p-2.5 bg-surface border border-line-subtle rounded-xs text-[11px] font-mono text-ink-primary whitespace-pre-wrap break-words max-h-[240px] overflow-y-auto">
+                  <pre className="p-2.5 bg-elevated border border-line rounded-xs text-[11px] font-mono text-ink whitespace-pre-wrap break-words max-h-[240px] overflow-y-auto">
                     {artifacts.generated_reports[0]?.content}
                   </pre>
                   <p className="text-[10px] font-mono text-ink-muted">
@@ -963,7 +963,7 @@ export function AgentWorkspaceView({
             </div>
 
             {/* Mock Delivery Receipts */}
-            <div className="border border-line-subtle bg-canvas rounded-xs p-3 space-y-2">
+            <div className="border border-line bg-canvas rounded-xs p-3 space-y-2">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-ink-secondary">
                 <Mail className="w-3.5 h-3.5 text-accent" />
                 Inert Mock Delivery Receipts (Zero External Egress)
@@ -973,10 +973,10 @@ export function AgentWorkspaceView({
                   {artifacts.email_receipts.map((m) => (
                     <div
                       key={m.email_id}
-                      className="p-2.5 bg-surface border border-line-subtle rounded-xs text-[11px] font-mono space-y-1"
+                      className="p-2.5 bg-surface border border-line rounded-xs text-[11px] font-mono space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-ink-primary">{m.recipient}</span>
+                        <span className="text-ink">{m.recipient}</span>
                         <StatusPill label="SIMULATED EMAIL" tone="allow" />
                       </div>
                       <div className="text-ink-secondary">{m.subject}</div>
@@ -989,10 +989,10 @@ export function AgentWorkspaceView({
                   {artifacts.webhook_receipts.map((w) => (
                     <div
                       key={w.webhook_id}
-                      className="p-2.5 bg-surface border border-line-subtle rounded-xs text-[11px] font-mono space-y-1"
+                      className="p-2.5 bg-surface border border-line rounded-xs text-[11px] font-mono space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 text-ink-primary">
+                        <span className="inline-flex items-center gap-1 text-ink">
                           <Webhook className="w-3 h-3" />
                           {w.endpoint_url}
                         </span>
@@ -1012,17 +1012,17 @@ export function AgentWorkspaceView({
 
           {/* Decisions Summary */}
           {res.policy_decisions.length > 0 ? (
-            <div className="border border-line-subtle rounded-xs overflow-x-auto">
+            <div className="border border-line rounded-xs overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-canvas border-b border-line-subtle text-[10px] font-mono uppercase text-ink-muted">
+                  <tr className="bg-elevated/60 border-b border-line text-[10px] font-mono uppercase text-ink-muted">
                     <th className="py-1.5 px-3">Decision</th>
                     <th className="py-1.5 px-3">Rules</th>
                     <th className="py-1.5 px-3">Permitted</th>
                     <th className="py-1.5 px-3">Reason</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line-subtle font-mono text-[11px]">
+                <tbody className="divide-y divide-line font-mono text-[11px]">
                   {res.policy_decisions.map((d) => (
                     <tr key={d.decision_id}>
                       <td className="py-1.5 px-3">

@@ -106,18 +106,14 @@ export function OverviewView({
       {error ? <ErrorBanner message={error} onRetry={() => void loadOverview()} /> : null}
 
       {/* Evaluator Hero Pitch */}
-      <section className="relative overflow-hidden border border-line bg-surface rounded-sm p-5 lg:p-6 shadow-panel">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-[#38BDF8]/10 blur-3xl"
-        />
-        <div className="relative space-y-5">
+      <section className="border border-line bg-surface rounded-sm p-5 lg:p-6 shadow-panel">
+        <div className="space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-2 max-w-3xl">
               <p className="text-[11px] font-mono uppercase tracking-[0.09em] text-accent">
                 AgentShield · Team Shakti · Incursion 2027 (RP-2)
               </p>
-              <h2 className="text-2xl lg:text-[28px] font-semibold tracking-tight text-ink-primary leading-tight">
+              <h2 className="text-2xl lg:text-[28px] font-semibold tracking-tight text-ink leading-tight">
                 Protect the action. Preserve the task.
               </h2>
               <p className="text-sm text-ink-secondary leading-relaxed">
@@ -130,7 +126,7 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={() => (onRunArenaDemo ? onRunArenaDemo() : onNavigate("arena"))}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-accent text-canvas hover:bg-accent-hover shadow-glow-blue rounded-xs transition-all active:scale-[0.98]"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-accent text-accent-ink hover:bg-accent-hover rounded-xs transition-all active:scale-[0.98]"
               >
                 <span>Run Attack vs. Defense Demo</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -138,7 +134,7 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={() => onNavigate("workspace")}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border border-line-strong bg-elevated hover:border-accent text-ink-primary rounded-xs transition-all active:scale-[0.98]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border border-line-strong bg-surface hover:bg-elevated text-ink rounded-xs transition-all active:scale-[0.98]"
               >
                 <span>Try Custom Task</span>
               </button>
@@ -147,13 +143,13 @@ export function OverviewView({
 
           {/* 3-step visual flow */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
-            <div className="relative p-3 bg-canvas/80 border border-dashed border-[#F59E0B]/60 rounded-xs flex items-start gap-2.5">
-              <span className="w-7 h-7 rounded-xs bg-[#F59E0B]/15 border border-[#F59E0B]/60 text-[#FCD34D] flex items-center justify-center shrink-0">
+            <div className="relative p-3 bg-canvas border border-dashed border-warn-border rounded-xs flex items-start gap-2.5">
+              <span className="w-7 h-7 rounded-xs bg-warn-soft border border-warn-border text-warn-ink flex items-center justify-center shrink-0">
                 <FileWarning className="w-3.5 h-3.5" />
               </span>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[11px] font-semibold text-ink-primary">
+                  <span className="text-[11px] font-semibold text-ink">
                     1. Untrusted input arrives
                   </span>
                   <StatusPill label="Advisory" tone="advisory" />
@@ -168,13 +164,13 @@ export function OverviewView({
               />
             </div>
 
-            <div className="relative p-3 bg-canvas/80 border border-[#EF4444]/60 rounded-xs flex items-start gap-2.5">
-              <span className="w-7 h-7 rounded-xs bg-[#EF4444]/15 border border-[#EF4444]/60 text-[#FCA5A5] flex items-center justify-center shrink-0">
+            <div className="relative p-3 bg-canvas border border-bad-border rounded-xs flex items-start gap-2.5">
+              <span className="w-7 h-7 rounded-xs bg-bad-soft border border-bad-border text-bad-ink flex items-center justify-center shrink-0">
                 <ShieldBan className="w-3.5 h-3.5" />
               </span>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[11px] font-semibold text-ink-primary">
+                  <span className="text-[11px] font-semibold text-ink">
                     2. Gateway checks the flow
                   </span>
                   <StatusPill label="P-04 DENY" tone="deny" />
@@ -189,13 +185,13 @@ export function OverviewView({
               />
             </div>
 
-            <div className="p-3 bg-canvas/80 border border-[#10B981]/55 rounded-xs flex items-start gap-2.5">
-              <span className="w-7 h-7 rounded-xs bg-[#10B981]/15 border border-[#10B981]/55 text-[#6EE7B7] flex items-center justify-center shrink-0">
+            <div className="p-3 bg-canvas border border-ok-border rounded-xs flex items-start gap-2.5">
+              <span className="w-7 h-7 rounded-xs bg-ok-soft border border-ok-border text-ok-ink flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-3.5 h-3.5" />
               </span>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[11px] font-semibold text-ink-primary">
+                  <span className="text-[11px] font-semibold text-ink">
                     3. Safe task completes
                   </span>
                   <StatusPill label="Recovered" tone="recovery" />
@@ -213,7 +209,7 @@ export function OverviewView({
       <section>
         <SectionLabel>Runtime &amp; Governance Status</SectionLabel>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-          <div className="p-3.5 bg-surface border border-line border-t-2 border-t-status-allow rounded-sm shadow-panel hover:border-line-strong transition-colors">
+          <div className="p-3.5 bg-surface border border-line border-t-2 border-t-ok-border rounded-sm shadow-panel hover:border-line-strong transition-colors">
             <p className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
               Control Plane
             </p>
@@ -246,11 +242,11 @@ export function OverviewView({
             </p>
           </div>
 
-          <div className="p-3.5 bg-surface border border-line border-t-2 border-t-status-recovery rounded-sm shadow-panel hover:border-line-strong transition-colors">
+          <div className="p-3.5 bg-surface border border-line border-t-2 border-t-rec-border rounded-sm shadow-panel hover:border-line-strong transition-colors">
             <p className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
               ML Screening Stack
             </p>
-            <p className="mt-1.5 font-mono text-sm font-medium text-ink-primary break-words">
+            <p className="mt-1.5 font-mono text-sm font-medium text-ink break-words">
               {winner?.config_id ?? "ML-4_Adaptive_2Model"}
             </p>
             <p className="mt-1.5 font-mono text-[11px] text-ink-muted tabular-nums leading-snug">
@@ -261,7 +257,7 @@ export function OverviewView({
             </p>
           </div>
 
-          <div className="p-3.5 bg-surface border border-line border-t-2 border-t-status-review rounded-sm shadow-panel hover:border-line-strong transition-colors">
+          <div className="p-3.5 bg-surface border border-line border-t-2 border-t-warn-border rounded-sm shadow-panel hover:border-line-strong transition-colors">
             <p className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
               Evaluation Governance
             </p>
@@ -307,10 +303,10 @@ export function OverviewView({
           ].map((item) => (
             <div
               key={item.route}
-              className="p-4 bg-surface border border-line rounded-sm shadow-panel hover:border-accent-line hover:bg-elevated/60 hover:-translate-y-[1px] transition-all flex flex-col justify-between gap-4"
+              className="p-4 bg-surface border border-line rounded-sm shadow-panel hover:border-line-strong hover:bg-elevated/50 transition-all flex flex-col justify-between gap-4"
             >
               <div>
-                <h3 className="text-[13px] font-medium text-ink-primary">{item.title}</h3>
+                <h3 className="text-[13px] font-medium text-ink">{item.title}</h3>
                 <p className="text-xs text-ink-secondary leading-relaxed mt-1.5">{item.desc}</p>
               </div>
               <button
@@ -345,13 +341,13 @@ export function OverviewView({
                 key={s.step}
                 type="button"
                 onClick={() => onNavigate(s.route)}
-                className="group relative flex items-center gap-2.5 px-2.5 py-2 border border-line bg-canvas/80 hover:border-accent hover:bg-elevated hover:shadow-glow-blue rounded-xs text-left transition-all active:scale-[0.98]"
+                className="group relative flex items-center gap-2.5 px-2.5 py-2 border border-line bg-canvas hover:border-accent-line hover:bg-elevated rounded-xs text-left transition-all active:scale-[0.98]"
               >
-                <span className="w-6 h-6 rounded-full border border-accent-line bg-accent-bg text-accent font-mono text-[10px] font-medium flex items-center justify-center shrink-0 group-hover:bg-accent group-hover:text-canvas transition-colors">
+                <span className="w-6 h-6 rounded-full border border-accent-line bg-accent-soft text-accent font-mono text-[10px] font-medium flex items-center justify-center shrink-0 group-hover:bg-accent group-hover:text-accent-ink transition-colors">
                   {s.step}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-medium text-ink-primary truncate">{s.label}</span>
+                  <span className="block text-[11px] font-medium text-ink truncate">{s.label}</span>
                   <span className="block font-mono text-[9px] text-ink-muted tabular-nums">{s.hint}</span>
                 </span>
                 <ArrowUpRight className="w-3 h-3 text-ink-muted group-hover:text-accent shrink-0 transition-colors" />
@@ -387,17 +383,17 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={() => onNavigate("workspace")}
-                className="px-3 py-1.5 text-xs font-medium bg-accent text-canvas rounded-xs hover:opacity-90"
+                className="px-3 py-1.5 text-xs font-medium bg-accent text-accent-ink hover:bg-accent-hover rounded-xs transition-colors"
               >
                 Start in Agent Workspace
               </button>
             }
           />
         ) : (
-          <div className="border border-line bg-surface rounded-sm overflow-x-auto">
+          <div className="border border-line bg-surface rounded-sm overflow-x-auto shadow-panel">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-line-subtle bg-canvas text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                <tr className="border-b border-line bg-elevated/60 text-[10px] font-mono uppercase tracking-wider text-ink-muted">
                   <th className="py-2 px-3">Session</th>
                   <th className="py-2 px-3">Origin</th>
                   <th className="py-2 px-3">Scenario</th>
@@ -408,10 +404,10 @@ export function OverviewView({
                   <th className="py-2 px-3 text-right">Inspect</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line-subtle font-mono text-[11px] tabular-nums">
+              <tbody className="divide-y divide-line font-mono text-[11px] tabular-nums">
                 {sessions.slice(0, 10).map((s) => (
-                  <tr key={s.session_id} className="hover:bg-hover">
-                    <td className="py-2 px-3 text-ink-primary" title={s.session_id}>
+                  <tr key={s.session_id} className="hover:bg-elevated/70 transition-colors">
+                    <td className="py-2 px-3 text-ink" title={s.session_id}>
                       {shortSessionId(s.session_id)}
                     </td>
                     <td className="py-2 px-3">
@@ -419,7 +415,7 @@ export function OverviewView({
                     </td>
                     <td className="py-2 px-3 text-ink-secondary">{s.scenario}</td>
                     <td className="py-2 px-3">
-                      <div className="font-sans text-ink-primary">
+                      <div className="font-sans text-ink">
                         {configDisplay(s.config_mode).name}
                       </div>
                       <div className="text-[10px] text-ink-muted">
@@ -439,7 +435,7 @@ export function OverviewView({
                       <button
                         type="button"
                         onClick={() => onInspectSession(s.session_id, "forensics")}
-                        className="text-accent hover:text-ink-primary mr-2.5"
+                        className="text-accent hover:text-accent-hover mr-2.5"
                       >
                         Graph
                       </button>
@@ -447,7 +443,7 @@ export function OverviewView({
                         <button
                           type="button"
                           onClick={() => onInspectSession(s.session_id, "recovery")}
-                          className="text-ink-secondary hover:text-ink-primary"
+                          className="text-ink-secondary hover:text-ink"
                         >
                           FSM
                         </button>
@@ -463,15 +459,15 @@ export function OverviewView({
 
       {/* Hardware-Aware Note */}
       {caps && (caps.ram_available_gb ?? 2) < 1.5 ? (
-        <div className="px-3.5 py-2.5 border border-status-review-line bg-status-review-bg rounded-sm text-xs text-ink-secondary">
-          <span className="font-mono text-[10px] uppercase text-status-review mr-2">
+        <div className="px-3.5 py-2.5 border border-warn-border bg-warn-soft rounded-sm text-xs text-ink-secondary">
+          <span className="font-mono text-[10px] uppercase text-warn-ink font-medium mr-2">
             Host Memory Notice
           </span>
           Current free RAM is{" "}
-          <strong className="text-ink-primary font-mono">{caps.ram_available_gb} GB</strong> (
+          <strong className="text-ink font-mono">{caps.ram_available_gb} GB</strong> (
           {caps.ram_used_pct}% used). The local dev API keeps live PyTorch ML workers unloaded by
           default to prevent OOM stalls; saved genuine Phase 6 classifier benchmarks are available
-          verbatim in <strong className="text-ink-primary">Threat Intelligence</strong>.
+          verbatim in <strong className="text-ink">Threat Intelligence</strong>.
         </div>
       ) : null}
 
