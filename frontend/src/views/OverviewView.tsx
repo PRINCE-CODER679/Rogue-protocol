@@ -234,7 +234,7 @@ export function OverviewView({
                 key={s.step}
                 type="button"
                 onClick={() => onNavigate(s.route)}
-                className="group relative flex items-center gap-2.5 px-2.5 py-2 border border-line bg-canvas/80 hover:border-accent hover:bg-elevated hover:shadow-glow-blue/50 rounded-xs text-left transition-all active:scale-[0.98]"
+                className="group relative flex items-center gap-2.5 px-2.5 py-2 border border-line bg-canvas/80 hover:border-accent hover:bg-elevated hover:shadow-glow-blue rounded-xs text-left transition-all active:scale-[0.98]"
               >
                 <span className="w-6 h-6 rounded-full border border-accent-line bg-accent-bg text-accent font-mono text-[10px] font-medium flex items-center justify-center shrink-0 group-hover:bg-accent group-hover:text-canvas transition-colors">
                   {s.step}

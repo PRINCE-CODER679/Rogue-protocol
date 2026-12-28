@@ -133,7 +133,7 @@ export function SecurityArenaView({
             type="button"
             disabled={running || selectedModes.length < 2}
             onClick={() => void runComparison()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium bg-accent text-canvas hover:bg-accent-hover shadow-glow-blue/60 disabled:opacity-50 disabled:cursor-not-allowed rounded-xs transition-all active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium bg-accent text-canvas hover:bg-accent-hover shadow-glow-blue disabled:opacity-50 disabled:cursor-not-allowed rounded-xs transition-all active:scale-[0.98]"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
             {running ? "Running Isolated Trials…" : "Compare Selected Configs"}
@@ -338,7 +338,7 @@ export function SecurityArenaView({
                         <button
                           type="button"
                           onClick={() => onInspectSession(row.session_id, "forensics")}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-accent-line bg-accent-bg/70 text-accent hover:bg-accent hover:text-canvas rounded-xs transition-all active:scale-[0.98]"
+                          className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-accent-line bg-accent-bg text-accent hover:bg-accent hover:text-canvas rounded-xs transition-all active:scale-[0.98]"
                         >
                           <GitBranch className="w-3 h-3" />
                           Inspect DAG

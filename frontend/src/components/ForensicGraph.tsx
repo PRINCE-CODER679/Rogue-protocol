@@ -108,7 +108,7 @@ function ForensicDagNode({ data }: NodeProps<Node<DagNodePayload>>) {
         data.selected
           ? "border-accent bg-elevated shadow-glow-blue ring-1 ring-accent/40"
           : isDeny
-            ? "border-status-deny-line shadow-glow-red/40 hover:border-status-deny"
+            ? "border-[#EF4444]/70 shadow-glow-red hover:border-[#EF4444]"
             : "border-line hover:border-line-strong hover:bg-elevated/80"
       }`}
       style={{ borderLeftWidth: "3px", borderLeftStyle: data.advisoryDashed ? "dashed" : "solid", borderLeftColor: data.accentColor }}

@@ -145,13 +145,21 @@ export default function App() {
           collapsed ? "w-[58px]" : "w-[228px]"
         } shrink-0 bg-surface/95 backdrop-blur-sm border-r border-line flex flex-col transition-[width] duration-150`}
       >
-        <div className="h-[54px] px-3.5 border-b border-line flex items-center justify-between gap-2">
+        <div
+          className={`border-b border-line flex shrink-0 ${
+            collapsed
+              ? "flex-col items-center justify-center gap-2 py-2.5 px-2"
+              : "h-[54px] px-3.5 items-center justify-between gap-2"
+          }`}
+        >
           <button
             type="button"
             onClick={() => setRoute("overview")}
-            className="flex items-center gap-2.5 min-w-0 text-left group"
+            title="AgentShield — Overview"
+            aria-label="AgentShield — Overview"
+            className="flex items-center gap-2.5 min-w-0 text-left group shrink-0"
           >
-            <span className="w-7 h-7 rounded-xs bg-elevated border border-accent-line/70 flex items-center justify-center shrink-0 shadow-glow-blue/60 group-hover:border-accent transition-colors">
+            <span className="w-7 h-7 rounded-xs bg-elevated border border-accent/40 flex items-center justify-center shrink-0 shadow-glow-blue group-hover:border-accent transition-colors">
               <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path
                   d="M10 1.75L3 4.75V9.6C3 14.05 6.02 17.55 10 18.75C13.98 17.55 17 14.05 17 9.6V4.75L10 1.75Z"
@@ -175,7 +183,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setCollapsed((v) => !v)}
-            className="p-1 text-ink-muted hover:text-accent hover:bg-elevated rounded-xs shrink-0 transition-colors"
+            className="p-1.5 text-ink-muted hover:text-accent hover:bg-elevated rounded-xs shrink-0 transition-colors"
             title={collapsed ? "Expand navigation" : "Collapse navigation"}
             aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
           >
@@ -206,7 +214,7 @@ export default function App() {
                     title={item.label}
                     className={`relative w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xs border text-xs transition-all active:scale-[0.985] ${
                       active
-                        ? "bg-elevated border-line-strong text-ink-primary shadow-glow-blue/30"
+                        ? "bg-elevated border-line-strong text-ink-primary shadow-glow-blue"
                         : "border-transparent text-ink-secondary hover:bg-hover/80 hover:text-ink-primary"
                     } ${collapsed ? "justify-center px-0" : ""}`}
                   >
@@ -276,8 +284,8 @@ export default function App() {
             <span
               className={`hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono px-2 py-0.5 rounded-xs border ${
                 connected
-                  ? "border-status-allow-line bg-status-allow-bg text-status-allow"
-                  : "border-status-deny-line bg-status-deny-bg text-status-deny"
+                  ? "border-[#10B981]/60 bg-[#10B981]/15 text-[#6EE7B7]"
+                  : "border-[#EF4444]/60 bg-[#EF4444]/15 text-[#FCA5A5]"
               }`}
             >
               <span
