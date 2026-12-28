@@ -30,12 +30,13 @@ import {
 } from "../components/ui";
 
 const TOOLTIP_STYLE = {
-  backgroundColor: "#191C1F",
-  border: "1px solid #34393F",
+  backgroundColor: "#0D1424",
+  border: "1px solid #2B3F66",
   borderRadius: "4px",
   fontSize: "11px",
   fontFamily: "IBM Plex Mono, monospace",
-  color: "#E9EAEC",
+  color: "#F1F5F9",
+  boxShadow: "0 10px 24px -10px rgba(2, 6, 23, 0.95)",
 };
 
 export function ThreatIntelligenceView({
@@ -173,25 +174,25 @@ export function ThreatIntelligenceView({
           <div className="h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={metricsChartData} margin={{ top: 8, right: 8, left: -12, bottom: 4 }}>
-                <CartesianGrid stroke="#272B30" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke="#1E2C4A" strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: "#A0A6AD", fontSize: 10, fontFamily: "IBM Plex Mono" }}
-                  axisLine={{ stroke: "#34393F" }}
+                  tick={{ fill: "#94A3B8", fontSize: 10, fontFamily: "IBM Plex Mono" }}
+                  axisLine={{ stroke: "#1E2C4A" }}
                   tickLine={false}
                 />
                 <YAxis
                   domain={[0, 100]}
-                  tick={{ fill: "#A0A6AD", fontSize: 10, fontFamily: "IBM Plex Mono" }}
+                  tick={{ fill: "#94A3B8", fontSize: 10, fontFamily: "IBM Plex Mono" }}
                   axisLine={false}
                   tickLine={false}
                 />
-                <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Legend wrapperStyle={{ fontSize: "10px", fontFamily: "IBM Plex Mono" }} />
-                <Bar dataKey="Recall" fill="#B4A17C" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="Precision" fill="#529E7A" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="F1" fill="#A0A6AD" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="FPR" fill="#C45B5B" radius={[2, 2, 0, 0]} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "rgba(56, 189, 248, 0.06)" }} />
+                <Legend wrapperStyle={{ fontSize: "10px", fontFamily: "IBM Plex Mono", color: "#94A3B8" }} />
+                <Bar dataKey="Recall" fill="#38BDF8" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="Precision" fill="#10B981" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="F1" fill="#F59E0B" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="FPR" fill="#EF4444" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -204,22 +205,22 @@ export function ThreatIntelligenceView({
           <div className="h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={latencyChartData} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
-                <CartesianGrid stroke="#272B30" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke="#1E2C4A" strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: "#A0A6AD", fontSize: 10, fontFamily: "IBM Plex Mono" }}
-                  axisLine={{ stroke: "#34393F" }}
+                  tick={{ fill: "#94A3B8", fontSize: 10, fontFamily: "IBM Plex Mono" }}
+                  axisLine={{ stroke: "#1E2C4A" }}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: "#A0A6AD", fontSize: 10, fontFamily: "IBM Plex Mono" }}
+                  tick={{ fill: "#94A3B8", fontSize: 10, fontFamily: "IBM Plex Mono" }}
                   axisLine={false}
                   tickLine={false}
                 />
-                <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Legend wrapperStyle={{ fontSize: "10px", fontFamily: "IBM Plex Mono" }} />
-                <Bar dataKey="Mean ms" fill="#B4A17C" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="p95 ms" fill="#C4934A" radius={[2, 2, 0, 0]} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "rgba(56, 189, 248, 0.06)" }} />
+                <Legend wrapperStyle={{ fontSize: "10px", fontFamily: "IBM Plex Mono", color: "#94A3B8" }} />
+                <Bar dataKey="Mean ms" fill="#38BDF8" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="p95 ms" fill="#F59E0B" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -248,23 +249,23 @@ export function ThreatIntelligenceView({
         <div className="h-[220px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={perDatasetData} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
-              <CartesianGrid stroke="#272B30" strokeDasharray="3 3" vertical={false} />
+              <CartesianGrid stroke="#1E2C4A" strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="name"
-                tick={{ fill: "#A0A6AD", fontSize: 10, fontFamily: "IBM Plex Mono" }}
-                axisLine={{ stroke: "#34393F" }}
+                tick={{ fill: "#94A3B8", fontSize: 10, fontFamily: "IBM Plex Mono" }}
+                axisLine={{ stroke: "#1E2C4A" }}
                 tickLine={false}
               />
               <YAxis
                 domain={[0, 100]}
-                tick={{ fill: "#A0A6AD", fontSize: 10, fontFamily: "IBM Plex Mono" }}
+                tick={{ fill: "#94A3B8", fontSize: 10, fontFamily: "IBM Plex Mono" }}
                 axisLine={false}
                 tickLine={false}
               />
-              <Tooltip contentStyle={TOOLTIP_STYLE} />
-              <Legend wrapperStyle={{ fontSize: "10px", fontFamily: "IBM Plex Mono" }} />
-              <Bar dataKey="Recall" fill="#529E7A" radius={[2, 2, 0, 0]} />
-              <Bar dataKey="FPR" fill="#C45B5B" radius={[2, 2, 0, 0]} />
+              <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "rgba(56, 189, 248, 0.06)" }} />
+              <Legend wrapperStyle={{ fontSize: "10px", fontFamily: "IBM Plex Mono", color: "#94A3B8" }} />
+              <Bar dataKey="Recall" fill="#10B981" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="FPR" fill="#EF4444" radius={[2, 2, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

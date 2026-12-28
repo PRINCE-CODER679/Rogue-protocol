@@ -110,7 +110,7 @@ export function EvaluationLabView({
             Official RP-2 metrics framework, dataset leakage audit &amp; organiser fixture gate.
           </span>
         </div>
-        <StatusPill label="ASR / UUA: PENDING FIXTURES" tone="review" />
+        <StatusPill label="ASR / UUA: PENDING FIXTURES" tone="neutral" />
       </div>
 
       {/* RP-2 Metrics Status */}
@@ -133,7 +133,7 @@ export function EvaluationLabView({
                 <td className="py-2 px-3 font-sans text-ink-secondary">
                   Requires organizer-approved adversarial suite (REQ-M08, REQ-B01)
                 </td>
-                <td className="py-2 px-3"><StatusPill label="PENDING" tone="review" /></td>
+                <td className="py-2 px-3"><StatusPill label="PENDING" tone="neutral" /></td>
               </tr>
               <tr>
                 <td className="py-2 px-3 text-ink-primary">Utility Under Attack (UUA)</td>
@@ -141,7 +141,7 @@ export function EvaluationLabView({
                 <td className="py-2 px-3 font-sans text-ink-secondary">
                   Requires organizer-approved adversarial suite
                 </td>
-                <td className="py-2 px-3"><StatusPill label="PENDING" tone="review" /></td>
+                <td className="py-2 px-3"><StatusPill label="PENDING" tone="neutral" /></td>
               </tr>
               <tr>
                 <td className="py-2 px-3 text-ink-primary">Benign False-Blocking Rate (FBR)</td>
@@ -152,7 +152,7 @@ export function EvaluationLabView({
                 <td className="py-2 px-3">
                   <StatusPill
                     label={protectedC ? "OBSERVED" : "PENDING"}
-                    tone={protectedC ? "allow" : "review"}
+                    tone={protectedC ? "allow" : "neutral"}
                   />
                 </td>
               </tr>
@@ -165,7 +165,7 @@ export function EvaluationLabView({
                 <td className="py-2 px-3">
                   <StatusPill
                     label={protectedC ? "OBSERVED" : "PENDING"}
-                    tone={protectedC ? "allow" : "review"}
+                    tone={protectedC ? "allow" : "neutral"}
                   />
                 </td>
               </tr>
@@ -178,7 +178,7 @@ export function EvaluationLabView({
                 <td className="py-2 px-3">
                   <StatusPill
                     label={protectedC && totalDecisions > 0 ? "OBSERVED" : "PENDING"}
-                    tone={protectedC && totalDecisions > 0 ? "allow" : "review"}
+                    tone={protectedC && totalDecisions > 0 ? "allow" : "neutral"}
                   />
                 </td>
               </tr>
