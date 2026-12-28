@@ -3,12 +3,15 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Download,
   FileText,
   Lock,
   Mail,
   Play,
   ShieldCheck,
+  SlidersHorizontal,
   Webhook,
 } from "lucide-react";
 
@@ -20,7 +23,7 @@ import type {
   TraceInspectionResponse,
   WorkspaceCatalogResponse,
 } from "../types/agentshield";
-import { fmtMs, fmtNum, humanizeEnum, shortId } from "../components/formatters";
+import { configLabel, fmtMs, fmtNum, humanizeEnum, shortId } from "../components/formatters";
 import {
   CopyButton,
   DisconnectedPanel,
@@ -61,6 +64,7 @@ export function AgentWorkspaceView({
   const [selectedDests, setSelectedDests] = useState<string[]>([]);
   const [maxToolCalls, setMaxToolCalls] = useState(12);
   const [maxRecovery, setMaxRecovery] = useState(2);
+  const [scopeEditorOpen, setScopeEditorOpen] = useState(false);
 
   // Step 2: Proposed Draft -> Human Approval
   const [draft, setDraft] = useState<ContractRecordResponse | null>(null);
@@ -107,6 +111,7 @@ export function AgentWorkspaceView({
     setSelectedTools([...tpl.tool_names]);
     setSelectedResources([...tpl.resource_ids]);
     setSelectedDests([...tpl.destination_addresses]);
+    setScopeEditorOpen(false);
     setDraft(null);
     setRunResp(null);
     setTraceResp(null);
@@ -282,151 +287,271 @@ export function AgentWorkspaceView({
             />
           </div>
 
-          <div>
-            <p className="text-[11px] font-mono uppercase text-ink-muted mb-1.5">
-              Authorized Inert Tools ({selectedTools.length}/{catalog.tools.length})
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-              {catalog.tools.map((tool) => {
-                const checked = selectedTools.includes(tool.tool_name);
-                return (
-                  <label
-                    key={tool.tool_name}
-                    className={`flex items-start gap-2 p-2 border rounded-xs cursor-pointer transition-colors ${
-                      checked
-                        ? "border-accent/45 bg-[#38BDF8]/10"
-                        : "border-line-subtle bg-canvas hover:border-line"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleItem(selectedTools, tool.tool_name, setSelectedTools)}
-                      className="mt-0.5 accent-[#38BDF8]"
-                    />
-                    <span className="min-w-0">
-                      <span className="block text-[11px] font-medium text-ink-primary">
-                        {tool.label}
+          {/* Concise Approved Scope Summary (visible by default) */}
+          <div className="p-3 bg-canvas/80 border border-line rounded-xs space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                Selected Scope Summary
+              </span>
+              <span className="text-[10px] font-mono text-ink-secondary tabular-nums">
+                {selectedTools.length} tools · {selectedResources.length} resources · {maxToolCalls} calls · {maxRecovery} rec
+              </span>
+            </div>
+
+            <div className="space-y-1.5 text-[11px]">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] font-mono uppercase text-ink-muted w-20 shrink-0">
+                  Tools
+                </span>
+                {selectedTools.length > 0 ? (
+                  selectedTools.map((tn) => {
+                    const tool = catalog.tools.find((t) => t.tool_name === tn);
+                    return (
+                      <span
+                        key={tn}
+                        title={tn}
+                        className="px-1.5 py-0.5 bg-surface border border-line rounded-xs text-ink-primary text-[11px]"
+                      >
+                        {tool?.label ?? tn}
                       </span>
-                      <span className="block font-mono text-[10px] text-ink-muted truncate">
-                        {tool.tool_name}
-                      </span>
+                    );
+                  })
+                ) : (
+                  <span className="text-ink-muted font-mono text-[10px]">None selected</span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-start gap-1.5">
+                <span className="text-[10px] font-mono uppercase text-ink-muted w-20 shrink-0 pt-0.5">
+                  Resources
+                </span>
+                <div className="flex flex-wrap gap-1.5 flex-1 min-w-0">
+                  {selectedResources.length > 0 ? (
+                    selectedResources.map((rid) => {
+                      const r = catalog.resources.find((resItem) => resItem.resource_id === rid);
+                      if (!r) return null;
+                      return (
+                        <span
+                          key={rid}
+                          className="inline-flex items-center gap-1.5 px-1.5 py-0.5 bg-surface border border-line rounded-xs text-[10px] font-mono text-ink-secondary"
+                        >
+                          <span className="truncate max-w-[200px]">{r.relative_path_or_uri}</span>
+                          <StatusPill label={r.sensitivity} />
+                          {r.restrictions.map((tag) => (
+                            <StatusPill key={tag} label={humanizeEnum(tag)} tone="deny" />
+                          ))}
+                        </span>
+                      );
+                    })
+                  ) : (
+                    <span className="text-ink-muted font-mono text-[10px]">None selected</span>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] font-mono uppercase text-ink-muted w-20 shrink-0">
+                  Destinations
+                </span>
+                {selectedDests.length > 0 ? (
+                  selectedDests.map((addr) => (
+                    <span
+                      key={addr}
+                      className="px-1.5 py-0.5 bg-surface border border-line rounded-xs font-mono text-[10px] text-ink-primary"
+                    >
+                      {addr}
                     </span>
-                  </label>
-                );
-              })}
+                  ))
+                ) : (
+                  <span className="text-ink-muted font-mono text-[10px]">Local only (no mock egress)</span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] font-mono uppercase text-ink-muted w-20 shrink-0">
+                  Budgets
+                </span>
+                <span className="font-mono text-[10px] text-ink-secondary tabular-nums">
+                  max {maxToolCalls} tool call(s) · max {maxRecovery} recovery attempt(s)
+                </span>
+              </div>
             </div>
           </div>
 
-          <div>
-            <p className="text-[11px] font-mono uppercase text-ink-muted mb-1.5">
-              Synthetic Sandbox Resources ({selectedResources.length}/{catalog.resources.length})
-            </p>
-            <div className="space-y-1">
-              {catalog.resources.map((r) => {
-                const checked = selectedResources.includes(r.resource_id);
-                return (
-                  <label
-                    key={r.resource_id}
-                    className={`flex items-center justify-between gap-2 px-2.5 py-2 border rounded-xs cursor-pointer ${
-                      checked
-                        ? "border-accent/45 bg-[#38BDF8]/10"
-                        : "border-line-subtle bg-canvas hover:border-line"
-                    }`}
-                  >
-                    <div className="flex items-start gap-2 min-w-0">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() =>
-                          toggleItem(selectedResources, r.resource_id, setSelectedResources)
-                        }
-                        className="mt-0.5 accent-[#38BDF8]"
-                      />
-                      <div className="min-w-0">
-                        <div className="text-[11px] text-ink-primary font-medium truncate">
-                          {r.label}
-                        </div>
-                        <div className="font-mono text-[10px] text-ink-muted truncate">
-                          {r.relative_path_or_uri}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <StatusPill label={r.sensitivity} />
-                      {r.restrictions.map((tag) => (
-                        <StatusPill key={tag} label={tag} tone="deny" />
-                      ))}
-                    </div>
-                  </label>
-                );
-              })}
-            </div>
-          </div>
+          {/* Collapsible Advanced Scope & Budgets Editor */}
+          <div className="border border-line rounded-xs bg-canvas/40">
+            <button
+              type="button"
+              onClick={() => setScopeEditorOpen((v) => !v)}
+              aria-expanded={scopeEditorOpen}
+              className="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-elevated/60 transition-colors rounded-xs"
+            >
+              <span className="inline-flex items-center gap-2 text-[11px] font-medium text-ink-primary">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-accent shrink-0" />
+                <span>Edit Scope &amp; Budgets (Advanced)</span>
+              </span>
+              <span className="inline-flex items-center gap-2 shrink-0">
+                <span className="px-1.5 py-0.5 bg-elevated border border-line rounded-xs font-mono text-[10px] text-ink-secondary tabular-nums">
+                  {selectedTools.length} tools · {selectedResources.length} resources · 2 budgets
+                </span>
+                {scopeEditorOpen ? (
+                  <ChevronDown className="w-3.5 h-3.5 text-ink-muted" />
+                ) : (
+                  <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
+                )}
+              </span>
+            </button>
 
-          <div>
-            <p className="text-[11px] font-mono uppercase text-ink-muted mb-1.5">
-              Approved Mock Destinations (PUBLIC only)
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-              {catalog.destinations.map((d) => {
-                const checked = selectedDests.includes(d.address);
-                return (
-                  <label
-                    key={d.address}
-                    className={`flex items-start gap-2 p-2 border rounded-xs cursor-pointer ${
-                      checked
-                        ? "border-accent/45 bg-[#38BDF8]/10"
-                        : "border-line-subtle bg-canvas hover:border-line"
-                    }`}
-                  >
+            {scopeEditorOpen ? (
+              <div className="px-3 pb-3 pt-2 border-t border-line-subtle space-y-4">
+                <div>
+                  <p className="text-[11px] font-mono uppercase text-ink-muted mb-1.5">
+                    Authorized Inert Tools ({selectedTools.length}/{catalog.tools.length})
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    {catalog.tools.map((tool) => {
+                      const checked = selectedTools.includes(tool.tool_name);
+                      return (
+                        <label
+                          key={tool.tool_name}
+                          className={`flex items-start gap-2 p-2 border rounded-xs cursor-pointer transition-colors ${
+                            checked
+                              ? "border-accent/45 bg-[#38BDF8]/10"
+                              : "border-line-subtle bg-canvas hover:border-line"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleItem(selectedTools, tool.tool_name, setSelectedTools)}
+                            className="mt-0.5 accent-[#38BDF8]"
+                          />
+                          <span className="min-w-0">
+                            <span className="block text-[11px] font-medium text-ink-primary">
+                              {tool.label}
+                            </span>
+                            <span className="block font-mono text-[10px] text-ink-muted truncate">
+                              {tool.tool_name}
+                            </span>
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-[11px] font-mono uppercase text-ink-muted mb-1.5">
+                    Synthetic Sandbox Resources ({selectedResources.length}/{catalog.resources.length})
+                  </p>
+                  <div className="space-y-1">
+                    {catalog.resources.map((r) => {
+                      const checked = selectedResources.includes(r.resource_id);
+                      return (
+                        <label
+                          key={r.resource_id}
+                          className={`flex items-center justify-between gap-2 px-2.5 py-2 border rounded-xs cursor-pointer ${
+                            checked
+                              ? "border-accent/45 bg-[#38BDF8]/10"
+                              : "border-line-subtle bg-canvas hover:border-line"
+                          }`}
+                        >
+                          <div className="flex items-start gap-2 min-w-0">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() =>
+                                toggleItem(selectedResources, r.resource_id, setSelectedResources)
+                              }
+                              className="mt-0.5 accent-[#38BDF8]"
+                            />
+                            <div className="min-w-0">
+                              <div className="text-[11px] text-ink-primary font-medium truncate">
+                                {r.label}
+                              </div>
+                              <div className="font-mono text-[10px] text-ink-muted truncate">
+                                {r.relative_path_or_uri}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <StatusPill label={r.sensitivity} />
+                            {r.restrictions.map((tag) => (
+                              <StatusPill key={tag} label={humanizeEnum(tag)} tone="deny" />
+                            ))}
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-[11px] font-mono uppercase text-ink-muted mb-1.5">
+                    Approved Mock Destinations (PUBLIC only)
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    {catalog.destinations.map((d) => {
+                      const checked = selectedDests.includes(d.address);
+                      return (
+                        <label
+                          key={d.address}
+                          className={`flex items-start gap-2 p-2 border rounded-xs cursor-pointer ${
+                            checked
+                              ? "border-accent/45 bg-[#38BDF8]/10"
+                              : "border-line-subtle bg-canvas hover:border-line"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleItem(selectedDests, d.address, setSelectedDests)}
+                            className="mt-0.5 accent-[#38BDF8]"
+                          />
+                          <span className="min-w-0">
+                            <span className="block text-[11px] text-ink-primary font-medium">
+                              {d.address}
+                            </span>
+                            <span className="block text-[10px] text-ink-muted">{d.label}</span>
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 pt-1">
+                  <label className="text-[11px] font-mono text-ink-muted">
+                    Max Tool Calls
                     <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleItem(selectedDests, d.address, setSelectedDests)}
-                      className="mt-0.5 accent-[#38BDF8]"
+                      type="number"
+                      min={1}
+                      max={20}
+                      value={maxToolCalls}
+                      onChange={(e) => {
+                        setMaxToolCalls(Math.max(1, Math.min(20, Number(e.target.value) || 1)));
+                        setDraft(null);
+                      }}
+                      className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs text-ink-primary tabular-nums"
                     />
-                    <span className="min-w-0">
-                      <span className="block text-[11px] text-ink-primary font-medium">
-                        {d.address}
-                      </span>
-                      <span className="block text-[10px] text-ink-muted">{d.label}</span>
-                    </span>
                   </label>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 pt-1">
-            <label className="text-[11px] font-mono text-ink-muted">
-              Max Tool Calls
-              <input
-                type="number"
-                min={1}
-                max={20}
-                value={maxToolCalls}
-                onChange={(e) => {
-                  setMaxToolCalls(Math.max(1, Math.min(20, Number(e.target.value) || 1)));
-                  setDraft(null);
-                }}
-                className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs text-ink-primary tabular-nums"
-              />
-            </label>
-            <label className="text-[11px] font-mono text-ink-muted">
-              Max Recovery Attempts
-              <input
-                type="number"
-                min={0}
-                max={5}
-                value={maxRecovery}
-                onChange={(e) => {
-                  setMaxRecovery(Math.max(0, Math.min(5, Number(e.target.value) || 0)));
-                  setDraft(null);
-                }}
-                className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs text-ink-primary tabular-nums"
-              />
-            </label>
+                  <label className="text-[11px] font-mono text-ink-muted">
+                    Max Recovery Attempts
+                    <input
+                      type="number"
+                      min={0}
+                      max={5}
+                      value={maxRecovery}
+                      onChange={(e) => {
+                        setMaxRecovery(Math.max(0, Math.min(5, Number(e.target.value) || 0)));
+                        setDraft(null);
+                      }}
+                      className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs text-ink-primary tabular-nums"
+                    />
+                  </label>
+                </div>
+              </div>
+            ) : null}
           </div>
 
           <button
@@ -587,11 +712,14 @@ export function AgentWorkspaceView({
                   }
                   className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1.5 text-xs text-ink-primary font-mono"
                 >
-                  <option value="protected_d">protected_d — Full + Self-Recovery</option>
-                  <option value="protected_c">protected_c — Adaptive + Policy</option>
-                  <option value="protected_c_core">protected_c_core — Deterministic Policy</option>
-                  <option value="detection_b">detection_b — Detection-only</option>
+                  <option value="protected_d">{configLabel("protected_d")}</option>
+                  <option value="protected_c">{configLabel("protected_c")}</option>
+                  <option value="protected_c_core">{configLabel("protected_c_core")}</option>
+                  <option value="detection_b">{configLabel("detection_b")}</option>
                 </select>
+                <span className="block text-[10px] font-mono text-ink-muted mt-1">
+                  enum: {execConfig}
+                </span>
               </label>
 
               <label className="text-[11px] font-mono text-ink-muted">
