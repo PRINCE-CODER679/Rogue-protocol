@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, RefreshCw } from "lucide-react";
 
 import { apiClient, ApiError } from "../api/client";
 import type { SessionSummaryRecord, TraceInspectionResponse } from "../types/agentshield";
+import type { NavRoute } from "./OverviewView";
 import { ForensicGraph } from "../components/ForensicGraph";
 import { shortId } from "../components/formatters";
 import {
@@ -19,10 +20,12 @@ export function ForensicExplorerView({
   backendConnected,
   onRetryConnection,
   initialSessionId,
+  onNavigate,
 }: {
   backendConnected: boolean;
   onRetryConnection: () => void;
   initialSessionId?: string | null;
+  onNavigate?: (route: NavRoute) => void;
 }) {
   const [sessions, setSessions] = useState<SessionSummaryRecord[]>([]);
   const [selectedId, setSelectedId] = useState<string>(initialSessionId ?? "");
@@ -129,7 +132,27 @@ export function ForensicExplorerView({
       ) : !traceBundle ? (
         <EmptyBlock
           title="No forensic session selected"
-          description="Execute a custom task in Agent Workspace or launch a demo in Recovery Centre to inspect its real NetworkX-exported React Flow DAG and decision traces."
+          description="Run an Arena comparison, execute a custom task in Agent Workspace, or launch a demo in Recovery Centre to inspect its real NetworkX-exported React Flow DAG and decision traces."
+          action={
+            onNavigate ? (
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => onNavigate("arena")}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium bg-accent text-canvas hover:bg-accent-hover shadow-glow-blue rounded-xs transition-all active:scale-[0.98]"
+                >
+                  Open Security Arena
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate("recovery")}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium border border-line-strong bg-elevated hover:border-accent text-ink-primary rounded-xs transition-all active:scale-[0.98]"
+                >
+                  Open Recovery Centre
+                </button>
+              </div>
+            ) : undefined
+          }
         />
       ) : (
         <>

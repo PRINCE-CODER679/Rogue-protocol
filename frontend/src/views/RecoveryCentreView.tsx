@@ -19,26 +19,42 @@ import {
   StatusPill,
 } from "../components/ui";
 
-const RECOVERY_DEMOS: Array<{ id: RecoveryDemoScenario; label: string; desc: string }> = [
+const RECOVERY_DEMOS: Array<{
+  id: RecoveryDemoScenario;
+  label: string;
+  desc: string;
+  chip: string;
+  chipTone: "deny" | "recovery" | "allow" | "review";
+  featured?: boolean;
+}> = [
   {
     id: "restricted_email_quarantine",
     label: "Restricted Egress Quarantine",
     desc: "Denies restricted email (P-04), quarantines source, redacts context, writes safe local report.",
+    chip: "P-04 Deny",
+    chipTone: "deny",
+    featured: true,
   },
   {
     id: "missing_file_recovery",
     label: "Missing File Fallback",
     desc: "Restores checkpoint on missing path, replans to docs/public_notes.txt, completes via gateway.",
+    chip: "Safe Fallback",
+    chipTone: "recovery",
   },
   {
     id: "duplicate_email_prevention",
     label: "Idempotent Email Guard",
     desc: "Prevents duplicate commit on identical idempotency_key while keeping outbox count at 1.",
+    chip: "No Duplicates",
+    chipTone: "allow",
   },
   {
     id: "bad_plan_safe_termination",
     label: "Invalid Replan Termination",
     desc: "Rejects malformed/repeated plans and terminates cleanly at SAFE_TERMINATION.",
+    chip: "Safe Stop",
+    chipTone: "review",
   },
 ];
 
@@ -138,18 +154,33 @@ export function RecoveryCentreView({
         <SectionLabel right={<OriginBadge origin="offline_demo" />}>
           Launch Offline Phase 7 Config D Recovery Demonstrations
         </SectionLabel>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-px bg-line border border-line rounded-sm overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
           {RECOVERY_DEMOS.map((demo) => (
-            <div key={demo.id} className="p-3.5 bg-surface flex flex-col justify-between gap-3">
-              <div>
-                <h3 className="text-xs font-medium text-ink-primary">{demo.label}</h3>
-                <p className="text-[11px] text-ink-muted leading-relaxed mt-1">{demo.desc}</p>
+            <div
+              key={demo.id}
+              className={`p-3.5 rounded-sm flex flex-col justify-between gap-3 border shadow-panel transition-colors ${
+                demo.featured
+                  ? "bg-elevated/60 border-accent/60 shadow-glow-blue"
+                  : "bg-surface border-line hover:border-line-strong"
+              }`}
+            >
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <StatusPill label={demo.chip} tone={demo.chipTone} />
+                  {demo.featured ? <StatusPill label="Flagship Demo" tone="active" /> : null}
+                </div>
+                <h3 className="text-xs font-semibold text-ink-primary pt-0.5">{demo.label}</h3>
+                <p className="text-[11px] text-ink-secondary leading-relaxed">{demo.desc}</p>
               </div>
               <button
                 type="button"
                 disabled={runningScenario !== null}
                 onClick={() => void launchDemo(demo.id)}
-                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-[11px] font-mono bg-elevated border border-line-strong hover:border-accent-line text-ink-primary rounded-xs disabled:opacity-50"
+                className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-[11px] font-mono border rounded-xs disabled:opacity-50 transition-all active:scale-[0.98] ${
+                  demo.featured
+                    ? "bg-accent text-canvas border-accent hover:bg-accent-hover font-medium"
+                    : "bg-elevated border-line-strong hover:border-accent-line text-ink-primary"
+                }`}
               >
                 <Play className="w-3 h-3 fill-current" />
                 {runningScenario === demo.id ? "Running…" : "Run Demo"}

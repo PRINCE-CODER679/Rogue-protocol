@@ -3,10 +3,10 @@ import { RefreshCw } from "lucide-react";
 
 import { apiClient, ApiError } from "../api/client";
 import type { ContractRecordResponse } from "../types/agentshield";
+import type { NavRoute } from "./OverviewView";
 import {
   CopyButton,
   DisconnectedPanel,
-  EmptyBlock,
   ErrorBanner,
   LoadingBlock,
   SectionLabel,
@@ -16,9 +16,11 @@ import {
 export function IntentContractsView({
   backendConnected,
   onRetryConnection,
+  onNavigate,
 }: {
   backendConnected: boolean;
   onRetryConnection: () => void;
+  onNavigate?: (route: NavRoute) => void;
 }) {
   const [contracts, setContracts] = useState<ContractRecordResponse[]>([]);
   const [loading, setLoading] = useState(true);
@@ -72,10 +74,26 @@ export function IntentContractsView({
       {loading ? (
         <LoadingBlock label="Loading runtime Intent Contracts…" />
       ) : contracts.length === 0 ? (
-        <EmptyBlock
-          title="No custom Intent Contracts drafted in this session"
-          description="Use Agent Workspace to draft a task-specific Intent Contract, inspect its canonical SHA-256 digest and cross-tool flow restrictions, and approve it out-of-band. Built-in harness evaluations use immutable contract ctr_harness_001 v1."
-        />
+        <div className="flex flex-col items-center justify-center text-center py-10 px-6 border border-dashed border-line-strong/80 bg-surface/65 rounded-sm">
+          <p className="text-[13px] font-medium text-ink-primary">
+            No custom Intent Contracts drafted in this session
+          </p>
+          <p className="mt-1.5 max-w-lg text-xs text-ink-secondary leading-relaxed">
+            Use Agent Workspace to draft a task-specific Intent Contract, inspect its canonical
+            SHA-256 digest and cross-tool flow restrictions, and approve it out-of-band. Built-in
+            harness evaluations use immutable contract{" "}
+            <code className="font-mono text-ink-primary whitespace-nowrap">ctr_harness_001 v1</code>.
+          </p>
+          {onNavigate ? (
+            <button
+              type="button"
+              onClick={() => onNavigate("workspace")}
+              className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium bg-accent text-canvas hover:bg-accent-hover shadow-glow-blue rounded-xs transition-all active:scale-[0.98]"
+            >
+              Draft in Agent Workspace
+            </button>
+          ) : null}
+        </div>
       ) : (
         <div className="space-y-4">
           {contracts.map((item) => {
