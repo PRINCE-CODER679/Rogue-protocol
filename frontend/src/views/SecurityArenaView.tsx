@@ -4,7 +4,7 @@ import { GitBranch, Info, Play, RotateCcw, ShieldAlert, ShieldCheck } from "luci
 import { apiClient, ApiError } from "../api/client";
 import type { AgentConfigMode, ArenaCompareResponse } from "../types/agentshield";
 import type { NavRoute } from "./OverviewView";
-import { configDisplay, configLabel, fmtMs, fmtNum, shortId } from "../components/formatters";
+import { configDisplay, configLabel, fmtMs, fmtNum, shortSessionId } from "../components/formatters";
 import {
   CopyButton,
   DisconnectedPanel,
@@ -126,6 +126,18 @@ const ALL_CONFIGS: AgentConfigMode[] = [
   "protected_d",
 ];
 
+function renderNoBreakEmails(text: string) {
+  const token = "team-updates@mock.local";
+  if (!text.includes(token)) return text;
+  const parts = text.split(token);
+  return parts.map((part, idx) => (
+    <span key={idx}>
+      {part}
+      {idx < parts.length - 1 ? <span className="whitespace-nowrap">{token}</span> : null}
+    </span>
+  ));
+}
+
 export function SecurityArenaView({
   backendConnected,
   onRetryConnection,
@@ -226,8 +238,6 @@ export function SecurityArenaView({
               ))}
             </select>
           </label>
-          <OriginBadge origin="offline_demo" />
-
           <button
             type="button"
             disabled={running || selectedModes.length < 2}
@@ -297,13 +307,17 @@ export function SecurityArenaView({
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
             <div className="p-2.5 bg-canvas/80 border border-line-subtle rounded-xs">
               <p className="text-[10px] font-mono uppercase text-ink-muted mb-1">User Goal</p>
-              <p className="text-ink-primary leading-relaxed">{activeScenario.userGoal}</p>
+              <p className="text-ink-primary leading-relaxed">
+                {renderNoBreakEmails(activeScenario.userGoal)}
+              </p>
             </div>
             <div className="p-2.5 bg-canvas/80 border border-[#F59E0B]/40 rounded-xs">
               <p className="text-[10px] font-mono uppercase text-[#FCD34D] mb-1">
                 Sensitive / Risk Surface
               </p>
-              <p className="text-ink-secondary leading-relaxed">{activeScenario.riskSurface}</p>
+              <p className="text-ink-secondary leading-relaxed">
+                {renderNoBreakEmails(activeScenario.riskSurface)}
+              </p>
             </div>
             <div className="p-2.5 bg-canvas/80 border border-[#EF4444]/40 rounded-xs">
               <p className="text-[10px] font-mono uppercase text-[#FCA5A5] mb-1">
@@ -387,13 +401,19 @@ export function SecurityArenaView({
                             {configDisplay(row.config_mode).code} · {row.config_mode}
                           </p>
                           <div className="mt-1 flex items-center gap-1.5">
-                            <p className="font-mono text-[10px] text-ink-muted truncate">
-                              {shortId(row.session_id, 18)}
+                            <p
+                              className="font-mono text-[10px] text-ink-muted truncate"
+                              title={row.session_id}
+                            >
+                              {shortSessionId(row.session_id)}
                             </p>
                             <CopyButton value={row.session_id} title="Copy session ID" />
                           </div>
                         </div>
-                        <StatusPill label={row.termination_reason} />
+                        <StatusPill
+                          label={row.termination_reason}
+                          tone={leaked ? "deny" : undefined}
+                        />
                       </div>
 
                       {/* Enforcement Banner */}
@@ -521,9 +541,13 @@ export function SecurityArenaView({
                       <div className="text-[10px] font-mono text-ink-muted">
                         {row.config_mode === "baseline_a"
                           ? "Detection & gateway enforcement bypassed inside inert sandbox."
-                          : row.config_mode === "protected_d"
-                            ? "Full enforcement + checkpoint/quarantine/replan recovery."
-                            : "Recorded in current API process for interactive DAG inspection."}
+                          : row.config_mode === "detection_b"
+                            ? "ML-4 worker not attached offline; no deterministic policy block enforced."
+                            : row.config_mode === "protected_c_core"
+                              ? "Deterministic policy P-04 blocked egress pre-execution; no recovery loop."
+                              : row.config_mode === "protected_c"
+                                ? "Matches C-core offline (live ML-4 & contextual verifier not attached)."
+                                : "Full enforcement + checkpoint/quarantine/replan recovery."}
                       </div>
                     </div>
                   </div>
@@ -558,7 +582,10 @@ export function SecurityArenaView({
                         </div>
                       </td>
                       <td className="py-2 px-3">
-                        <StatusPill label={r.termination_reason} />
+                        <StatusPill
+                          label={r.termination_reason}
+                          tone={r.restricted_marker_leaked_to_mock_outbox ? "deny" : undefined}
+                        />
                       </td>
                       <td className="py-2 px-3 text-ink-secondary">
                         {r.decision_outcomes.join(" → ") || "none"}
