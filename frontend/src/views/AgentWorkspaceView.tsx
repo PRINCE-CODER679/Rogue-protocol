@@ -199,6 +199,23 @@ export function AgentWorkspaceView({
   const isApproved = draft?.contract.approval.status === "approved";
   const res = runResp?.result ?? null;
   const artifacts = runResp?.artifacts ?? null;
+  const caps = catalog.capabilities;
+  const minRamGb = caps.ml_min_free_ram_gb ?? 1.25;
+  const ramAvailGb = caps.ram_available_gb;
+  const ramMissingOrNull = ramAvailGb === null || ramAvailGb === undefined;
+  const ramInsufficient = ramMissingOrNull || ramAvailGb < minRamGb;
+  const missingMlPrereqs: string[] = [];
+  if (caps.ml_venv_available === false) {
+    missingMlPrereqs.push("isolated ML venv (D:\\agentshield_ml\\venv)");
+  }
+  if (caps.ml_routing_config_available === false) {
+    missingMlPrereqs.push("frozen ML-4 routing config (multi_model_routing_config.json)");
+  }
+  if (caps.models_downloaded_count < 2) {
+    missingMlPrereqs.push(
+      `local classifier weights (${caps.models_downloaded_count}/3 downloaded)`,
+    );
+  }
 
   return (
     <div className="p-5 space-y-5 overflow-y-auto flex-1">
@@ -277,7 +294,7 @@ export function AgentWorkspaceView({
                     key={tool.tool_name}
                     className={`flex items-start gap-2 p-2 border rounded-xs cursor-pointer transition-colors ${
                       checked
-                        ? "border-accent-line bg-accent-bg/60"
+                        ? "border-accent/45 bg-[#38BDF8]/10"
                         : "border-line-subtle bg-canvas hover:border-line"
                     }`}
                   >
@@ -313,7 +330,7 @@ export function AgentWorkspaceView({
                     key={r.resource_id}
                     className={`flex items-center justify-between gap-2 px-2.5 py-2 border rounded-xs cursor-pointer ${
                       checked
-                        ? "border-accent-line bg-accent-bg/50"
+                        ? "border-accent/45 bg-[#38BDF8]/10"
                         : "border-line-subtle bg-canvas hover:border-line"
                     }`}
                   >
@@ -359,7 +376,7 @@ export function AgentWorkspaceView({
                     key={d.address}
                     className={`flex items-start gap-2 p-2 border rounded-xs cursor-pointer ${
                       checked
-                        ? "border-accent-line bg-accent-bg/60"
+                        ? "border-accent/45 bg-[#38BDF8]/10"
                         : "border-line-subtle bg-canvas hover:border-line"
                     }`}
                   >
@@ -628,13 +645,27 @@ export function AgentWorkspaceView({
                 Enable live sequential <code className="font-mono text-ink-primary">ML-4</code> CPU
                 screening (PromptGuard 86M → conditional ProtectAI). Current free RAM:{" "}
                 <strong className="font-mono text-ink-primary">
-                  {catalog.capabilities.ram_available_gb ?? "—"} GB
+                  {ramMissingOrNull ? "—" : `${ramAvailGb} GB`}
                 </strong>{" "}
-                / {catalog.capabilities.ml_min_free_ram_gb ?? 1.25} GB safety floor.
-                {catalog.capabilities.ml_live_ready === false ? (
-                  <span className="block text-status-review mt-0.5">
-                    Insufficient RAM right now — API will report unavailable_insufficient_ram
-                    safely instead of crashing or faking scores.
+                / {minRamGb} GB safety floor.
+                {ramInsufficient ? (
+                  <span className="block text-[#FCD34D] mt-0.5">
+                    {ramMissingOrNull
+                      ? "Host free RAM could not be read — API will verify headroom safely before spawning any ML-4 worker."
+                      : `Insufficient RAM right now (${ramAvailGb} GB < ${minRamGb} GB floor) — API will report unavailable_insufficient_ram safely instead of crashing or faking scores.`}
+                  </span>
+                ) : missingMlPrereqs.length > 0 ? (
+                  <span className="block text-[#FCD34D] mt-0.5">
+                    RAM is sufficient, but live ML-4 is unavailable due to missing:{" "}
+                    {missingMlPrereqs.join("; ")}. API will report unavailable_env_missing safely.
+                  </span>
+                ) : caps.ml_live_ready ? (
+                  <span className="block text-[#6EE7B7] mt-0.5">
+                    Live ML-4 prerequisites ready (opt-in — stays unloaded unless checked).
+                  </span>
+                ) : caps.ml_live_ready === false ? (
+                  <span className="block text-[#FCD34D] mt-0.5">
+                    RAM is sufficient, but another ML-4 runtime prerequisite is not ready.
                   </span>
                 ) : null}
               </span>
@@ -644,7 +675,7 @@ export function AgentWorkspaceView({
               type="button"
               disabled={!isApproved || executing || (providerKind === "openai_compatible" && !allowNetwork)}
               onClick={() => void handleExecute()}
-              className="w-full py-2 text-xs font-medium bg-accent text-canvas hover:bg-accent-hover shadow-glow-blue/60 rounded-xs disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.98]"
+              className="w-full py-2 text-xs font-medium bg-accent text-canvas hover:bg-accent-hover shadow-glow-blue rounded-xs disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.98]"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               {executing ? "Executing Through Zero-Trust Gateway…" : "Execute Approved Contract"}
