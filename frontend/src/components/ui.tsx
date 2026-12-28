@@ -4,13 +4,13 @@ import { AlertTriangle, Check, Copy, Loader2, RefreshCw, Terminal, WifiOff, X } 
 type BadgeTone = "allow" | "deny" | "review" | "recovery" | "advisory" | "active" | "neutral";
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  allow: "bg-[#10B981]/15 text-[#6EE7B7] border-[#10B981]",
-  deny: "bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]",
-  review: "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]",
-  recovery: "bg-[#2DD4BF]/15 text-[#5EEAD4] border-[#2DD4BF]",
-  advisory: "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B] border-dashed",
-  active: "bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]",
-  neutral: "bg-elevated text-[#CBD5E1] border-line-strong",
+  allow: "bg-ok-soft text-ok-ink border-ok-border",
+  deny: "bg-bad-soft text-bad-ink border-bad-border",
+  review: "bg-warn-soft text-warn-ink border-warn-border",
+  recovery: "bg-rec-soft text-rec-ink border-rec-border",
+  advisory: "bg-warn-soft text-warn-ink border-warn-border border-dashed",
+  active: "bg-accent-soft text-accent border-accent-line",
+  neutral: "bg-elevated text-ink-secondary border-line-strong",
 };
 
 export function statusTone(raw: string | null | undefined): BadgeTone {
@@ -123,23 +123,23 @@ export function OriginBadge({
 }) {
   if (origin === "live_run") {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-[#10B981]/15 text-[#6EE7B7] border-[#10B981]">
-        <span className="w-1.5 h-1.5 rounded-full bg-status-allow animate-pulse-soft" />
+      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-ok-soft text-ok-ink border-ok-border">
+        <span className="w-1.5 h-1.5 rounded-full bg-ok-border animate-pulse-soft" />
         Live Run
       </span>
     );
   }
   if (origin === "offline_demo") {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]">
+      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-accent-soft text-accent border-accent-line">
         <span className="w-1.5 h-1.5 rounded-full bg-accent" />
         Offline Demo
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-elevated text-[#CBD5E1] border-line-strong">
-      <span className="w-1.5 h-1.5 rounded-full bg-[#94A3B8]" />
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-elevated text-ink-secondary border-line-strong">
+      <span className="w-1.5 h-1.5 rounded-full bg-ink-muted" />
       Saved Evidence
     </span>
   );
@@ -168,7 +168,6 @@ export function CopyButton({
       await navigator.clipboard.writeText(value);
       setCopied(true);
     } catch {
-      // Fallback for restricted clipboard contexts.
       const ta = document.createElement("textarea");
       ta.value = value;
       ta.setAttribute("readonly", "");
@@ -190,8 +189,8 @@ export function CopyButton({
       aria-label={copied ? "Copied" : title}
       className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-xs border text-[10px] font-mono transition-all active:scale-[0.96] shrink-0 ${
         copied
-          ? "border-status-allow-line bg-status-allow-bg text-status-allow"
-          : "border-line bg-canvas text-ink-muted hover:text-ink-primary hover:border-line-strong"
+          ? "border-ok-border bg-ok-soft text-ok-ink"
+          : "border-line bg-surface text-ink-muted hover:text-ink hover:border-line-strong"
       }`}
     >
       {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
@@ -208,7 +207,7 @@ export function SectionLabel({
   right?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-line-subtle">
+    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-line">
       <h2 className="text-[11px] font-mono font-medium uppercase tracking-[0.07em] text-ink-secondary">
         {children}
       </h2>
@@ -225,9 +224,9 @@ export function LoadingBlock({ label = "Loading backend data…" }: { label?: st
         <span>{label}</span>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1" aria-hidden="true">
-        <div className="h-10 rounded-xs as-shimmer border border-line-subtle" />
-        <div className="h-10 rounded-xs as-shimmer border border-line-subtle" />
-        <div className="h-10 rounded-xs as-shimmer border border-line-subtle" />
+        <div className="h-10 rounded-xs as-shimmer border border-line" />
+        <div className="h-10 rounded-xs as-shimmer border border-line" />
+        <div className="h-10 rounded-xs as-shimmer border border-line" />
       </div>
     </div>
   );
@@ -243,8 +242,8 @@ export function EmptyBlock({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-10 px-6 border border-dashed border-line-strong/80 bg-surface/65 rounded-sm">
-      <p className="text-[13px] font-medium text-ink-primary">{title}</p>
+    <div className="flex flex-col items-center justify-center text-center py-10 px-6 border border-dashed border-line-strong bg-surface rounded-sm">
+      <p className="text-[13px] font-medium text-ink">{title}</p>
       <p className="mt-1 max-w-md text-xs text-ink-secondary leading-relaxed">{description}</p>
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
@@ -261,12 +260,12 @@ export function ErrorBanner({
   onDismiss?: () => void;
 }) {
   return (
-    <div className="flex items-start justify-between gap-3 p-3 border border-[#EF4444]/60 bg-[#EF4444]/12 rounded-sm text-xs shadow-glow-red animate-fade-in-up">
+    <div className="flex items-start justify-between gap-3 p-3 border border-bad-border bg-bad-soft rounded-sm text-xs animate-fade-in-up">
       <div className="flex items-start gap-2 min-w-0">
-        <AlertTriangle className="w-4 h-4 text-[#FCA5A5] shrink-0 mt-0.5" />
+        <AlertTriangle className="w-4 h-4 text-bad-ink shrink-0 mt-0.5" />
         <div className="min-w-0">
-          <p className="font-medium text-[#FCA5A5]">Operation failed</p>
-          <p className="text-ink-primary/90 mt-0.5 break-words font-mono text-[11px]">{message}</p>
+          <p className="font-medium text-bad-ink">Operation failed</p>
+          <p className="text-ink mt-0.5 break-words font-mono text-[11px]">{message}</p>
         </div>
       </div>
       <div className="flex items-center gap-1.5 shrink-0">
@@ -274,7 +273,7 @@ export function ErrorBanner({
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-mono border border-status-deny-line bg-canvas/60 text-ink-primary hover:bg-elevated rounded-xs transition-colors active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-mono border border-bad-border bg-surface text-ink hover:bg-elevated rounded-xs transition-colors active:scale-[0.98]"
           >
             <RefreshCw className="w-3 h-3" />
             Retry
@@ -284,7 +283,7 @@ export function ErrorBanner({
           <button
             type="button"
             onClick={onDismiss}
-            className="p-1 text-ink-secondary hover:text-ink-primary rounded-xs transition-colors"
+            className="p-1 text-ink-secondary hover:text-ink rounded-xs transition-colors"
             aria-label="Dismiss error"
             title="Dismiss error"
           >
@@ -299,15 +298,15 @@ export function ErrorBanner({
 export function DisconnectedPanel({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="border border-line bg-surface rounded-sm p-6 max-w-2xl shadow-panel animate-fade-in-up">
-      <div className="flex items-center gap-2 text-status-deny mb-2">
+      <div className="flex items-center gap-2 text-bad-ink mb-2">
         <WifiOff className="w-4 h-4" />
-        <h3 className="text-[13px] font-medium text-ink-primary">Backend API Disconnected</h3>
+        <h3 className="text-[13px] font-medium text-ink">Backend API Disconnected</h3>
       </div>
       <p className="text-xs text-ink-secondary leading-relaxed">
         AgentShield refuses to fabricate execution events, contracts, security decisions, or
         benchmark metrics when the local FastAPI server is unreachable. Start the servers and retry.
       </p>
-      <div className="mt-4 p-3 bg-canvas border border-line rounded-xs font-mono text-[11px] text-ink-primary flex items-center justify-between gap-2">
+      <div className="mt-4 p-3 bg-elevated border border-line rounded-xs font-mono text-[11px] text-ink flex items-center justify-between gap-2">
         <span className="flex items-center gap-2 min-w-0">
           <Terminal className="w-3.5 h-3.5 text-accent shrink-0" />
           <code className="break-all">.\scripts\start_agentshield.ps1</code>
@@ -317,7 +316,7 @@ export function DisconnectedPanel({ onRetry }: { onRetry: () => void }) {
       <button
         type="button"
         onClick={onRetry}
-        className="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-accent-line bg-accent-bg hover:bg-accent hover:text-canvas text-accent rounded-xs transition-all active:scale-[0.98]"
+        className="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-accent text-accent-ink hover:bg-accent-hover rounded-xs transition-all active:scale-[0.98]"
       >
         <RefreshCw className="w-3.5 h-3.5" />
         Reconnect to API
