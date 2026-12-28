@@ -333,9 +333,10 @@ export function AgentWorkspaceView({
                       return (
                         <span
                           key={rid}
-                          className="inline-flex items-center gap-1.5 px-1.5 py-0.5 bg-surface border border-line rounded-xs text-[10px] font-mono text-ink-secondary"
+                          title={r.relative_path_or_uri}
+                          className="inline-flex flex-wrap items-center gap-1.5 px-1.5 py-0.5 bg-surface border border-line rounded-xs text-[10px] font-mono text-ink-secondary max-w-full"
                         >
-                          <span className="truncate max-w-[200px]">{r.relative_path_or_uri}</span>
+                          <span className="break-all">{r.relative_path_or_uri}</span>
                           <StatusPill label={r.sensitivity} />
                           {r.restrictions.map((tag) => (
                             <StatusPill key={tag} label={humanizeEnum(tag)} tone="deny" />

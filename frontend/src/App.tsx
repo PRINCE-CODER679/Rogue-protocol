@@ -62,7 +62,7 @@ const NAV_GROUPS: Array<{
 const ROUTE_META: Record<NavRoute, { title: string; subtitle: string }> = {
   overview: {
     title: "Overview",
-    subtitle: "Control-plane health, model availability, and recent execution history.",
+    subtitle: "Zero-trust AI agent security overview and guided demo launch.",
   },
   workspace: {
     title: "Agent Workspace",

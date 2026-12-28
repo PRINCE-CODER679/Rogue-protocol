@@ -8,7 +8,7 @@ import type {
   SessionSummaryRecord,
   SystemStatusResponse,
 } from "../types/agentshield";
-import { configDisplay, fmtMs, fmtNum, shortId } from "../components/formatters";
+import { configDisplay, fmtMs, fmtNum, shortSessionId } from "../components/formatters";
 import {
   DisconnectedPanel,
   EmptyBlock,
@@ -241,8 +241,8 @@ export function OverviewView({
             </div>
             <p className="mt-2 font-mono text-[11px] text-ink-muted leading-snug break-words">
               {caps?.llm_model_hint
-                ? `${caps.llm_model_hint} (keys server-side)`
-                : "No hosted model configured (keys server-side)"}
+                ? `${caps.llm_model_hint} · keys server-side`
+                : "No hosted model · keys server-side"}
             </p>
           </div>
 
@@ -294,7 +294,7 @@ export function OverviewView({
             },
             {
               title: "Security Arena",
-              desc: "Run identical scenarios side-by-side across Baseline A, Detection B, Deterministic C-core, Adaptive C, and Self-Recovering D to compare enforcement.",
+              desc: "Run identical scenarios side-by-side across Unprotected Baseline, ML Detection Only, Policy Gateway Only, and Gateway + Safe Recovery to compare enforcement.",
               route: "arena" as NavRoute,
               cta: "Open Arena",
             },
@@ -411,7 +411,9 @@ export function OverviewView({
               <tbody className="divide-y divide-line-subtle font-mono text-[11px] tabular-nums">
                 {sessions.slice(0, 10).map((s) => (
                   <tr key={s.session_id} className="hover:bg-hover">
-                    <td className="py-2 px-3 text-ink-primary">{shortId(s.session_id, 18)}</td>
+                    <td className="py-2 px-3 text-ink-primary" title={s.session_id}>
+                      {shortSessionId(s.session_id)}
+                    </td>
                     <td className="py-2 px-3">
                       <OriginBadge origin={s.run_origin} />
                     </td>
