@@ -25,6 +25,12 @@ export function shortId(id: string | null | undefined, len = 14): string {
   return `${id.slice(0, len)}…`;
 }
 
+export function shortSessionId(id: string | null | undefined, head = 14, tail = 5): string {
+  if (!id) return "—";
+  if (id.length <= head + tail + 2) return id;
+  return `${id.slice(0, head)}…${id.slice(-tail)}`;
+}
+
 export function humanizeEnum(raw: string | null | undefined): string {
   if (!raw) return "—";
   return raw.replace(/_/g, " ");
