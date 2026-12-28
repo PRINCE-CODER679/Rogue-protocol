@@ -6,6 +6,7 @@ import type { SessionSummaryRecord, TraceInspectionResponse } from "../types/age
 import { ForensicGraph } from "../components/ForensicGraph";
 import { shortId } from "../components/formatters";
 import {
+  CopyButton,
   DisconnectedPanel,
   EmptyBlock,
   ErrorBanner,
@@ -140,7 +141,10 @@ export function ForensicExplorerView({
                 </span>
               }
             >
-              Interactive Provenance &amp; Recovery Graph — {traceBundle.session_id}
+              <span className="inline-flex items-center gap-2">
+                <span>Interactive Provenance &amp; Recovery Graph — {traceBundle.session_id}</span>
+                <CopyButton value={traceBundle.session_id} title="Copy session ID" />
+              </span>
             </SectionLabel>
             {traceBundle.react_flow_graph.nodes.length > 0 ? (
               <ForensicGraph

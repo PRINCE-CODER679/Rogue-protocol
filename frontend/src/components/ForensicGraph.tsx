@@ -21,7 +21,7 @@ import type {
   RawFlowNode,
 } from "../types/agentshield";
 import { fmtMs, humanizeEnum, shortId } from "./formatters";
-import { StatusPill } from "./ui";
+import { CopyButton, StatusPill } from "./ui";
 
 const NODE_WIDTH = 228;
 const NODE_HEIGHT = 82;
@@ -41,15 +41,16 @@ interface DagNodePayload extends Record<string, unknown> {
   sensitivity: string | null;
   summary: string;
   accentColor: string;
+  advisoryDashed: boolean;
   selected: boolean;
 }
 
-const EDGE_STYLE_META: Record<string, { color: string; dash?: string; label: string }> = {
-  causal_parent: { color: "#565E68", label: "causal_parent" },
-  recovery_transition: { color: "#B4A17C", dash: "5 3", label: "recovery_transition" },
-  quarantine_isolation: { color: "#C45B5B", dash: "2 3", label: "quarantine_isolation" },
-  checkpoint_restore: { color: "#529E7A", dash: "5 3", label: "checkpoint_restore" },
-  replan_validation: { color: "#C4934A", dash: "4 3", label: "replan_validation" },
+const EDGE_STYLE_META: Record<string, { color: string; dash?: string; animated?: boolean; label: string }> = {
+  causal_parent: { color: "#38BDF8", animated: true, label: "causal_parent" },
+  recovery_transition: { color: "#2DD4BF", dash: "5 3", animated: true, label: "recovery_transition" },
+  quarantine_isolation: { color: "#EF4444", dash: "3 3", animated: false, label: "quarantine_isolation" },
+  checkpoint_restore: { color: "#10B981", dash: "5 3", animated: true, label: "checkpoint_restore" },
+  replan_validation: { color: "#F59E0B", dash: "4 3", animated: true, label: "replan_validation" },
 };
 
 function nodeCategory(eventType: string): NodeFilter {
@@ -76,33 +77,41 @@ function nodeCategory(eventType: string): NodeFilter {
 
 function nodeAccent(eventType: string, decision: string | null | undefined): string {
   if (decision === "DENY" || eventType === "tool_blocked" || eventType === "context_quarantined") {
-    return "#C45B5B";
+    return "#EF4444";
   }
   if (decision === "REVIEW" || eventType === "plan_revalidated" || eventType === "plan_proposed") {
-    return "#C4934A";
+    return "#F59E0B";
   }
   if (
     eventType.startsWith("recovery_") ||
     eventType.startsWith("checkpoint_") ||
     eventType === "duplicate_execution_prevented"
   ) {
-    return "#B4A17C";
+    return "#2DD4BF";
   }
   if (decision === "ALLOW" || eventType === "tool_executed" || eventType === "contract_approved") {
-    return "#529E7A";
+    return "#10B981";
   }
-  return "#6A727C";
+  if (eventType === "tool_proposed") {
+    return "#38BDF8";
+  }
+  return "#64748B";
 }
 
 function ForensicDagNode({ data }: NodeProps<Node<DagNodePayload>>) {
+  const isDeny = data.decision === "DENY" || data.eventType === "tool_blocked";
   return (
     <div
-      className={`w-[228px] min-h-[82px] bg-surface border rounded-xs text-left select-none transition-colors ${
+      className={`w-[228px] min-h-[82px] bg-surface border rounded-xs text-left select-none transition-all ${
+        data.advisoryDashed ? "border-dashed border-status-review-line" : ""
+      } ${
         data.selected
-          ? "border-accent bg-elevated"
-          : "border-line hover:border-line-strong"
+          ? "border-accent bg-elevated shadow-glow-blue ring-1 ring-accent/40"
+          : isDeny
+            ? "border-status-deny-line shadow-glow-red/40 hover:border-status-deny"
+            : "border-line hover:border-line-strong hover:bg-elevated/80"
       }`}
-      style={{ borderLeftWidth: "3px", borderLeftColor: data.accentColor }}
+      style={{ borderLeftWidth: "3px", borderLeftStyle: data.advisoryDashed ? "dashed" : "solid", borderLeftColor: data.accentColor }}
     >
       <Handle
         type="target"
@@ -249,8 +258,14 @@ export function ForensicGraph({
     () =>
       visibleNodes.map((n) => {
         const ev = eventsById.get(n.id);
+        const trace = tracesByEventId.get(n.id);
         const eventType = n.data.event_type ?? ev?.event_type ?? "event";
         const decision = n.data.decision ?? ev?.decision ?? null;
+        const hasAdvisoryWarning = Boolean(
+          trace?.advisory_risk_state &&
+            trace.advisory_risk_state !== "LOW_RISK" &&
+            decision !== "DENY",
+        );
         return {
           id: n.id,
           type: "forensicEvent",
@@ -266,50 +281,54 @@ export function ForensicGraph({
             sensitivity: n.data.data_sensitivity ?? ev?.data_sensitivity ?? null,
             summary: n.data.summary ?? ev?.evidence_summary ?? "",
             accentColor: nodeAccent(eventType, decision),
+            advisoryDashed: hasAdvisoryWarning,
             selected: selectedNodeId === n.id,
           },
         };
       }),
-    [visibleNodes, eventsById, positions, selectedNodeId],
+    [visibleNodes, eventsById, tracesByEventId, positions, selectedNodeId],
   );
 
   const flowEdges: Edge[] = useMemo(
     () =>
       visibleEdges.map((e) => {
         const styleMeta = EDGE_STYLE_META[e.edge_type] ?? {
-          color: "#565E68",
+          color: "#64748B",
           label: e.edge_type,
         };
+        const targetEv = eventsById.get(e.target);
+        const isBlockedEdge = targetEv?.decision === "DENY" || targetEv?.event_type === "tool_blocked";
+        const strokeColor = isBlockedEdge && e.edge_type === "causal_parent" ? "#EF4444" : styleMeta.color;
         return {
           id: e.id,
           source: e.source,
           target: e.target,
           type: "smoothstep",
-          animated: false,
+          animated: isBlockedEdge ? false : Boolean(styleMeta.animated),
           style: {
-            stroke: styleMeta.color,
-            strokeWidth: e.edge_type === "causal_parent" ? 1.25 : 1.75,
-            strokeDasharray: styleMeta.dash,
+            stroke: strokeColor,
+            strokeWidth: e.edge_type === "causal_parent" && !isBlockedEdge ? 1.4 : 1.9,
+            strokeDasharray: isBlockedEdge && e.edge_type === "causal_parent" ? undefined : styleMeta.dash,
           },
           markerEnd: {
             type: MarkerType.ArrowClosed,
-            color: styleMeta.color,
+            color: strokeColor,
             width: 12,
             height: 12,
           },
           label: e.edge_type !== "causal_parent" ? e.label : undefined,
           labelStyle: {
-            fill: "#A0A6AD",
+            fill: "#CBD5E1",
             fontSize: 9,
             fontFamily: "IBM Plex Mono, monospace",
           },
           labelBgStyle: {
-            fill: "#111315",
-            fillOpacity: 0.92,
+            fill: "#0D1424",
+            fillOpacity: 0.94,
           },
         };
       }),
-    [visibleEdges],
+    [visibleEdges, eventsById],
   );
 
   const activeEdgeTypes = useMemo(
@@ -351,7 +370,7 @@ export function ForensicGraph({
           </div>
           <div className="flex flex-wrap items-center gap-3 text-ink-muted">
             {activeEdgeTypes.map((et) => {
-              const meta = EDGE_STYLE_META[et] ?? { color: "#565E68", label: et };
+              const meta = EDGE_STYLE_META[et] ?? { color: "#64748B", label: et };
               return (
                 <span key={et} className="inline-flex items-center gap-1.5">
                   <svg width="16" height="6" aria-hidden="true">
@@ -391,14 +410,14 @@ export function ForensicGraph({
           >
             <Background
               variant={BackgroundVariant.Dots}
-              gap={18}
-              size={1}
-              color="#262B31"
+              gap={20}
+              size={1.25}
+              color="#1E2C4A"
             />
             <Controls showInteractive={false} />
             <MiniMap
-              nodeColor={(n) => (n.data as DagNodePayload).accentColor ?? "#565E68"}
-              maskColor="rgba(17, 19, 21, 0.72)"
+              nodeColor={(n) => (n.data as DagNodePayload).accentColor ?? "#64748B"}
+              maskColor="rgba(7, 11, 20, 0.78)"
               pannable
               zoomable
             />
@@ -422,7 +441,10 @@ export function ForensicGraph({
             </div>
             <div className="p-3 space-y-3 overflow-y-auto text-xs flex-1">
               <div>
-                <p className="text-[10px] font-mono uppercase text-ink-muted">Event ID</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10px] font-mono uppercase text-ink-muted">Event ID</p>
+                  <CopyButton value={selectedNodeId} title="Copy event ID" />
+                </div>
                 <p className="font-mono text-[11px] text-ink-primary break-all mt-0.5">
                   {selectedNodeId}
                 </p>

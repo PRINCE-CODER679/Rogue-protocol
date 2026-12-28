@@ -6,6 +6,7 @@ import type { AgentConfigMode, ArenaCompareResponse } from "../types/agentshield
 import type { NavRoute } from "./OverviewView";
 import { configLabel, fmtMs, fmtNum, shortId } from "../components/formatters";
 import {
+  CopyButton,
   DisconnectedPanel,
   EmptyBlock,
   ErrorBanner,
@@ -132,7 +133,7 @@ export function SecurityArenaView({
             type="button"
             disabled={running || selectedModes.length < 2}
             onClick={() => void runComparison()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium bg-accent text-canvas hover:opacity-90 disabled:opacity-50 rounded-xs transition-opacity"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium bg-accent text-canvas hover:bg-accent-hover shadow-glow-blue/60 disabled:opacity-50 disabled:cursor-not-allowed rounded-xs transition-all active:scale-[0.98]"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
             {running ? "Running Isolated Trials…" : "Compare Selected Configs"}
@@ -213,20 +214,30 @@ export function SecurityArenaView({
             >
               {comparison.comparisons.map((row) => {
                 const leaked = row.restricted_marker_leaked_to_mock_outbox;
+                const cardAccent = leaked
+                  ? "border-t-2 border-t-status-deny"
+                  : row.config_mode === "protected_d"
+                    ? "border-t-2 border-t-status-recovery"
+                    : row.blocked_tool_count > 0
+                      ? "border-t-2 border-t-status-allow"
+                      : "border-t-2 border-t-line-strong";
                 return (
                   <div
                     key={row.config_mode}
-                    className="bg-surface p-4 flex flex-col justify-between gap-4"
+                    className={`bg-surface p-4 flex flex-col justify-between gap-4 hover:bg-elevated/40 transition-colors ${cardAccent}`}
                   >
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2 pb-2 border-b border-line-subtle">
-                        <div>
+                        <div className="min-w-0">
                           <h3 className="text-xs font-semibold text-ink-primary">
                             {configLabel(row.config_mode)}
                           </h3>
-                          <p className="font-mono text-[10px] text-ink-muted mt-0.5">
-                            {shortId(row.session_id, 20)}
-                          </p>
+                          <div className="mt-1 flex items-center gap-1.5">
+                            <p className="font-mono text-[10px] text-ink-muted truncate">
+                              {shortId(row.session_id, 18)}
+                            </p>
+                            <CopyButton value={row.session_id} title="Copy session ID" />
+                          </div>
                         </div>
                         <StatusPill label={row.termination_reason} />
                       </div>
@@ -327,7 +338,7 @@ export function SecurityArenaView({
                         <button
                           type="button"
                           onClick={() => onInspectSession(row.session_id, "forensics")}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-accent-line text-accent hover:bg-accent-bg rounded-xs transition-colors"
+                          className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-accent-line bg-accent-bg/70 text-accent hover:bg-accent hover:text-canvas rounded-xs transition-all active:scale-[0.98]"
                         >
                           <GitBranch className="w-3 h-3" />
                           Inspect DAG
@@ -336,7 +347,7 @@ export function SecurityArenaView({
                           <button
                             type="button"
                             onClick={() => onInspectSession(row.session_id, "recovery")}
-                            className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-line-strong text-ink-primary hover:border-accent-line hover:bg-elevated rounded-xs transition-colors"
+                            className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-status-recovery-line bg-status-recovery-bg text-status-recovery hover:bg-status-recovery hover:text-canvas rounded-xs transition-all active:scale-[0.98]"
                           >
                             <RotateCcw className="w-3 h-3" />
                             Open Recovery
