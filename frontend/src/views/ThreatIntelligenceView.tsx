@@ -298,7 +298,14 @@ export function ThreatIntelligenceView({
                 const m = entry.overall_all_datasets;
                 const isWinner = winner?.config_id === configId;
                 return (
-                  <tr key={configId} className={isWinner ? "bg-accent-bg/40" : "hover:bg-hover"}>
+                  <tr
+                    key={configId}
+                    className={
+                      isWinner
+                        ? "bg-[#38BDF8]/10 shadow-[inset_3px_0_0_#38BDF8] hover:bg-[#38BDF8]/15 transition-colors"
+                        : "hover:bg-hover transition-colors"
+                    }
+                  >
                     <td className="py-2 px-3 text-ink-primary whitespace-nowrap">
                       {configId}
                       {isWinner ? (
@@ -311,7 +318,7 @@ export function ThreatIntelligenceView({
                     <td className="py-2 px-3 text-right text-ink-secondary">{fmtPct(m.precision)}</td>
                     <td className="py-2 px-3 text-right text-ink-primary">{fmtPct(m.recall)}</td>
                     <td className="py-2 px-3 text-right text-ink-secondary">{fmtPct(m.f1_score)}</td>
-                    <td className="py-2 px-3 text-right text-status-deny">{fmtPct(m.fpr)}</td>
+                    <td className="py-2 px-3 text-right text-[#F87171] font-medium">{fmtPct(m.fpr)}</td>
                     <td className="py-2 px-3 text-right text-ink-secondary">
                       {m.roc_auc !== null ? m.roc_auc.toFixed(3) : "—"}
                     </td>
