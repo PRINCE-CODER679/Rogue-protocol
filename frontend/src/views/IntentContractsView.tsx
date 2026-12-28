@@ -103,14 +103,19 @@ export function IntentContractsView({
                 key={c.contract_id}
                 className="border border-line bg-surface rounded-sm p-4 space-y-3 shadow-panel hover:border-line-strong transition-colors"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-line-subtle">
-                  <div className="flex items-center gap-2.5">
-                    <span className="font-mono text-xs font-medium text-ink-primary">
-                      {c.contract_id} v{c.version}
-                    </span>
-                    <StatusPill label={c.approval.status} />
+                <div className="flex flex-wrap items-start justify-between gap-3 pb-2.5 border-b border-line-subtle">
+                  <div className="space-y-1 min-w-0 flex-1">
+                    <p className="text-xs font-medium text-ink-primary leading-relaxed">
+                      {c.user_objective}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusPill label={c.approval.status} />
+                      <span className="font-mono text-[10px] text-ink-muted">
+                        {c.contract_id} v{c.version}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     <span className="font-mono text-[10px] text-ink-muted">
                       digest: {item.contract_digest_sha256.slice(0, 18)}…
                       {item.expires_at ? ` · expires ${item.expires_at.slice(0, 19)}Z` : ""}
@@ -118,8 +123,6 @@ export function IntentContractsView({
                     <CopyButton value={item.contract_digest_sha256} title="Copy SHA-256 digest" />
                   </div>
                 </div>
-
-                <p className="text-xs text-ink-primary leading-relaxed">{c.user_objective}</p>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px] font-mono">
                   <div className="p-2.5 bg-canvas border border-line-subtle rounded-xs">

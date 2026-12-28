@@ -122,10 +122,9 @@ export function PolicyExplorerView({
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-line-subtle bg-canvas text-[10px] font-mono uppercase tracking-wider text-ink-muted">
-                  <th className="py-2 px-3">Rule</th>
-                  <th className="py-2 px-3">Priority</th>
+                  <th className="py-2 px-3">Rule Description &amp; Rationale</th>
                   <th className="py-2 px-3">Effect</th>
-                  <th className="py-2 px-3">Name &amp; Rationale</th>
+                  <th className="py-2 px-3">Rule ID</th>
                   <th className="py-2 px-3">Conditions</th>
                   <th className="py-2 px-3">OWASP</th>
                 </tr>
@@ -133,21 +132,23 @@ export function PolicyExplorerView({
               <tbody className="divide-y divide-line-subtle">
                 {filteredRules.map((r) => (
                   <tr key={r.rule_id} className="hover:bg-hover align-top">
-                    <td className="py-2.5 px-3 font-mono text-[11px] text-ink-primary whitespace-nowrap">
-                      {r.rule_id}
-                      <span className="text-ink-muted ml-1">v{r.version}</span>
-                    </td>
-                    <td className="py-2.5 px-3 font-mono text-[11px] text-ink-secondary tabular-nums">
-                      {r.priority}
+                    <td className="py-2.5 px-3 max-w-[380px]">
+                      <p className="text-ink-primary font-medium leading-snug">{r.name}</p>
+                      <p className="text-[11px] text-ink-secondary mt-0.5 leading-relaxed">
+                        {r.human_readable_description}
+                      </p>
                     </td>
                     <td className="py-2.5 px-3">
                       <StatusPill label={r.effect} />
                     </td>
-                    <td className="py-2.5 px-3 max-w-[360px]">
-                      <p className="text-ink-primary font-medium">{r.name}</p>
-                      <p className="text-[11px] text-ink-secondary mt-0.5 leading-relaxed">
-                        {r.human_readable_description}
-                      </p>
+                    <td className="py-2.5 px-3 font-mono text-[11px] text-ink-primary whitespace-nowrap">
+                      <div>
+                        {r.rule_id}
+                        <span className="text-ink-muted ml-1">v{r.version}</span>
+                      </div>
+                      <div className="text-[10px] text-ink-muted tabular-nums mt-0.5">
+                        priority {r.priority}
+                      </div>
                     </td>
                     <td className="py-2.5 px-3 font-mono text-[10px] text-ink-secondary space-y-0.5 min-w-[200px]">
                       <div>
