@@ -5,7 +5,7 @@ import { apiClient, ApiError } from "../api/client";
 import type { SessionSummaryRecord, TraceInspectionResponse } from "../types/agentshield";
 import type { NavRoute } from "./OverviewView";
 import { ForensicGraph } from "../components/ForensicGraph";
-import { configLabel, shortId } from "../components/formatters";
+import { configLabel, shortId, shortSessionId } from "../components/formatters";
 import {
   CopyButton,
   DisconnectedPanel,
@@ -98,7 +98,7 @@ export function ForensicExplorerView({
             </option>
             {sessions.map((s) => (
               <option key={s.session_id} value={s.session_id}>
-                {shortId(s.session_id, 18)} · {s.scenario} · {configLabel(s.config_mode)}
+                {shortSessionId(s.session_id)} · {s.scenario} · {configLabel(s.config_mode)}
               </option>
             ))}
           </select>
@@ -165,7 +165,9 @@ export function ForensicExplorerView({
               }
             >
               <span className="inline-flex items-center gap-2">
-                <span>Interactive Provenance &amp; Recovery Graph — {traceBundle.session_id}</span>
+                <span title={traceBundle.session_id}>
+                  Interactive Provenance &amp; Recovery Graph — {shortSessionId(traceBundle.session_id)}
+                </span>
                 <CopyButton value={traceBundle.session_id} title="Copy session ID" />
               </span>
             </SectionLabel>

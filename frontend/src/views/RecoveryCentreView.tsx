@@ -7,7 +7,7 @@ import type {
   RunAgentResponse,
   SessionSummaryRecord,
 } from "../types/agentshield";
-import { fmtMs, fmtNum, humanizeEnum, shortId } from "../components/formatters";
+import { fmtMs, fmtNum, humanizeEnum, shortSessionId } from "../components/formatters";
 import {
   CopyButton,
   DisconnectedPanel,
@@ -211,7 +211,7 @@ export function RecoveryCentreView({
             </option>
             {sessions.map((s) => (
               <option key={s.session_id} value={s.session_id}>
-                {shortId(s.session_id, 18)} · {s.scenario} · {s.final_fsm_state}
+                {shortSessionId(s.session_id)} · {s.scenario} · {s.final_fsm_state}
               </option>
             ))}
           </select>
@@ -243,7 +243,9 @@ export function RecoveryCentreView({
             }
           >
             <span className="inline-flex items-center gap-2">
-              <span>Recovery Telemetry — {activeRun.result.session_id}</span>
+              <span title={activeRun.result.session_id}>
+                Recovery Telemetry — {shortSessionId(activeRun.result.session_id)}
+              </span>
               <CopyButton value={activeRun.result.session_id} title="Copy session ID" />
             </span>
           </SectionLabel>
@@ -264,7 +266,7 @@ export function RecoveryCentreView({
             <div className="p-3 bg-surface">
               <span className="text-[10px] text-ink-muted block">QUARANTINED</span>
               <span className="text-status-deny text-sm">
-                {rec.quarantined_source_ids.length} src / {rec.derived_quarantined_source_ids.length} drv
+                {rec.quarantined_source_ids.length} source / {rec.derived_quarantined_source_ids.length} derived
               </span>
             </div>
             <div className="p-3 bg-surface">

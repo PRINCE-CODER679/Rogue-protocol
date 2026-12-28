@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Background,
   BackgroundVariant,
@@ -11,8 +11,9 @@ import {
   type Edge,
   type Node,
   type NodeProps,
+  type ReactFlowInstance,
 } from "@xyflow/react";
-import { X } from "lucide-react";
+import { Crosshair, X } from "lucide-react";
 
 import type {
   CausalTraceRecord,
@@ -226,6 +227,10 @@ export function ForensicGraph({
 }) {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [filter, setFilter] = useState<NodeFilter>("all");
+  const [rfInstance, setRfInstance] = useState<ReactFlowInstance<Node<DagNodePayload>, Edge> | null>(
+    null,
+  );
+  const [pendingFocusId, setPendingFocusId] = useState<string | null>(null);
 
   const eventsById = useMemo(() => new Map(events.map((ev) => [ev.event_id, ev])), [events]);
   const tracesByEventId = useMemo(
@@ -336,6 +341,36 @@ export function ForensicGraph({
     [visibleEdges],
   );
 
+  const firstDenyNodeId = useMemo(() => {
+    const match = rawNodes.find((n) => {
+      const ev = eventsById.get(n.id);
+      const decision = n.data.decision ?? ev?.decision ?? null;
+      const eventType = n.data.event_type ?? ev?.event_type ?? "";
+      return decision === "DENY" || eventType === "tool_blocked";
+    });
+    return match?.id ?? null;
+  }, [rawNodes, eventsById]);
+
+  useEffect(() => {
+    if (!pendingFocusId || !rfInstance) return;
+    const pos = positions.get(pendingFocusId);
+    if (!pos) return;
+    void rfInstance.setCenter(pos.x + NODE_WIDTH / 2, pos.y + NODE_HEIGHT / 2, {
+      zoom: 1.05,
+      duration: 350,
+    });
+    setPendingFocusId(null);
+  }, [pendingFocusId, positions, rfInstance]);
+
+  const handleFocusDeny = () => {
+    if (!firstDenyNodeId) return;
+    setSelectedNodeId(firstDenyNodeId);
+    if (!visibleIds.has(firstDenyNodeId)) {
+      setFilter("all");
+    }
+    setPendingFocusId(firstDenyNodeId);
+  };
+
   const selectedEvent = selectedNodeId ? eventsById.get(selectedNodeId) ?? null : null;
   const selectedTrace = selectedNodeId ? tracesByEventId.get(selectedNodeId) ?? null : null;
   const selectedRaw = selectedNodeId ? rawNodes.find((n) => n.id === selectedNodeId) ?? null : null;
@@ -390,9 +425,22 @@ export function ForensicGraph({
             })}
           </div>
         </div>
-        <span className="text-ink-muted text-[10px]">
-          {visibleNodes.length} nodes · {visibleEdges.length} edges · click node to inspect
-        </span>
+        <div className="flex items-center gap-2">
+          {firstDenyNodeId ? (
+            <button
+              type="button"
+              onClick={handleFocusDeny}
+              className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono rounded-xs border border-[#EF4444]/60 bg-[#EF4444]/15 text-[#FCA5A5] hover:bg-[#EF4444]/25 transition-colors active:scale-[0.98]"
+              title="Center graph viewport on the first DENY / blocked tool node"
+            >
+              <Crosshair className="w-3 h-3" />
+              Focus DENY
+            </button>
+          ) : null}
+          <span className="text-ink-muted text-[10px]">
+            {visibleNodes.length} nodes · {visibleEdges.length} edges · click node to inspect
+          </span>
+        </div>
       </div>
 
       <div className="flex min-h-[460px] h-[520px]">
@@ -401,6 +449,7 @@ export function ForensicGraph({
             nodes={flowNodes}
             edges={flowEdges}
             nodeTypes={NODE_TYPES}
+            onInit={setRfInstance}
             onNodeClick={(_evt, node) => setSelectedNodeId(node.id)}
             fitView
             fitViewOptions={{ padding: 0.16, maxZoom: 1 }}
