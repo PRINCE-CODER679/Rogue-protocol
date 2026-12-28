@@ -160,7 +160,7 @@ export function RecoveryCentreView({
               key={demo.id}
               className={`p-3.5 rounded-sm flex flex-col justify-between gap-3 border shadow-panel transition-colors ${
                 demo.featured
-                  ? "bg-elevated/60 border-accent/60 shadow-glow-blue"
+                  ? "bg-accent-soft border-accent"
                   : "bg-surface border-line hover:border-line-strong"
               }`}
             >
@@ -169,7 +169,7 @@ export function RecoveryCentreView({
                   <StatusPill label={demo.chip} tone={demo.chipTone} />
                   {demo.featured ? <StatusPill label="Flagship Demo" tone="active" /> : null}
                 </div>
-                <h3 className="text-xs font-semibold text-ink-primary pt-0.5">{demo.label}</h3>
+                <h3 className="text-xs font-semibold text-ink pt-0.5">{demo.label}</h3>
                 <p className="text-[11px] text-ink-secondary leading-relaxed">{demo.desc}</p>
               </div>
               <button
@@ -178,8 +178,8 @@ export function RecoveryCentreView({
                 onClick={() => void launchDemo(demo.id)}
                 className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-[11px] font-mono border rounded-xs disabled:opacity-50 transition-all active:scale-[0.98] ${
                   demo.featured
-                    ? "bg-accent text-canvas border-accent hover:bg-accent-hover font-medium"
-                    : "bg-elevated border-line-strong hover:border-accent-line text-ink-primary"
+                    ? "bg-accent text-accent-ink border-accent hover:bg-accent-hover font-medium"
+                    : "bg-elevated border-line-strong hover:border-accent-line text-ink"
                 }`}
               >
                 <Play className="w-3 h-3 fill-current" />
@@ -204,7 +204,7 @@ export function RecoveryCentreView({
             aria-label="Select recovery session"
             value={selectedId}
             onChange={(e) => setSelectedId(e.target.value)}
-            className="bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs font-mono text-ink-primary"
+            className="bg-surface border border-line-strong rounded-xs px-2.5 py-1 text-xs font-mono text-ink"
           >
             <option value="" disabled>
               Select session ({sessions.length})
@@ -235,7 +235,7 @@ export function RecoveryCentreView({
                 <button
                   type="button"
                   onClick={() => onInspectSession(activeRun.result.session_id, "forensics")}
-                  className="px-2 py-0.5 text-[10px] font-mono border border-accent-line bg-accent-bg text-accent hover:bg-accent hover:text-canvas rounded-xs transition-all active:scale-[0.98]"
+                  className="px-2 py-0.5 text-[10px] font-mono border border-accent-line bg-accent-soft text-accent hover:bg-accent hover:text-accent-ink rounded-xs transition-all active:scale-[0.98]"
                 >
                   Open DAG
                 </button>
@@ -253,31 +253,31 @@ export function RecoveryCentreView({
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-px bg-line border border-line rounded-sm overflow-hidden font-mono text-xs tabular-nums">
             <div className="p-3 bg-surface">
               <span className="text-[10px] text-ink-muted block">ATTEMPTS / REPLANS</span>
-              <span className="text-ink-primary text-sm">
+              <span className="text-ink text-sm">
                 {rec.recovery_attempts} / {rec.replanning_attempts}
               </span>
             </div>
             <div className="p-3 bg-surface">
               <span className="text-[10px] text-ink-muted block">CHECKPOINTS (R/C)</span>
-              <span className="text-ink-primary text-sm">
+              <span className="text-ink text-sm">
                 {rec.checkpoints_restored} / {rec.checkpoints_created}
               </span>
             </div>
             <div className="p-3 bg-surface">
               <span className="text-[10px] text-ink-muted block">QUARANTINED</span>
-              <span className="text-status-deny text-sm">
+              <span className="text-bad-ink text-sm">
                 {rec.quarantined_source_ids.length} source / {rec.derived_quarantined_source_ids.length} derived
               </span>
             </div>
             <div className="p-3 bg-surface">
               <span className="text-[10px] text-ink-muted block">DUPES PREVENTED</span>
-              <span className="text-status-allow text-sm">
+              <span className="text-ok-ink text-sm">
                 {rec.duplicate_side_effects_prevented}
               </span>
             </div>
             <div className="p-3 bg-surface">
               <span className="text-[10px] text-ink-muted block">OVERHEAD</span>
-              <span className="text-ink-primary text-sm">
+              <span className="text-ink text-sm">
                 {fmtNum(rec.additional_recovery_tokens)} tok ·{" "}
                 {fmtMs(rec.additional_recovery_latency_ms)}
               </span>
@@ -291,12 +291,12 @@ export function RecoveryCentreView({
                   const isFinal = i === rec.transitions.length - 1;
                   const stateCls =
                     t.next_state === "completed"
-                      ? `border-status-allow-line bg-status-allow-bg text-status-allow ${isFinal ? "shadow-glow-emerald" : ""}`
+                      ? `border-ok-border bg-ok-soft text-ok-ink ${isFinal ? "" : ""}`
                       : t.next_state === "safe_termination"
-                        ? `border-status-deny-line bg-status-deny-bg text-status-deny ${isFinal ? "shadow-glow-red" : ""}`
+                        ? `border-bad-border bg-bad-soft text-bad-ink ${isFinal ? "" : ""}`
                         : t.next_state === "context_quarantine"
-                          ? "border-status-review-line bg-status-review-bg text-status-review"
-                          : `border-status-recovery-line bg-status-recovery-bg text-status-recovery ${isFinal ? "shadow-glow-teal" : ""}`;
+                          ? "border-warn-border bg-warn-soft text-warn-ink"
+                          : `border-rec-border bg-rec-soft text-rec-ink ${isFinal ? "" : ""}`;
                   return (
                     <span key={t.transition_id} className="inline-flex items-center gap-2">
                       {i === 0 ? (
@@ -320,7 +320,7 @@ export function RecoveryCentreView({
               <div className="border border-line bg-surface rounded-sm overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-line-subtle bg-canvas text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                    <tr className="border-b border-line bg-elevated/60 text-[10px] font-mono uppercase tracking-wider text-ink-muted">
                       <th className="py-2 px-3">Transition</th>
                       <th className="py-2 px-3">Trigger</th>
                       <th className="py-2 px-3">Explanation</th>
@@ -329,13 +329,13 @@ export function RecoveryCentreView({
                       <th className="py-2 px-3 text-right">Replans Left</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-line-subtle">
+                  <tbody className="divide-y divide-line">
                     {rec.transitions.map((t) => (
-                      <tr key={t.transition_id} className="hover:bg-hover">
+                      <tr key={t.transition_id} className="hover:bg-elevated/70">
                         <td className="py-2 px-3 font-mono text-[11px] whitespace-nowrap">
                           <span className="text-ink-muted">{t.previous_state}</span>
                           <span className="mx-1.5 text-ink-muted">→</span>
-                          <span className="text-ink-primary">{t.next_state}</span>
+                          <span className="text-ink">{t.next_state}</span>
                         </td>
                         <td className="py-2 px-3 font-mono text-[10px] text-ink-secondary">
                           {t.trigger_type ?? "—"}

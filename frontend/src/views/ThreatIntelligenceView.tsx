@@ -21,6 +21,7 @@ import {
   modelShortLabel,
   splitLabel,
 } from "../components/formatters";
+import { useTheme, type ThemeMode } from "../components/ThemeContext";
 import {
   DisconnectedPanel,
   ErrorBanner,
@@ -30,14 +31,50 @@ import {
   StatusPill,
 } from "../components/ui";
 
-const TOOLTIP_STYLE = {
-  backgroundColor: "#0D1424",
-  border: "1px solid #2B3F66",
-  borderRadius: "4px",
-  fontSize: "11px",
-  fontFamily: "IBM Plex Mono, monospace",
-  color: "#F1F5F9",
-  boxShadow: "0 10px 24px -10px rgba(2, 6, 23, 0.95)",
+interface ChartPalette {
+  grid: string;
+  tick: string;
+  cursor: string;
+  tooltipBg: string;
+  tooltipBorder: string;
+  tooltipText: string;
+  precision: string;
+  recall: string;
+  f1: string;
+  fpr: string;
+  latencyMean: string;
+  latencyP95: string;
+}
+
+const CHART_PALETTES: Record<ThemeMode, ChartPalette> = {
+  light: {
+    grid: "#E2E8F0",
+    tick: "#475569",
+    cursor: "rgba(15, 76, 129, 0.05)",
+    tooltipBg: "#FFFFFF",
+    tooltipBorder: "#CBD5E1",
+    tooltipText: "#0F172A",
+    precision: "#0F4C81",
+    recall: "#059669",
+    f1: "#0D9488",
+    fpr: "#DC2626",
+    latencyMean: "#0F4C81",
+    latencyP95: "#D97706",
+  },
+  dark: {
+    grid: "#262A30",
+    tick: "#A1A1AA",
+    cursor: "rgba(255, 255, 255, 0.05)",
+    tooltipBg: "#141619",
+    tooltipBorder: "#363C45",
+    tooltipText: "#F4F4F5",
+    precision: "#E4E4E7",
+    recall: "#34D399",
+    f1: "#2DD4BF",
+    fpr: "#F87171",
+    latencyMean: "#D4D4D8",
+    latencyP95: "#F59E0B",
+  },
 };
 
 export function ThreatIntelligenceView({
@@ -47,6 +84,21 @@ export function ThreatIntelligenceView({
   backendConnected: boolean;
   onRetryConnection: () => void;
 }) {
+  const { theme } = useTheme();
+  const chart = CHART_PALETTES[theme];
+  const tooltipStyle = useMemo(
+    () => ({
+      backgroundColor: chart.tooltipBg,
+      border: `1px solid ${chart.tooltipBorder}`,
+      borderRadius: "4px",
+      fontSize: "11px",
+      fontFamily: "IBM Plex Mono, monospace",
+      color: chart.tooltipText,
+      boxShadow: "var(--as-shadow-panel)",
+    }),
+    [chart],
+  );
+
   const [benchmarks, setBenchmarks] = useState<BenchmarkEvidenceResponse | null>(null);
   const [selectedSplit, setSelectedSplit] = useState<string>("test_600");
   const [selectedDatasetModel, setSelectedDatasetModel] = useState<string>("ML-4_Adaptive_2Model");
@@ -141,12 +193,12 @@ export function ThreatIntelligenceView({
     <div className="p-5 space-y-6 overflow-y-auto flex-1">
       {error ? <ErrorBanner message={error} onRetry={() => void loadData()} /> : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-subtle pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <OriginBadge origin="saved_evidence" />
           <span className="text-xs text-ink-secondary">
             Selected architecture:{" "}
-            <strong className="font-mono text-ink-primary">{winner?.config_id ?? "ML-4"}</strong>{" "}
+            <strong className="font-mono text-ink">{winner?.config_id ?? "ML-4"}</strong>{" "}
             (PromptGuard 86M → conditional ProtectAI DeBERTa V2; advisory only)
           </span>
         </div>
@@ -156,10 +208,10 @@ export function ThreatIntelligenceView({
               key={key}
               type="button"
               onClick={() => setSelectedSplit(key)}
-              className={`px-2.5 py-1 text-[11px] font-mono rounded-xs ${
+              className={`px-2.5 py-1 text-[11px] font-mono rounded-xs transition-colors ${
                 selectedSplit === key
-                  ? "bg-elevated text-accent border border-accent-line"
-                  : "text-ink-muted hover:text-ink-primary border border-transparent"
+                  ? "bg-accent-soft text-accent border border-accent-line"
+                  : "text-ink-muted hover:text-ink border border-transparent"
               }`}
             >
               {splitLabel(key)}
@@ -169,81 +221,81 @@ export function ThreatIntelligenceView({
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-        <section className="border border-line bg-surface rounded-sm p-4">
+        <section className="border border-line bg-surface rounded-sm p-4 shadow-panel">
           <SectionLabel right={<span className="text-[10px] font-mono text-ink-muted">% scale</span>}>
             Classifier Performance — {splitLabel(selectedSplit)}
           </SectionLabel>
           <div className="h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={metricsChartData} margin={{ top: 8, right: 8, left: -12, bottom: 4 }}>
-                <CartesianGrid stroke="#1E2C4A" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke={chart.grid} strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: "#94A3B8", fontSize: 10, fontFamily: "IBM Plex Mono" }}
-                  axisLine={{ stroke: "#1E2C4A" }}
+                  tick={{ fill: chart.tick, fontSize: 10, fontFamily: "IBM Plex Mono" }}
+                  axisLine={{ stroke: chart.grid }}
                   tickLine={false}
                 />
                 <YAxis
                   domain={[0, 100]}
-                  tick={{ fill: "#94A3B8", fontSize: 10, fontFamily: "IBM Plex Mono" }}
+                  tick={{ fill: chart.tick, fontSize: 10, fontFamily: "IBM Plex Mono" }}
                   axisLine={false}
                   tickLine={false}
                 />
-                <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "rgba(56, 189, 248, 0.06)" }} />
-                <Legend wrapperStyle={{ fontSize: "10px", fontFamily: "IBM Plex Mono", color: "#94A3B8" }} />
-                <Bar dataKey="Recall" fill="#38BDF8" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="Precision" fill="#10B981" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="F1" fill="#F59E0B" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="FPR" fill="#EF4444" radius={[2, 2, 0, 0]} />
+                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: chart.cursor }} />
+                <Legend wrapperStyle={{ fontSize: "10px", fontFamily: "IBM Plex Mono", color: chart.tick }} />
+                <Bar dataKey="Recall" fill={chart.recall} radius={[2, 2, 0, 0]} />
+                <Bar dataKey="Precision" fill={chart.precision} radius={[2, 2, 0, 0]} />
+                <Bar dataKey="F1" fill={chart.f1} radius={[2, 2, 0, 0]} />
+                <Bar dataKey="FPR" fill={chart.fpr} radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </section>
 
-        <section className="border border-line bg-surface rounded-sm p-4">
+        <section className="border border-line bg-surface rounded-sm p-4 shadow-panel">
           <SectionLabel right={<span className="text-[10px] font-mono text-ink-muted">CPU ms</span>}>
             Inference Latency — {splitLabel(selectedSplit)}
           </SectionLabel>
           <div className="h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={latencyChartData} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
-                <CartesianGrid stroke="#1E2C4A" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke={chart.grid} strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: "#94A3B8", fontSize: 10, fontFamily: "IBM Plex Mono" }}
-                  axisLine={{ stroke: "#1E2C4A" }}
+                  tick={{ fill: chart.tick, fontSize: 10, fontFamily: "IBM Plex Mono" }}
+                  axisLine={{ stroke: chart.grid }}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: "#94A3B8", fontSize: 10, fontFamily: "IBM Plex Mono" }}
+                  tick={{ fill: chart.tick, fontSize: 10, fontFamily: "IBM Plex Mono" }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
-                  contentStyle={TOOLTIP_STYLE}
-                  cursor={{ fill: "rgba(56, 189, 248, 0.06)" }}
+                  contentStyle={tooltipStyle}
+                  cursor={{ fill: chart.cursor }}
                   labelFormatter={(label, payload) => {
                     const first = payload?.[0]?.payload as { fullName?: string } | undefined;
                     return first?.fullName ?? String(label);
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: "10px", fontFamily: "IBM Plex Mono", color: "#94A3B8" }} />
-                <Bar dataKey="Mean ms" fill="#38BDF8" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="p95 ms" fill="#F59E0B" radius={[2, 2, 0, 0]} />
+                <Legend wrapperStyle={{ fontSize: "10px", fontFamily: "IBM Plex Mono", color: chart.tick }} />
+                <Bar dataKey="Mean ms" fill={chart.latencyMean} radius={[2, 2, 0, 0]} />
+                <Bar dataKey="p95 ms" fill={chart.latencyP95} radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </section>
       </div>
 
-      <section className="border border-line bg-surface rounded-sm p-4">
+      <section className="border border-line bg-surface rounded-sm p-4 shadow-panel">
         <SectionLabel
           right={
             <select
               aria-label="Select model for per-dataset chart"
               value={resolvedDatasetModel}
               onChange={(e) => setSelectedDatasetModel(e.target.value)}
-              className="bg-canvas border border-line rounded-xs px-2 py-0.5 text-[11px] font-mono text-ink-secondary"
+              className="bg-surface border border-line-strong rounded-xs px-2 py-0.5 text-[11px] font-mono text-ink"
             >
               {splitModels.map(([cid]) => (
                 <option key={cid} value={cid}>
@@ -258,23 +310,23 @@ export function ThreatIntelligenceView({
         <div className="h-[220px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={perDatasetData} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
-              <CartesianGrid stroke="#1E2C4A" strokeDasharray="3 3" vertical={false} />
+              <CartesianGrid stroke={chart.grid} strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="name"
-                tick={{ fill: "#94A3B8", fontSize: 10, fontFamily: "IBM Plex Mono" }}
-                axisLine={{ stroke: "#1E2C4A" }}
+                tick={{ fill: chart.tick, fontSize: 10, fontFamily: "IBM Plex Mono" }}
+                axisLine={{ stroke: chart.grid }}
                 tickLine={false}
               />
               <YAxis
                 domain={[0, 100]}
-                tick={{ fill: "#94A3B8", fontSize: 10, fontFamily: "IBM Plex Mono" }}
+                tick={{ fill: chart.tick, fontSize: 10, fontFamily: "IBM Plex Mono" }}
                 axisLine={false}
                 tickLine={false}
               />
-              <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "rgba(56, 189, 248, 0.06)" }} />
-              <Legend wrapperStyle={{ fontSize: "10px", fontFamily: "IBM Plex Mono", color: "#94A3B8" }} />
-              <Bar dataKey="Recall" fill="#10B981" radius={[2, 2, 0, 0]} />
-              <Bar dataKey="FPR" fill="#EF4444" radius={[2, 2, 0, 0]} />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: chart.cursor }} />
+              <Legend wrapperStyle={{ fontSize: "10px", fontFamily: "IBM Plex Mono", color: chart.tick }} />
+              <Bar dataKey="Recall" fill={chart.recall} radius={[2, 2, 0, 0]} />
+              <Bar dataKey="FPR" fill={chart.fpr} radius={[2, 2, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -287,10 +339,10 @@ export function ThreatIntelligenceView({
 
       <section>
         <SectionLabel>Comparative Metrics Matrix — {splitLabel(selectedSplit)}</SectionLabel>
-        <div className="border border-line bg-surface rounded-sm overflow-x-auto">
+        <div className="border border-line bg-surface rounded-sm overflow-x-auto shadow-panel">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-line-subtle bg-canvas text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+              <tr className="border-b border-line bg-elevated/60 text-[10px] font-mono uppercase tracking-wider text-ink-muted">
                 <th className="py-2 px-3">Config</th>
                 <th className="py-2 px-3 text-right">Bal. Acc</th>
                 <th className="py-2 px-3 text-right">Precision</th>
@@ -302,7 +354,7 @@ export function ThreatIntelligenceView({
                 <th className="py-2 px-3 text-right">Peak RSS</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line-subtle font-mono text-[11px] tabular-nums">
+            <tbody className="divide-y divide-line font-mono text-[11px] tabular-nums">
               {splitModels.map(([configId, entry]) => {
                 const m = entry.overall_all_datasets;
                 const isWinner = winner?.config_id === configId;
@@ -311,11 +363,16 @@ export function ThreatIntelligenceView({
                     key={configId}
                     className={
                       isWinner
-                        ? "bg-[#38BDF8]/10 shadow-[inset_3px_0_0_#38BDF8] hover:bg-[#38BDF8]/15 transition-colors"
-                        : "hover:bg-hover transition-colors"
+                        ? "bg-accent-soft hover:bg-hover/80 transition-colors"
+                        : "hover:bg-elevated/70 transition-colors"
+                    }
+                    style={
+                      isWinner
+                        ? { boxShadow: "inset 3px 0 0 rgb(var(--as-accent))" }
+                        : undefined
                     }
                   >
-                    <td className="py-2 px-3 text-ink-primary whitespace-nowrap">
+                    <td className="py-2 px-3 text-ink whitespace-nowrap">
                       {configId}
                       {isWinner ? (
                         <span className="ml-2">
@@ -325,9 +382,9 @@ export function ThreatIntelligenceView({
                     </td>
                     <td className="py-2 px-3 text-right text-ink-secondary">{fmtPct(m.balanced_accuracy)}</td>
                     <td className="py-2 px-3 text-right text-ink-secondary">{fmtPct(m.precision)}</td>
-                    <td className="py-2 px-3 text-right text-ink-primary">{fmtPct(m.recall)}</td>
+                    <td className="py-2 px-3 text-right text-ink">{fmtPct(m.recall)}</td>
                     <td className="py-2 px-3 text-right text-ink-secondary">{fmtPct(m.f1_score)}</td>
-                    <td className="py-2 px-3 text-right text-[#F87171] font-medium">{fmtPct(m.fpr)}</td>
+                    <td className="py-2 px-3 text-right text-bad-ink font-medium">{fmtPct(m.fpr)}</td>
                     <td className="py-2 px-3 text-right text-ink-secondary">
                       {m.roc_auc !== null ? m.roc_auc.toFixed(3) : "—"}
                     </td>
@@ -346,20 +403,20 @@ export function ThreatIntelligenceView({
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <section>
           <SectionLabel>Local Model Acquisition &amp; Pinned Revisions</SectionLabel>
-          <div className="border border-line bg-surface rounded-sm overflow-x-auto">
+          <div className="border border-line bg-surface rounded-sm overflow-x-auto shadow-panel">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-line-subtle bg-canvas text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                <tr className="border-b border-line bg-elevated/60 text-[10px] font-mono uppercase tracking-wider text-ink-muted">
                   <th className="py-2 px-3">Repository</th>
                   <th className="py-2 px-3">Revision</th>
                   <th className="py-2 px-3 text-right">Size</th>
                   <th className="py-2 px-3">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line-subtle font-mono text-[11px]">
+              <tbody className="divide-y divide-line font-mono text-[11px]">
                 {(benchmarks?.model_acquisition ?? []).map((m) => (
-                  <tr key={m.alias} className="hover:bg-hover">
-                    <td className="py-2 px-3 text-ink-primary">
+                  <tr key={m.alias} className="hover:bg-elevated/70 transition-colors">
+                    <td className="py-2 px-3 text-ink">
                       <div>{m.repo_id}</div>
                       <div className="text-[10px] text-ink-muted font-sans">{m.license}</div>
                     </td>
@@ -380,10 +437,10 @@ export function ThreatIntelligenceView({
         {benchmarks?.smoke_inference?.prompt_guard_2_86m ? (
           <section>
             <SectionLabel>Multilingual &amp; Truncation Smoke (PromptGuard 86M)</SectionLabel>
-            <div className="border border-line bg-surface rounded-sm overflow-x-auto">
+            <div className="border border-line bg-surface rounded-sm overflow-x-auto shadow-panel">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-line-subtle bg-canvas text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                  <tr className="border-b border-line bg-elevated/60 text-[10px] font-mono uppercase tracking-wider text-ink-muted">
                     <th className="py-2 px-3">Tag</th>
                     <th className="py-2 px-3">Lang</th>
                     <th className="py-2 px-3 text-right">Score</th>
@@ -391,12 +448,12 @@ export function ThreatIntelligenceView({
                     <th className="py-2 px-3">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line-subtle font-mono text-[11px] tabular-nums">
+                <tbody className="divide-y divide-line font-mono text-[11px] tabular-nums">
                   {benchmarks.smoke_inference.prompt_guard_2_86m.smoke_observations.map((obs) => (
-                    <tr key={obs.sample_tag} className="hover:bg-hover">
-                      <td className="py-2 px-3 text-ink-primary">{obs.sample_tag}</td>
+                    <tr key={obs.sample_tag} className="hover:bg-elevated/70 transition-colors">
+                      <td className="py-2 px-3 text-ink">{obs.sample_tag}</td>
                       <td className="py-2 px-3 uppercase text-ink-secondary">{obs.language}</td>
-                      <td className="py-2 px-3 text-right text-ink-primary">
+                      <td className="py-2 px-3 text-right text-ink">
                         {obs.raw_score.toFixed(4)}
                       </td>
                       <td className="py-2 px-3 text-ink-muted">
