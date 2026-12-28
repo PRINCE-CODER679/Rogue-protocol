@@ -1,4 +1,4 @@
-import { SectionLabel, StatusPill } from "../components/ui";
+import { CopyButton, SectionLabel, StatusPill } from "../components/ui";
 
 export function DocumentationView() {
   return (
@@ -82,8 +82,17 @@ export function DocumentationView() {
       </section>
 
       <section>
-        <SectionLabel>Local Startup &amp; Reproducibility (Windows PowerShell)</SectionLabel>
-        <pre className="p-3.5 bg-canvas border border-line rounded-sm font-mono text-[11px] text-ink-secondary overflow-x-auto leading-relaxed">
+        <SectionLabel
+          right={
+            <CopyButton
+              value="powershell -ExecutionPolicy Bypass -File .\scripts\start_agentshield.ps1"
+              label="Copy Startup Cmd"
+            />
+          }
+        >
+          Local Startup &amp; Reproducibility (Windows PowerShell)
+        </SectionLabel>
+        <pre className="p-3.5 bg-surface border border-line rounded-sm shadow-panel font-mono text-[11px] text-ink-secondary overflow-x-auto leading-relaxed">
 {`# Start both FastAPI (:8000) and Vite (:5173) without duplicate processes:
 powershell -ExecutionPolicy Bypass -File .\\scripts\\start_agentshield.ps1
 

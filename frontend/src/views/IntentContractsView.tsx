@@ -4,6 +4,7 @@ import { RefreshCw } from "lucide-react";
 import { apiClient, ApiError } from "../api/client";
 import type { ContractRecordResponse } from "../types/agentshield";
 import {
+  CopyButton,
   DisconnectedPanel,
   EmptyBlock,
   ErrorBanner,
@@ -82,7 +83,7 @@ export function IntentContractsView({
             return (
               <div
                 key={c.contract_id}
-                className="border border-line bg-surface rounded-sm p-4 space-y-3"
+                className="border border-line bg-surface rounded-sm p-4 space-y-3 shadow-panel hover:border-line-strong transition-colors"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-line-subtle">
                   <div className="flex items-center gap-2.5">
@@ -91,10 +92,13 @@ export function IntentContractsView({
                     </span>
                     <StatusPill label={c.approval.status} />
                   </div>
-                  <span className="font-mono text-[10px] text-ink-muted">
-                    digest: {item.contract_digest_sha256.slice(0, 18)}…
-                    {item.expires_at ? ` · expires ${item.expires_at.slice(0, 19)}Z` : ""}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[10px] text-ink-muted">
+                      digest: {item.contract_digest_sha256.slice(0, 18)}…
+                      {item.expires_at ? ` · expires ${item.expires_at.slice(0, 19)}Z` : ""}
+                    </span>
+                    <CopyButton value={item.contract_digest_sha256} title="Copy SHA-256 digest" />
+                  </div>
                 </div>
 
                 <p className="text-xs text-ink-primary leading-relaxed">{c.user_objective}</p>

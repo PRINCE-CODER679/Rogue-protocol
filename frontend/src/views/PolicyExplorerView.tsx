@@ -118,7 +118,7 @@ export function PolicyExplorerView({
             </div>
           </div>
 
-          <div className="border border-line bg-surface rounded-sm overflow-x-auto">
+          <div className="border border-line bg-surface rounded-sm shadow-panel overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-line-subtle bg-canvas text-[10px] font-mono uppercase tracking-wider text-ink-muted">

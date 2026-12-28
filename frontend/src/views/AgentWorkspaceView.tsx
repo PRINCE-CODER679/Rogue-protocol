@@ -22,6 +22,7 @@ import type {
 } from "../types/agentshield";
 import { fmtMs, fmtNum, humanizeEnum, shortId } from "../components/formatters";
 import {
+  CopyButton,
   DisconnectedPanel,
   ErrorBanner,
   LoadingBlock,
@@ -284,7 +285,7 @@ export function AgentWorkspaceView({
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleItem(selectedTools, tool.tool_name, setSelectedTools)}
-                      className="mt-0.5 accent-[#B4A17C]"
+                      className="mt-0.5 accent-[#38BDF8]"
                     />
                     <span className="min-w-0">
                       <span className="block text-[11px] font-medium text-ink-primary">
@@ -323,7 +324,7 @@ export function AgentWorkspaceView({
                         onChange={() =>
                           toggleItem(selectedResources, r.resource_id, setSelectedResources)
                         }
-                        className="mt-0.5 accent-[#B4A17C]"
+                        className="mt-0.5 accent-[#38BDF8]"
                       />
                       <div className="min-w-0">
                         <div className="text-[11px] text-ink-primary font-medium truncate">
@@ -366,7 +367,7 @@ export function AgentWorkspaceView({
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleItem(selectedDests, d.address, setSelectedDests)}
-                      className="mt-0.5 accent-[#B4A17C]"
+                      className="mt-0.5 accent-[#38BDF8]"
                     />
                     <span className="min-w-0">
                       <span className="block text-[11px] text-ink-primary font-medium">
@@ -471,7 +472,10 @@ export function AgentWorkspaceView({
                     </span>
                   </div>
                   <div className="col-span-2">
-                    <span className="text-ink-muted block text-[10px]">SHA-256 DIGEST</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-ink-muted block text-[10px]">SHA-256 DIGEST</span>
+                      <CopyButton value={draft.contract_digest_sha256} title="Copy SHA-256 digest" />
+                    </div>
                     <span className="text-ink-secondary break-all text-[10px]">
                       {draft.contract_digest_sha256}
                     </span>
@@ -598,7 +602,7 @@ export function AgentWorkspaceView({
                   type="checkbox"
                   checked={allowNetwork}
                   onChange={(e) => setAllowNetwork(e.target.checked)}
-                  className="mt-0.5 accent-[#C4934A]"
+                  className="mt-0.5 accent-[#F59E0B]"
                 />
                 <span>
                   I authorize outbound HTTPS requests to the configured hosted provider using
@@ -618,7 +622,7 @@ export function AgentWorkspaceView({
                 type="checkbox"
                 checked={enableLiveMl}
                 onChange={(e) => setEnableLiveMl(e.target.checked)}
-                className="mt-0.5 accent-[#B4A17C]"
+                className="mt-0.5 accent-[#38BDF8]"
               />
               <span>
                 Enable live sequential <code className="font-mono text-ink-primary">ML-4</code> CPU
@@ -640,7 +644,7 @@ export function AgentWorkspaceView({
               type="button"
               disabled={!isApproved || executing || (providerKind === "openai_compatible" && !allowNetwork)}
               onClick={() => void handleExecute()}
-              className="w-full py-2 text-xs font-medium bg-ink-primary text-canvas hover:bg-white rounded-xs disabled:opacity-40 inline-flex items-center justify-center gap-1.5"
+              className="w-full py-2 text-xs font-medium bg-accent text-canvas hover:bg-accent-hover shadow-glow-blue/60 rounded-xs disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.98]"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               {executing ? "Executing Through Zero-Trust Gateway…" : "Execute Approved Contract"}
@@ -676,7 +680,10 @@ export function AgentWorkspaceView({
               </div>
             }
           >
-            04 · Actual Task Output &amp; Security Evidence ({shortId(res.session_id, 20)})
+            <span className="inline-flex items-center gap-2">
+              <span>04 · Actual Task Output &amp; Security Evidence ({shortId(res.session_id, 20)})</span>
+              <CopyButton value={res.session_id} title="Copy session ID" />
+            </span>
           </SectionLabel>
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-px bg-line border border-line rounded-sm overflow-hidden font-mono text-xs tabular-nums">
