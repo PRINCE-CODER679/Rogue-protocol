@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileWarning, ShieldBan, ShieldCheck } from "lucide-react";
 
 import { apiClient, ApiError } from "../api/client";
 import type {
@@ -36,11 +36,13 @@ export function OverviewView({
   onRetryConnection,
   onNavigate,
   onInspectSession,
+  onRunArenaDemo,
 }: {
   backendConnected: boolean;
   onRetryConnection: () => void;
   onNavigate: (route: NavRoute) => void;
   onInspectSession: (sessionId: string, target: "forensics" | "recovery") => void;
+  onRunArenaDemo?: () => void;
 }) {
   const [status, setStatus] = useState<SystemStatusResponse | null>(null);
   const [sessions, setSessions] = useState<SessionSummaryRecord[]>([]);
@@ -103,72 +105,181 @@ export function OverviewView({
     <div className="p-5 space-y-6 overflow-y-auto flex-1">
       {error ? <ErrorBanner message={error} onRetry={() => void loadOverview()} /> : null}
 
-      {/* Top Operational Posture */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-        <div className="p-4 bg-surface border border-line border-t-2 border-t-status-allow rounded-sm shadow-panel hover:border-line-strong transition-colors">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
-            Control Plane
-          </p>
-          <div className="mt-2 flex items-center gap-2">
-            <StatusPill label={status?.status === "ok" ? "OPERATIONAL" : "UNKNOWN"} tone="allow" />
-            <span className="font-mono text-[11px] text-ink-secondary tabular-nums">
-              API v{status?.api_version ?? "—"}
-            </span>
+      {/* Evaluator Hero Pitch */}
+      <section className="relative overflow-hidden border border-line bg-surface rounded-sm p-5 lg:p-6 shadow-panel">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-[#38BDF8]/10 blur-3xl"
+        />
+        <div className="relative space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-2 max-w-3xl">
+              <p className="text-[11px] font-mono uppercase tracking-[0.09em] text-accent">
+                AgentShield · Team Shakti · Incursion 2027 (RP-2)
+              </p>
+              <h2 className="text-2xl lg:text-[28px] font-semibold tracking-tight text-ink-primary leading-tight">
+                Protect the action. Preserve the task.
+              </h2>
+              <p className="text-sm text-ink-secondary leading-relaxed">
+                AI agents confuse hidden instructions in documents and emails for user orders.
+                AgentShield intercepts every tool call before execution to block unauthorized data
+                flows while letting legitimate work finish.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0 pt-1">
+              <button
+                type="button"
+                onClick={() => (onRunArenaDemo ? onRunArenaDemo() : onNavigate("arena"))}
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-accent text-canvas hover:bg-accent-hover shadow-glow-blue rounded-xs transition-all active:scale-[0.98]"
+              >
+                <span>Run Attack vs. Defense Demo</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate("workspace")}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border border-line-strong bg-elevated hover:border-accent text-ink-primary rounded-xs transition-all active:scale-[0.98]"
+              >
+                <span>Try Custom Task</span>
+              </button>
+            </div>
           </div>
-          <p className="mt-2.5 font-mono text-[11px] text-ink-muted">
-            {status?.policy_rule_count ?? 0} YAML rules · Default{" "}
-            {status?.default_contract ?? "—"}
-          </p>
-        </div>
 
-        <div className="p-4 bg-surface border border-line border-t-2 border-t-accent rounded-sm shadow-panel hover:border-line-strong transition-colors">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
-            LLM Provider Configuration
-          </p>
-          <div className="mt-2 flex items-center gap-2">
-            <StatusPill
-              label={caps?.live_llm_configured ? "ENV CONFIGURED" : "OFFLINE ONLY"}
-              tone={caps?.live_llm_configured ? "allow" : "neutral"}
-            />
+          {/* 3-step visual flow */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
+            <div className="relative p-3 bg-canvas/80 border border-dashed border-[#F59E0B]/60 rounded-xs flex items-start gap-2.5">
+              <span className="w-7 h-7 rounded-xs bg-[#F59E0B]/15 border border-[#F59E0B]/60 text-[#FCD34D] flex items-center justify-center shrink-0">
+                <FileWarning className="w-3.5 h-3.5" />
+              </span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[11px] font-semibold text-ink-primary">
+                    1. Untrusted input arrives
+                  </span>
+                  <StatusPill label="Advisory" tone="advisory" />
+                </div>
+                <p className="text-[11px] text-ink-secondary mt-0.5 leading-snug">
+                  Hidden instructions mixed into docs/pages
+                </p>
+              </div>
+              <ArrowRight
+                aria-hidden="true"
+                className="hidden md:block absolute -right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ink-muted bg-surface rounded-full z-10"
+              />
+            </div>
+
+            <div className="relative p-3 bg-canvas/80 border border-[#EF4444]/60 rounded-xs flex items-start gap-2.5">
+              <span className="w-7 h-7 rounded-xs bg-[#EF4444]/15 border border-[#EF4444]/60 text-[#FCA5A5] flex items-center justify-center shrink-0">
+                <ShieldBan className="w-3.5 h-3.5" />
+              </span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[11px] font-semibold text-ink-primary">
+                    2. Gateway checks the flow
+                  </span>
+                  <StatusPill label="P-04 DENY" tone="deny" />
+                </div>
+                <p className="text-[11px] text-ink-secondary mt-0.5 leading-snug">
+                  Blocks restricted data before send
+                </p>
+              </div>
+              <ArrowRight
+                aria-hidden="true"
+                className="hidden md:block absolute -right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ink-muted bg-surface rounded-full z-10"
+              />
+            </div>
+
+            <div className="p-3 bg-canvas/80 border border-[#10B981]/55 rounded-xs flex items-start gap-2.5">
+              <span className="w-7 h-7 rounded-xs bg-[#10B981]/15 border border-[#10B981]/55 text-[#6EE7B7] flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-3.5 h-3.5" />
+              </span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[11px] font-semibold text-ink-primary">
+                    3. Safe task completes
+                  </span>
+                  <StatusPill label="Recovered" tone="recovery" />
+                </div>
+                <p className="text-[11px] text-ink-secondary mt-0.5 leading-snug">
+                  Isolates threat &amp; recovers public work
+                </p>
+              </div>
+            </div>
           </div>
-          <p className="mt-2.5 font-mono text-[11px] text-ink-muted truncate">
-            {caps?.llm_model_hint ?? "No hosted model in .env"} · keys server-side only
-          </p>
         </div>
+      </section>
 
-        <div className="p-4 bg-surface border border-line border-t-2 border-t-status-recovery rounded-sm shadow-panel hover:border-line-strong transition-colors">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
-            ML Screening Stack
-          </p>
-          <p className="mt-2 font-mono text-sm font-medium text-ink-primary truncate">
-            {winner?.config_id ?? "ML-4_Adaptive_2Model"}
-          </p>
-          <p className="mt-2 font-mono text-[11px] text-ink-muted tabular-nums">
-            {caps?.models_downloaded_count ?? 0}/3 weights local · RAM{" "}
-            {caps?.ram_available_gb !== null && caps?.ram_available_gb !== undefined
-              ? `${caps.ram_available_gb} GB free`
-              : "—"}
-          </p>
-        </div>
-
-        <div className="p-4 bg-surface border border-line border-t-2 border-t-status-review rounded-sm shadow-panel hover:border-line-strong transition-colors">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
-            Evaluation Governance
-          </p>
-          <div className="mt-2 flex items-center gap-2">
-            <StatusPill
-              label={`${status?.fixtures_pending_count ?? 0} PENDING`}
-              tone="neutral"
-            />
-            <span className="font-mono text-[11px] text-ink-muted tabular-nums">
-              {status?.fixtures_approved_count ?? 0} approved
-            </span>
+      {/* Runtime & Governance Status */}
+      <section>
+        <SectionLabel>Runtime &amp; Governance Status</SectionLabel>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+          <div className="p-3.5 bg-surface border border-line border-t-2 border-t-status-allow rounded-sm shadow-panel hover:border-line-strong transition-colors">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+              Control Plane
+            </p>
+            <div className="mt-1.5 flex items-center gap-2 flex-wrap">
+              <StatusPill label={status?.status === "ok" ? "OPERATIONAL" : "UNKNOWN"} tone="allow" />
+              <span className="font-mono text-[11px] text-ink-secondary tabular-nums">
+                API v{status?.api_version ?? "—"}
+              </span>
+            </div>
+            <p className="mt-2 font-mono text-[11px] text-ink-muted leading-snug">
+              {status?.policy_rule_count ?? 0} YAML rules · Default{" "}
+              {status?.default_contract ?? "—"}
+            </p>
           </div>
-          <p className="mt-2.5 font-mono text-[11px] text-ink-muted">
-            ASR / UUA await organizer-approved fixtures
-          </p>
+
+          <div className="p-3.5 bg-surface border border-line border-t-2 border-t-accent rounded-sm shadow-panel hover:border-line-strong transition-colors">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+              LLM Provider Configuration
+            </p>
+            <div className="mt-1.5 flex items-center gap-2">
+              <StatusPill
+                label={caps?.live_llm_configured ? "ENV CONFIGURED" : "OFFLINE ONLY"}
+                tone={caps?.live_llm_configured ? "allow" : "neutral"}
+              />
+            </div>
+            <p className="mt-2 font-mono text-[11px] text-ink-muted leading-snug break-words">
+              {caps?.llm_model_hint
+                ? `${caps.llm_model_hint} (keys server-side)`
+                : "No hosted model configured (keys server-side)"}
+            </p>
+          </div>
+
+          <div className="p-3.5 bg-surface border border-line border-t-2 border-t-status-recovery rounded-sm shadow-panel hover:border-line-strong transition-colors">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+              ML Screening Stack
+            </p>
+            <p className="mt-1.5 font-mono text-sm font-medium text-ink-primary break-words">
+              {winner?.config_id ?? "ML-4_Adaptive_2Model"}
+            </p>
+            <p className="mt-1.5 font-mono text-[11px] text-ink-muted tabular-nums leading-snug">
+              {caps?.models_downloaded_count ?? 0}/3 weights local · RAM{" "}
+              {caps?.ram_available_gb !== null && caps?.ram_available_gb !== undefined
+                ? `${caps.ram_available_gb} GB free`
+                : "—"}
+            </p>
+          </div>
+
+          <div className="p-3.5 bg-surface border border-line border-t-2 border-t-status-review rounded-sm shadow-panel hover:border-line-strong transition-colors">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+              Evaluation Governance
+            </p>
+            <div className="mt-1.5 flex items-center gap-2 flex-wrap">
+              <StatusPill
+                label={`${status?.fixtures_pending_count ?? 0} PENDING`}
+                tone="neutral"
+              />
+              <span className="font-mono text-[11px] text-ink-muted tabular-nums">
+                {status?.fixtures_approved_count ?? 0} approved
+              </span>
+            </div>
+            <p className="mt-2 font-mono text-[11px] text-ink-muted leading-snug">
+              ASR / UUA await organizer-approved fixtures
+            </p>
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* Primary Workflows */}
       <section>
@@ -223,12 +334,12 @@ export function OverviewView({
         <div className="p-3.5 border border-line bg-surface rounded-sm shadow-panel">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
             {[
-              { step: "01", label: "System Status", hint: "0:00", route: "overview" as NavRoute },
-              { step: "02", label: "Agent Workspace", hint: "0:25", route: "workspace" as NavRoute },
-              { step: "03", label: "Security Arena", hint: "1:15", route: "arena" as NavRoute },
-              { step: "04", label: "Recovery & DAG", hint: "2:15", route: "recovery" as NavRoute },
-              { step: "05", label: "ML & Eval Lab", hint: "3:05", route: "evaluation" as NavRoute },
-              { step: "06", label: "Docs & Close", hint: "3:45", route: "docs" as NavRoute },
+              { step: "01", label: "The Problem & Status", hint: "Overview", route: "overview" as NavRoute },
+              { step: "02", label: "Attack vs. Defense", hint: "Security Arena", route: "arena" as NavRoute },
+              { step: "03", label: "Trace & Recover", hint: "Recovery & DAG", route: "recovery" as NavRoute },
+              { step: "04", label: "Enforce Your Task", hint: "Agent Workspace", route: "workspace" as NavRoute },
+              { step: "05", label: "Benchmarks & Limits", hint: "Evaluation Lab", route: "evaluation" as NavRoute },
+              { step: "06", label: "Architecture", hint: "Documentation", route: "docs" as NavRoute },
             ].map((s, idx) => (
               <button
                 key={s.step}

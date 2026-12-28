@@ -108,6 +108,7 @@ export default function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [checkingHealth, setCheckingHealth] = useState(true);
   const [focusedSessionId, setFocusedSessionId] = useState<string | null>(null);
+  const [arenaAutoRunToken, setArenaAutoRunToken] = useState(0);
 
   const checkHealth = useCallback(async () => {
     setCheckingHealth(true);
@@ -132,6 +133,11 @@ export default function App() {
   const inspectSession = (sessionId: string, target: "forensics" | "recovery") => {
     if (sessionId) setFocusedSessionId(sessionId);
     setRoute(target);
+  };
+
+  const startArenaDemo = () => {
+    setArenaAutoRunToken((n) => n + 1);
+    setRoute("arena");
   };
 
   const connected = health !== null;
@@ -308,6 +314,7 @@ export default function App() {
               onRetryConnection={() => void checkHealth()}
               onNavigate={setRoute}
               onInspectSession={inspectSession}
+              onRunArenaDemo={startArenaDemo}
             />
           ) : null}
           {route === "workspace" ? (
@@ -323,12 +330,15 @@ export default function App() {
               onRetryConnection={() => void checkHealth()}
               onNavigate={setRoute}
               onInspectSession={inspectSession}
+              autoRunToken={arenaAutoRunToken}
+              onConsumeAutoRun={() => setArenaAutoRunToken(0)}
             />
           ) : null}
           {route === "contracts" ? (
             <IntentContractsView
               backendConnected={connected}
               onRetryConnection={() => void checkHealth()}
+              onNavigate={setRoute}
             />
           ) : null}
           {route === "threat" ? (
@@ -348,6 +358,7 @@ export default function App() {
               backendConnected={connected}
               onRetryConnection={() => void checkHealth()}
               initialSessionId={focusedSessionId}
+              onNavigate={setRoute}
             />
           ) : null}
           {route === "recovery" ? (
