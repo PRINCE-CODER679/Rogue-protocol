@@ -4,13 +4,13 @@ import { AlertTriangle, Check, Copy, Loader2, RefreshCw, Terminal, WifiOff, X } 
 type BadgeTone = "allow" | "deny" | "review" | "recovery" | "advisory" | "active" | "neutral";
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  allow: "bg-status-allow-bg text-status-allow border-status-allow-line",
-  deny: "bg-status-deny-bg text-status-deny border-status-deny-line",
-  review: "bg-status-review-bg text-status-review border-status-review-line",
-  recovery: "bg-status-recovery-bg text-status-recovery border-status-recovery-line",
-  advisory: "bg-status-review-bg text-status-review border-status-review-line border-dashed",
-  active: "bg-accent-bg text-accent border-accent-line",
-  neutral: "bg-status-neutral-bg text-ink-secondary border-status-neutral-line",
+  allow: "bg-[#10B981]/15 text-[#6EE7B7] border-[#10B981]",
+  deny: "bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]",
+  review: "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]",
+  recovery: "bg-[#2DD4BF]/15 text-[#5EEAD4] border-[#2DD4BF]",
+  advisory: "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B] border-dashed",
+  active: "bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]",
+  neutral: "bg-elevated text-[#CBD5E1] border-line-strong",
 };
 
 export function statusTone(raw: string | null | undefined): BadgeTone {
@@ -123,7 +123,7 @@ export function OriginBadge({
 }) {
   if (origin === "live_run") {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-status-allow-bg text-status-allow border-status-allow-line">
+      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-[#10B981]/15 text-[#6EE7B7] border-[#10B981]">
         <span className="w-1.5 h-1.5 rounded-full bg-status-allow animate-pulse-soft" />
         Live Run
       </span>
@@ -131,15 +131,15 @@ export function OriginBadge({
   }
   if (origin === "offline_demo") {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-accent-bg text-accent border-accent-line">
+      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]">
         <span className="w-1.5 h-1.5 rounded-full bg-accent" />
         Offline Demo
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-status-neutral-bg text-ink-secondary border-status-neutral-line">
-      <span className="w-1.5 h-1.5 rounded-full bg-ink-secondary" />
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-elevated text-[#CBD5E1] border-line-strong">
+      <span className="w-1.5 h-1.5 rounded-full bg-[#94A3B8]" />
       Saved Evidence
     </span>
   );
@@ -261,11 +261,11 @@ export function ErrorBanner({
   onDismiss?: () => void;
 }) {
   return (
-    <div className="flex items-start justify-between gap-3 p-3 border border-status-deny-line bg-status-deny-bg rounded-sm text-xs shadow-glow-red/40 animate-fade-in-up">
+    <div className="flex items-start justify-between gap-3 p-3 border border-[#EF4444]/60 bg-[#EF4444]/12 rounded-sm text-xs shadow-glow-red animate-fade-in-up">
       <div className="flex items-start gap-2 min-w-0">
-        <AlertTriangle className="w-4 h-4 text-status-deny shrink-0 mt-0.5" />
+        <AlertTriangle className="w-4 h-4 text-[#FCA5A5] shrink-0 mt-0.5" />
         <div className="min-w-0">
-          <p className="font-medium text-status-deny">Operation failed</p>
+          <p className="font-medium text-[#FCA5A5]">Operation failed</p>
           <p className="text-ink-primary/90 mt-0.5 break-words font-mono text-[11px]">{message}</p>
         </div>
       </div>
