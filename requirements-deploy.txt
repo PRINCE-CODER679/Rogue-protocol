@@ -1,0 +1,10 @@
+# AgentShield — Minimal Cloud API Dependencies (Render Free / 512 MB RAM)
+# Deterministic security plane + saved benchmark evidence + optional hosted OpenAI-compatible LLM.
+# Intentionally excludes torch, transformers, sentencepiece, huggingface_hub, pytest, and ruff.
+fastapi>=0.115.0,<1.0.0
+uvicorn>=0.30.0,<1.0.0
+anyio>=4.0.0,<5.0.0
+pydantic>=2.9.0,<3.0.0
+PyYAML>=6.0.2,<7.0.0
+networkx>=3.3,<4.0
+python-dotenv>=1.0.1,<2.0.0

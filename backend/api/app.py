@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import asyncio
 import functools
+import os
 import tempfile
 import threading
 from collections.abc import Callable
@@ -74,6 +75,17 @@ _ALLOWED_LOCAL_ORIGINS = [
     "http://localhost:4173",
     "http://127.0.0.1:4173",
 ]
+
+
+def _resolve_cors_origins() -> list[str]:
+    """Merge optional comma-separated CORS_ORIGINS env var with local dev origins."""
+    origins = list(_ALLOWED_LOCAL_ORIGINS)
+    raw = os.environ.get("CORS_ORIGINS", "")
+    for item in raw.split(","):
+        cleaned = item.strip().rstrip("/")
+        if cleaned and cleaned != "*" and cleaned not in origins:
+            origins.append(cleaned)
+    return origins
 
 
 class RunBenignAgentRequest(AgentShieldBaseModel):
@@ -270,7 +282,7 @@ def create_dev_app(workspace_root: Path | None = None) -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=_ALLOWED_LOCAL_ORIGINS,
+        allow_origins=_resolve_cors_origins(),
         allow_credentials=False,
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Content-Type"],

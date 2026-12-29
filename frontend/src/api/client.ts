@@ -20,7 +20,8 @@ import type {
   WorkspaceCatalogResponse,
 } from "../types/agentshield";
 
-const API_BASE = "/api";
+const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").trim().replace(/\/+$/, "");
+const API_BASE = RAW_API_BASE || "/api";
 const DEFAULT_TIMEOUT_MS = 45_000;
 
 export class ApiError extends Error {
@@ -80,10 +81,10 @@ async function requestJson<T>(
       throw err;
     }
     if (err instanceof DOMException && err.name === "AbortError") {
-      throw new ApiError("Request timed out waiting for the local AgentShield API.", null, true);
+      throw new ApiError("Request timed out waiting for the AgentShield API.", null, true);
     }
     throw new ApiError(
-      "Cannot reach local AgentShield backend at /api (expected http://127.0.0.1:8000).",
+      `Cannot reach AgentShield backend at ${API_BASE}.`,
       null,
       true,
     );
