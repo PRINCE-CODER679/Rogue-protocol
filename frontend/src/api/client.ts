@@ -22,7 +22,7 @@ import type {
 
 const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").trim().replace(/\/+$/, "");
 const API_BASE = RAW_API_BASE || "/api";
-const DEFAULT_TIMEOUT_MS = 45_000;
+const DEFAULT_TIMEOUT_MS = 90_000;
 
 export class ApiError extends Error {
   readonly status: number | null;
