@@ -15,7 +15,9 @@
   <a href="tests/"><img alt="Pytest 169 passed" src="https://img.shields.io/badge/Pytest-169%20passed-059669?style=flat-square" /></a>
   <a href="policies/phase2_default_policy.yaml"><img alt="YAML Policy 10 rules" src="https://img.shields.io/badge/Policy-10%20YAML%20Rules-D97706?style=flat-square" /></a>
   <a href="render.yaml"><img alt="Render Free Ready" src="https://img.shields.io/badge/API-Render%20Free%20Blueprint-334155?style=flat-square" /></a>
-  <a href="frontend/vercel.json"><img alt="Vercel Vite Ready" src="https://img.shields.io/badge/Web-Vercel%20SPA%20Ready-334155?style=flat-square" /></a>
+  <a href="https://rogue-protocol-kappa.vercel.app/"><img alt="Live Demo — Open on Vercel" src="https://img.shields.io/badge/Live%20Demo-Open%20on%20Vercel-0F4C81?style=flat-square&logo=vercel&logoColor=white" /></a>
+  <a href="https://agentshield-api-nnmy.onrender.com/docs"><img alt="API Docs" src="https://img.shields.io/badge/API%20Docs-Swagger%20UI-0D9488?style=flat-square&logo=swagger&logoColor=white" /></a>
+  <a href="https://agentshield-api-nnmy.onrender.com/health"><img alt="API Health" src="https://img.shields.io/badge/API%20Health-%2Fhealth-334155?style=flat-square" /></a>
   <a href="data/synthetic_fixtures/FIXTURE_APPROVAL_MANIFEST.yaml"><img alt="Competition ASR/UUA Pending" src="https://img.shields.io/badge/ASR%20%2F%20UUA-PENDING%20Fixtures-64748B?style=flat-square" /></a>
 </p>
 
@@ -282,12 +284,12 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start_agentshield.ps1
 
 The repo includes ready-to-use deployment manifests running the deterministic security plane, saved benchmark evidence, and optional hosted OpenAI-compatible LLM mode (**no PyTorch/ML-4** on Render Free 512 MB RAM):
 
-| Layer | Config File | Key Settings | Environment Variables |
-| :--- | :--- | :--- | :--- |
-| **Backend API** *(Render Free)* | [`render.yaml`](render.yaml) + [`requirements-deploy.txt`](requirements-deploy.txt) | `PYTHON_VERSION=3.12.10`, `--workers 1`, `healthCheckPath: /health` | `CORS_ORIGINS` *(Vercel URL, no trailing slash)*; optional `LLM_API_KEY`, `LLM_API_BASE_URL`, `LLM_MODEL_NAME` |
-| **Frontend UI** *(Vercel)* | [`frontend/vercel.json`](frontend/vercel.json) + [`frontend/.env.example`](frontend/.env.example) | Root Directory = `frontend`, Vite preset, SPA rewrite | `VITE_API_BASE_URL` *(Render URL, no trailing slash; leave unset locally for Vite `/api` proxy)* |
+| Layer | Live URL | Config File | Key Settings | Environment Variables |
+| :--- | :--- | :--- | :--- | :--- |
+| **Backend API** *(Render Free)* | Base: https://agentshield-api-nnmy.onrender.com · Docs: https://agentshield-api-nnmy.onrender.com/docs · Health: https://agentshield-api-nnmy.onrender.com/health | [`render.yaml`](render.yaml) + [`requirements-deploy.txt`](requirements-deploy.txt) | `PYTHON_VERSION=3.12.10`, `--workers 1`, `healthCheckPath: /health` | `CORS_ORIGINS` *(Vercel URL, no trailing slash)*; optional `LLM_API_KEY`, `LLM_API_BASE_URL`, `LLM_MODEL_NAME` |
+| **Frontend UI** *(Vercel)* | https://rogue-protocol-kappa.vercel.app/ | [`frontend/vercel.json`](frontend/vercel.json) + [`frontend/.env.example`](frontend/.env.example) | Root Directory = `frontend`, Vite preset, SPA rewrite | `VITE_API_BASE_URL` *(Render URL, no trailing slash; leave unset locally for Vite `/api` proxy)* |
 
-> Note: Render Free uses ephemeral storage and a single worker (`--workers 1`) to keep in-process session state consistent; session history resets when the free instance sleeps or restarts.
+> Note: Render Free sleeps after 15 idle minutes (~1 min wake-up; open https://agentshield-api-nnmy.onrender.com/health first if the API is cold-sleeping). It uses ephemeral storage and a single worker (`--workers 1`) to keep in-process session state consistent; session history resets when the free instance sleeps or restarts.
 
 <details>
 <summary><b>Manual two-terminal launch, API routes (21) &amp; verification commands</b></summary>
