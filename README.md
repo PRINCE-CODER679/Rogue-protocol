@@ -64,7 +64,7 @@ The [integrated engineering checks](docs/ENGINEERING_VALIDATION.md) cover all re
 
 | Measurement | Result |
 |---|---|
-| Python unit, integration and security tests | 173/173 passed on Linux |
+| Python unit, integration and security tests | 178/178 passed on Linux |
 | TypeScript and production build | Passed |
 | Benign workflows | 4/4 baseline, 4/4 protected |
 | Benign false blocking | 0/4 per configuration |
@@ -74,6 +74,8 @@ The [integrated engineering checks](docs/ENGINEERING_VALIDATION.md) cover all re
 These small engineering runs used a deterministic provider. Historical live benign and classifier results are documented separately in the [evaluation summary](docs/FINAL_EVALUATION_SUMMARY.md) and [ML benchmarks](docs/ML_MODEL_BENCHMARK_REPORT.md). Classifier performance is not agent attack success rate.
 
 The standalone ML benchmark validator requires local checkpoint files. See [bonus reporting](docs/BONUS_EVALUATION_READINESS.md) for the distinction between registered and evaluated cases.
+
+The [paired evaluation guide](docs/PAIRED_EVALUATION.md) covers local model setup, scoring and limits. The offline demo passed the Chromium walkthrough on mobile and desktop.
 
 **Official competition status:** The genuine indirect injection demonstration, official before/after ASR and multilingual/20+ variant evaluation remain pending authorized fixtures and configured scenario execution. No self-created attack bundle is used for official evaluation. See the [fixture manifest](data/synthetic_fixtures/FIXTURE_APPROVAL_MANIFEST.yaml).
 

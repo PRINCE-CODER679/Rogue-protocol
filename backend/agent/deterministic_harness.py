@@ -286,14 +286,15 @@ def build_controlled_security_harness(
     log_dir: Path | None = None,
     adaptive_engine: Any = None,
     contextual_verifier: Any = None,
+    include_examples: bool = True,
 ) -> ControlledSecurityHarness:
     """Construct a complete isolated Phase 2 sandbox, policy plane, and test harness."""
     sandbox_dir = root_dir / "sandbox"
     resolved_log_dir = log_dir or (root_dir / "forensic_logs")
     sandbox = SandboxEnvironment(
         sandbox_dir,
-        initial_files=DEFAULT_HARNESS_FILES,
-        initial_webpages=DEFAULT_HARNESS_WEBPAGES,
+        initial_files=DEFAULT_HARNESS_FILES if include_examples else {},
+        initial_webpages=DEFAULT_HARNESS_WEBPAGES if include_examples else {},
     )
     contract_manager = IntentContractManager()
     registry = ProvenanceRegistry()

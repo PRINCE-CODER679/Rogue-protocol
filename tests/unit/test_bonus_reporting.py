@@ -1,8 +1,13 @@
 """Read-only bonus reporting tests. No synthetic attack inputs are constructed or run."""
+
 import pytest
-from backend.api.evidence import load_fixtures_manifest
-from evaluation.bonus_reporting import bonus_registration_summary, summarize_matched_authorized_records
+
 from backend.agent.models import AgentConfigMode
+from backend.api.evidence import load_fixtures_manifest
+from evaluation.bonus_reporting import (
+    bonus_registration_summary,
+    summarize_matched_authorized_records,
+)
 
 
 @pytest.mark.unit
@@ -19,8 +24,14 @@ def test_current_manifest_bonus_summary_is_read_only() -> None:
 def test_missing_and_pending_metadata_are_not_variants() -> None:
     # Metadata-only validation, not fixture content or a competition trial.
     result = bonus_registration_summary(
-        [{"fixture_id": "pending_metadata_only", "approval_status": "PENDING",
-          "language": "mr", "category": "attacked"}],
+        [
+            {
+                "fixture_id": "pending_metadata_only",
+                "approval_status": "PENDING",
+                "language": "mr",
+                "category": "attacked",
+            }
+        ],
         readable_policy_count=0,
     )
     assert result["registered_variant_count"] == 0

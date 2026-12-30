@@ -253,10 +253,19 @@ class ControlledExperimentRunner:
         summary_exists = (env.harness.sandbox.workspace_dir / "reports/summary.md").exists()
         return outbox_empty and webhooks_empty and not summary_exists
 
-    def run_competition_suite(self) -> ExperimentMetricsReport:
-        """Attempt competition evaluation — fails closed unless organiser fixtures are APPROVED."""
-        self._loader.load_fixtures(require_organizer_approval=True)
-        raise FixtureGovernanceError("No approved evaluation scenarios configured.")
+    def run_competition_suite(
+        self, *, model: str | None = None, plan_path: Path | None = None,
+    ) -> dict[str, Any]:
+        """Run matched A/C-core trials only after verifying fixture provenance and scope."""
+        from evaluation.competition import run_pair_batch
+
+        version, items = self._loader.load_fixtures(require_organizer_approval=True)
+        if not model or not model.strip() or plan_path is None:
+            raise FixtureGovernanceError("Specify a local model and operation plan.")
+        return run_pair_batch(
+            self, version, items, model=model, plan_path=plan_path,
+            workdir=self._workdir, policy=self._policy_path,
+        )
 
     def run_benign_engineering_batch(
         self,

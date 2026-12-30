@@ -223,7 +223,7 @@ export function AgentWorkspaceView({
   }
 
   return (
-    <div className="p-5 space-y-5 overflow-y-auto flex-1">
+    <div className="p-3 sm:p-5 space-y-5 overflow-y-auto flex-1 [overflow-wrap:anywhere]">
       {error ? <ErrorBanner message={error} onDismiss={() => setError(null)} /> : null}
 
       {/* Stepper indicator */}
@@ -392,7 +392,7 @@ export function AgentWorkspaceView({
                 <span>Edit Scope &amp; Budgets (Advanced)</span>
               </span>
               <span className="inline-flex items-center gap-2 shrink-0">
-                <span className="px-1.5 py-0.5 bg-elevated border border-line rounded-xs font-mono text-[10px] text-ink-secondary tabular-nums">
+                <span className="hidden sm:inline px-1.5 py-0.5 bg-elevated border border-line rounded-xs font-mono text-[10px] text-ink-secondary tabular-nums">
                   {selectedTools.length} tools · {selectedResources.length} resources · 2 budgets
                 </span>
                 {scopeEditorOpen ? (
@@ -637,7 +637,7 @@ export function AgentWorkspaceView({
 
                 {!isApproved ? (
                   <div className="space-y-2.5 pt-1">
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <label className="text-[11px] font-mono text-ink-muted">
                         Human Approver ID
                         <input

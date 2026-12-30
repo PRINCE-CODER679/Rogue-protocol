@@ -146,6 +146,7 @@ export default function App() {
   }, [route]);
   const navigate = (next: NavRoute) => {
     if (next === "overview") setTechnicalOverview(false);
+    if (window.innerWidth < 768) setCollapsed(true);
     setRoute(next);
   };
 

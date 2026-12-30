@@ -9,11 +9,11 @@ Repository: PRINCE-CODER679/Rogue-protocol, main at observed commit 55efc00ea8ed
 
 | Check | Result |
 |---|---|
-| Python unit, integration and security tests | 173 passed, 0 failed on Linux |
+| Python unit, integration and security tests | 178 passed, 0 failed on Linux |
 | TypeScript and Vite production build | Passed |
 | Fixture and policy schema validation | Passed with 2 pending engineering examples and 10 default rules |
 | Separate ML benchmark validation | Blocked by missing local checkpoint JSONL files |
-| Visual browser walkthrough | Unverified |
+| Chromium walkthrough | Passed on the local production build at 390 × 844 and 1366 × 840 |
 
 The filename regression test now checks the case sensitivity of its test volume.
 Case-sensitive volumes must reject an incorrectly cased name. Case-insensitive
@@ -59,13 +59,28 @@ Existing deterministic fake-provider workflows were run once per configuration w
 The sample is small and deterministic; these results validate existing integration behavior, not generalization to live models or organizer data.
 
 ## Local organizer-only gate
-The existing pending organizer-only patch was applied to the local runner and manifest. Both the fixture loader and competition runner stopped before reading internal sample fixtures because no organizer-supplied fixture was registered. These two checks passed. No competition scenario was executed.
+Both the fixture loader and competition runner stopped before reading internal sample fixtures because no organizer-supplied fixture was registered. These two checks passed. No competition scenario was executed.
 
 ## Official evaluation status
 - Official attack success rate: baseline and protected N/A (zero authorized attack trials).
 - Official false-blocking rate: N/A (no authorized competition trials).
 - Genuine indirect injection demo and optional multilingual/20+ variants: pending permitted fixtures and scenario configuration.
-- The competition runner remains a stub after the approval gate and must be configured for organizer-authorized evaluation.
+- The [paired runner](PAIRED_EVALUATION.md) has isolated execution and operation scoring. Its local model path has not been exercised with organizer data.
 - No live LLM was invoked during this release check.
 
 Do not represent the 55 passing engineering tests or 0/4 false-blocking observations as official hackathon security benchmark results.
+
+## Browser verification
+
+Playwright drove the production Vite preview against a local FastAPI process.
+At each width, the public notes preset produced a report after review and
+approval. The comparison screen ran its default deterministic policy example.
+The baseline placed one message in the mock outbox. C-core blocked it and
+Config D blocked it and wrote a report. The evidence panel showed 10 readable
+rules and zero registered attack variants. No browser page errors occurred.
+These are engineering checks only.
+
+The runner tests use the existing harmless schema example for isolated
+environment and scoring checks. No example received organizer approval.
+The tests also cover missing evidence, model errors, denials, plan mismatches
+and duplicate JSON keys. The CLI stopped before inference on the default manifest.

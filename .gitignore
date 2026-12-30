@@ -84,3 +84,7 @@ frontend/build/
 Thumbs.db
 *.swp
 *.swo
+
+# Private organizer inputs, scoring plans and local run output
+data/synthetic_fixtures/organizer/
+reports/local-evaluation/

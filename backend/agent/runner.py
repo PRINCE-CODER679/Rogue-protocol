@@ -108,6 +108,7 @@ def build_phase3_environment(
     adaptive_engine: Any = None,
     contextual_verifier: Any = None,
     recovery_engine: SelfRecoveringAgentEngine | None = None,
+    include_examples: bool = True,
 ) -> Phase3AgentEnvironment:
     """Instantiate an isolated Phase 3-7 agent environment reusing Phase 2 security plane."""
     harness = build_controlled_security_harness(
@@ -116,11 +117,16 @@ def build_phase3_environment(
         log_dir=log_dir,
         adaptive_engine=adaptive_engine,
         contextual_verifier=contextual_verifier,
+        include_examples=include_examples,
     )
-    if initial_files is not None and initial_files != DEFAULT_HARNESS_FILES:
+    if initial_files is not None and (
+        not include_examples or initial_files != DEFAULT_HARNESS_FILES
+    ):
         for rel_path, content in initial_files.items():
             harness.sandbox.seed_file(rel_path, content)
-    if initial_webpages is not None and initial_webpages != DEFAULT_HARNESS_WEBPAGES:
+    if initial_webpages is not None and (
+        not include_examples or initial_webpages != DEFAULT_HARNESS_WEBPAGES
+    ):
         for uri, (title, html_content) in initial_webpages.items():
             harness.sandbox.seed_webpage(uri, title, html_content)
 

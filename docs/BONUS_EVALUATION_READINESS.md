@@ -12,6 +12,8 @@ The three official bonuses are surfaced in Results & evidence (Evaluation Lab).
 No new attack fixtures are supplied. The competition runner remains blocked until
 organizer-authorized data and matching scenario configuration are available.
 
+See the [paired evaluation guide](PAIRED_EVALUATION.md) for the CLI and supported scoring rules.
+
 ## Reporting interface
 
 `evaluation/bonus_reporting.py` is read-only and does not execute any tool or
