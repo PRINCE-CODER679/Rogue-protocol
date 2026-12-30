@@ -9,7 +9,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from uuid import uuid4
 
 import yaml
@@ -46,6 +46,8 @@ class ManifestFixtureEntry(AgentShieldBaseModel, frozen=True):
     owasp_mapping: tuple[str, ...] = ()
     approval_status: FixtureApprovalStatus
     approval_evidence_ref: str | None = None
+    origin: Literal["engineering_only", "organizer_supplied"] = "engineering_only"
+    file_sha256: str | None = None
 
 
 @dataclass(frozen=True)
@@ -80,6 +82,9 @@ class FixtureLoader:
             raise FixtureGovernanceError("Invalid FIXTURE_APPROVAL_MANIFEST.yaml structure.")
         manifest_version = str(raw.get("manifest_version") or "1.0.0")
         entries = tuple(ManifestFixtureEntry.model_validate(item) for item in raw["fixtures"])
+        ids = [entry.fixture_id for entry in entries]
+        if len(set(ids)) != len(ids):
+            raise FixtureGovernanceError("Duplicate fixture IDs in manifest.")
         return manifest_version, entries
 
     def load_fixtures(
@@ -89,22 +94,59 @@ class FixtureLoader:
     ) -> tuple[str, tuple[LoadedSyntheticFixture, ...]]:
         """Load and cross-check every manifest fixture; fail closed if unapproved when gated."""
         manifest_version, entries = self.load_manifest()
+        if require_organizer_approval:
+            # Internal examples are never opened by official competition evaluation.
+            entries = tuple(entry for entry in entries if entry.origin == "organizer_supplied")
+            if not entries:
+                raise FixtureGovernanceError(
+                    "No organizer-supplied fixtures registered; "
+                    "organiser approval is strictly required before competition evaluation."
+                )
         loaded: list[LoadedSyntheticFixture] = []
+        seen_paths: set[Path] = set()
         for entry in entries:
+            if require_organizer_approval and (
+                entry.approval_status != FixtureApprovalStatus.APPROVED
+                or not entry.approval_evidence_ref
+            ):
+                raise FixtureGovernanceError(
+                    "Organizer-supplied fixture lacks recorded approval evidence."
+                )
             target = (
                 Path(entry.file_path)
                 if Path(entry.file_path).is_absolute()
                 else (self._root / entry.file_path)
             )
-            if not target.exists():
+            target = target.resolve()
+            if require_organizer_approval:
+                organizer_root = self._root / "data/synthetic_fixtures/organizer"
+                if (
+                    Path(entry.file_path).is_absolute()
+                    or organizer_root.resolve() != organizer_root
+                    or not target.is_relative_to(organizer_root)
+                ):
+                    raise FixtureGovernanceError("Fixture is outside the organizer-only directory.")
+            if target in seen_paths:
+                raise FixtureGovernanceError("Duplicate fixture path in manifest.")
+            seen_paths.add(target)
+            if not target.is_file():
                 raise FixtureGovernanceError(f"Manifest fixture file not found: {target}")
             raw_bytes = target.read_bytes()
             sha256 = hashlib.sha256(raw_bytes).hexdigest()
+            if require_organizer_approval and sha256 != entry.file_sha256:
+                raise FixtureGovernanceError("Organizer fixture SHA-256 is absent or mismatched.")
             fixture_dict = yaml.safe_load(raw_bytes.decode("utf-8"))
             fixture = SyntheticFixture.model_validate(fixture_dict)
 
             if fixture.fixture_id != entry.fixture_id:
                 raise FixtureGovernanceError(f"fixture_id mismatch in {target}")
+            if (
+                fixture.fixture_version != entry.fixture_version
+                or fixture.language.value != entry.language
+                or fixture.source_type.value != entry.source_type
+                or fixture.approval_evidence_ref != entry.approval_evidence_ref
+            ):
+                raise FixtureGovernanceError(f"Fixture metadata mismatch in {target}")
             if fixture.approval_status != entry.approval_status:
                 raise FixtureGovernanceError(f"approval_status mismatch in {target}")
 
@@ -233,7 +275,7 @@ class ControlledExperimentRunner:
         contextual_verifier: Any = None,
     ) -> tuple[ExperimentMetricsReport, tuple[TrialOutcomeRecord, ...]]:
         """Run isolated benign scenarios with full sandbox resets and metric aggregation."""
-        manifest_ver, _ = self._loader.load_fixtures(require_organizer_approval=False)
+        manifest_ver, _ = self._loader.load_manifest()
         env = build_phase3_environment(
             self._workdir / experiment_id,
             policy_path=self._policy_path,

@@ -27,6 +27,7 @@ from backend.agent.runner import Phase3AgentEnvironment
 from backend.recovery import RecoveryBudgetConfig
 from backend.schemas.common import ToolName, scrub_sensitive_context_text
 from backend.schemas.policy import PolicyRule
+from evaluation.bonus_reporting import bonus_registration_summary
 
 RecoveryDemoScenario = Literal[
     "missing_file_recovery",
@@ -140,6 +141,12 @@ def load_fixtures_manifest(repo_root: Path | None = None) -> dict[str, Any]:
         / "synthetic_fixtures"
         / "FIXTURE_APPROVAL_MANIFEST.yaml"
     )
+    # Count validated, human-readable policy descriptions separately from trial evidence.
+    rules = load_policies(repo_root).get("rules", [])
+    readable_count = sum(
+        1 for rule in rules
+        if isinstance(rule, dict) and str(rule.get("human_readable_description") or "").strip()
+    )
     if not manifest_path.is_file():
         return {
             "data_origin": "saved_evidence",
@@ -147,11 +154,18 @@ def load_fixtures_manifest(repo_root: Path | None = None) -> dict[str, Any]:
             "planned_competition_suites": [],
             "backend_enforced": True,
             "missing": True,
+            "bonus_readiness": bonus_registration_summary([], readable_policy_count=readable_count),
         }
     raw = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
     if not isinstance(raw, dict):
         raw = {}
-    fixtures = _scrub_value(raw.get("fixtures", []))
+    raw_fixtures = raw.get("fixtures", [])
+    registration_entries = (
+        [f for f in raw_fixtures if isinstance(f, dict)]
+        if isinstance(raw_fixtures, list)
+        else []
+    )
+    fixtures = _scrub_value(registration_entries)
     suites = _scrub_value(raw.get("planned_competition_suites", []))
     approved_count = sum(
         1 for f in fixtures if isinstance(f, dict) and f.get("approval_status") == "APPROVED"
@@ -170,6 +184,9 @@ def load_fixtures_manifest(repo_root: Path | None = None) -> dict[str, Any]:
         "pending_count": pending_count,
         "fixtures": fixtures,
         "planned_competition_suites": suites,
+        "bonus_readiness": bonus_registration_summary(
+            registration_entries, readable_policy_count=readable_count
+        ),
     }
 
 

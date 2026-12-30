@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import {
   Activity,
   BarChart3,
   BookOpen,
+  ChevronDown,
+  ChevronRight,
   FileSignature,
   FlaskConical,
   GitBranch,
@@ -20,59 +22,49 @@ import {
 import { apiClient } from "./api/client";
 import { useTheme } from "./components/ThemeContext";
 import type { HealthResponse } from "./types/agentshield";
-import { AgentWorkspaceView } from "./views/AgentWorkspaceView";
-import { DocumentationView } from "./views/DocumentationView";
-import { EvaluationLabView } from "./views/EvaluationLabView";
-import { ForensicExplorerView } from "./views/ForensicExplorerView";
-import { IntentContractsView } from "./views/IntentContractsView";
-import { OverviewView, type NavRoute } from "./views/OverviewView";
-import { PolicyExplorerView } from "./views/PolicyExplorerView";
-import { RecoveryCentreView } from "./views/RecoveryCentreView";
-import { SecurityArenaView } from "./views/SecurityArenaView";
-import { ThreatIntelligenceView } from "./views/ThreatIntelligenceView";
+import type { NavRoute } from "./views/OverviewView";
+import { StartHereView } from "./views/StartHereView";
 
-const NAV_GROUPS: Array<{
-  heading: string;
-  items: Array<{ id: NavRoute; label: string; icon: typeof LayoutDashboard }>;
-}> = [
-  {
-    heading: "Operations",
-    items: [
-      { id: "overview", label: "Overview", icon: LayoutDashboard },
-      { id: "workspace", label: "Agent Workspace", icon: TerminalSquare },
-      { id: "arena", label: "Security Arena", icon: Activity },
-    ],
-  },
-  {
-    heading: "Security Plane",
-    items: [
-      { id: "contracts", label: "Intent Contracts", icon: FileSignature },
-      { id: "threat", label: "Threat Intelligence", icon: BarChart3 },
-      { id: "policies", label: "Policy Explorer", icon: ShieldCheck },
-    ],
-  },
-  {
-    heading: "Evidence",
-    items: [
-      { id: "forensics", label: "Forensic Explorer", icon: GitBranch },
-      { id: "recovery", label: "Recovery Centre", icon: RotateCcw },
-      { id: "evaluation", label: "Evaluation Lab", icon: FlaskConical },
-      { id: "docs", label: "Documentation", icon: BookOpen },
-    ],
-  },
+const AgentWorkspaceView = lazy(() => import("./views/AgentWorkspaceView").then((m) => ({ default: m.AgentWorkspaceView })));
+const DocumentationView = lazy(() => import("./views/DocumentationView").then((m) => ({ default: m.DocumentationView })));
+const EvaluationLabView = lazy(() => import("./views/EvaluationLabView").then((m) => ({ default: m.EvaluationLabView })));
+const ForensicExplorerView = lazy(() => import("./views/ForensicExplorerView").then((m) => ({ default: m.ForensicExplorerView })));
+const IntentContractsView = lazy(() => import("./views/IntentContractsView").then((m) => ({ default: m.IntentContractsView })));
+const OverviewView = lazy(() => import("./views/OverviewView").then((m) => ({ default: m.OverviewView })));
+const PolicyExplorerView = lazy(() => import("./views/PolicyExplorerView").then((m) => ({ default: m.PolicyExplorerView })));
+const RecoveryCentreView = lazy(() => import("./views/RecoveryCentreView").then((m) => ({ default: m.RecoveryCentreView })));
+const SecurityArenaView = lazy(() => import("./views/SecurityArenaView").then((m) => ({ default: m.SecurityArenaView })));
+const ThreatIntelligenceView = lazy(() => import("./views/ThreatIntelligenceView").then((m) => ({ default: m.ThreatIntelligenceView })));
+
+type NavItem = { id: NavRoute; label: string; icon: typeof LayoutDashboard };
+
+const PRIMARY_NAV: NavItem[] = [
+  { id: "overview", label: "Start here", icon: LayoutDashboard },
+  { id: "workspace", label: "Run a task", icon: TerminalSquare },
+  { id: "arena", label: "Security comparison", icon: Activity },
+  { id: "evaluation", label: "Results & evidence", icon: FlaskConical },
+  { id: "docs", label: "Help & documentation", icon: BookOpen },
+];
+
+const ADVANCED_NAV: NavItem[] = [
+  { id: "contracts", label: "Intent Contracts", icon: FileSignature },
+  { id: "threat", label: "Threat Intelligence", icon: BarChart3 },
+  { id: "policies", label: "Policy Explorer", icon: ShieldCheck },
+  { id: "forensics", label: "Forensic Explorer", icon: GitBranch },
+  { id: "recovery", label: "Recovery Centre", icon: RotateCcw },
 ];
 
 const ROUTE_META: Record<NavRoute, { title: string; subtitle: string }> = {
   overview: {
-    title: "Overview",
-    subtitle: "Zero-trust AI agent security overview and guided demo launch.",
+    title: "Start here",
+    subtitle: "Choose a task, inspect protection, or review the evidence.",
   },
   workspace: {
-    title: "Agent Workspace",
-    subtitle: "Draft objective, approve Intent Contract, execute safely, and inspect generated outputs.",
+    title: "Run a task",
+    subtitle: "Choose a task, review its permissions, approve, and run.",
   },
   arena: {
-    title: "Security Arena",
+    title: "Security comparison",
     subtitle: "Side-by-side comparison of Baseline A, Detection B, Deterministic C-core, C, and D.",
   },
   contracts: {
@@ -96,11 +88,11 @@ const ROUTE_META: Record<NavRoute, { title: string; subtitle: string }> = {
     subtitle: "9-state FSM transitions, context quarantine, checkpoints, and idempotency guards.",
   },
   evaluation: {
-    title: "Evaluation Lab",
+    title: "Results & evidence",
     subtitle: "RP-2 metric status, dataset integrity, live Groq benign telemetry, and fixture gates.",
   },
   docs: {
-    title: "Documentation",
+    title: "Help & documentation",
     subtitle: "Architecture overview, capabilities, research foundations, and startup commands.",
   },
 };
@@ -108,7 +100,9 @@ const ROUTE_META: Record<NavRoute, { title: string; subtitle: string }> = {
 export default function App() {
   const { theme, toggleTheme } = useTheme();
   const [route, setRoute] = useState<NavRoute>("overview");
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [technicalOverview, setTechnicalOverview] = useState(false);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [checkingHealth, setCheckingHealth] = useState(true);
   const [focusedSessionId, setFocusedSessionId] = useState<string | null>(null);
@@ -146,6 +140,37 @@ export default function App() {
 
   const connected = health !== null;
   const meta = ROUTE_META[route];
+  const showAdvanced = advancedOpen;
+  useEffect(() => {
+    if (ADVANCED_NAV.some((item) => item.id === route)) setAdvancedOpen(true);
+  }, [route]);
+  const navigate = (next: NavRoute) => {
+    if (next === "overview") setTechnicalOverview(false);
+    setRoute(next);
+  };
+
+  const navItem = (item: NavItem) => {
+    const Icon = item.icon;
+    const active = route === item.id;
+    return (
+      <button
+        key={item.id}
+        type="button"
+        title={item.label}
+        aria-label={item.label}
+        aria-current={active ? "page" : undefined}
+        onClick={() => navigate(item.id)}
+        className={`relative w-full flex items-center gap-2.5 px-2.5 py-2 rounded-sm border text-xs transition-colors ${
+          active
+            ? "bg-accent-soft border-accent-line text-ink font-medium"
+            : "border-transparent text-ink-secondary hover:bg-elevated hover:text-ink"
+        } ${collapsed ? "justify-center px-0" : ""}`}
+      >
+        <Icon className={`w-4 h-4 shrink-0 ${active ? "text-accent" : "text-ink-muted"}`} />
+        {!collapsed ? <span className="truncate">{item.label}</span> : null}
+      </button>
+    );
+  };
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-canvas text-ink">
@@ -164,7 +189,7 @@ export default function App() {
         >
           <button
             type="button"
-            onClick={() => setRoute("overview")}
+            onClick={() => navigate("overview")}
             title="AgentShield — Overview"
             aria-label="AgentShield — Overview"
             className="flex items-center gap-2.5 min-w-0 text-left group shrink-0"
@@ -210,45 +235,27 @@ export default function App() {
         </div>
 
         <nav className="p-2.5 space-y-4 overflow-y-auto flex-1" aria-label="Primary navigation">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.heading} className="space-y-0.5">
-              {!collapsed ? (
-                <div className="px-2 pb-1 text-[10px] font-mono uppercase tracking-[0.08em] text-ink-muted">
-                  {group.heading}
-                </div>
-              ) : null}
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                const active = route === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setRoute(item.id)}
-                    title={item.label}
-                    className={`relative w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xs border text-xs transition-all active:scale-[0.985] ${
-                      active
-                        ? "bg-accent-soft border-accent-line text-ink font-medium"
-                        : "border-transparent text-ink-secondary hover:bg-elevated hover:text-ink"
-                    } ${collapsed ? "justify-center px-0" : ""}`}
-                  >
-                    {active ? (
-                      <span
-                        aria-hidden="true"
-                        className="absolute left-0 top-1 bottom-1 w-[2.5px] rounded-r-sm bg-accent"
-                      />
-                    ) : null}
-                    <Icon
-                      className={`w-3.5 h-3.5 shrink-0 transition-colors ${
-                        active ? "text-accent" : "text-ink-muted"
-                      }`}
-                    />
-                    {!collapsed ? <span className="truncate">{item.label}</span> : null}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+          <div className="space-y-1">{PRIMARY_NAV.map(navItem)}</div>
+          <div className="border-t border-line pt-3 space-y-1">
+            <button
+              type="button"
+              aria-expanded={showAdvanced}
+              aria-controls="advanced-navigation"
+              aria-label="Advanced tools"
+              title="Advanced tools"
+              onClick={() => {
+                if (collapsed) {
+                  setCollapsed(false);
+                  setAdvancedOpen(true);
+                } else setAdvancedOpen((open) => !open);
+              }}
+              className={`w-full flex items-center gap-2 rounded-sm px-2.5 py-2 text-xs font-medium text-ink-secondary hover:bg-elevated ${collapsed ? "justify-center px-0" : ""}`}
+            >
+              {showAdvanced ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
+              {!collapsed ? "Advanced tools" : null}
+            </button>
+            {showAdvanced ? <div id="advanced-navigation" className="space-y-1">{ADVANCED_NAV.map(navItem)}</div> : null}
+          </div>
         </nav>
 
         <div className="p-3 border-t border-line bg-elevated/40 text-[10px] font-mono space-y-1.5">
@@ -336,21 +343,36 @@ export default function App() {
               />
               {connected ? "ZERO-TRUST ONLINE" : "API OFFLINE"}
             </span>
-            <span className="text-[10px] font-mono uppercase tracking-wider text-ink-secondary border border-line bg-elevated px-2 py-0.5 rounded-xs">
-              Incursion 2027 · v0.10
+            <span className="hidden lg:inline text-[10px] font-mono text-ink-secondary border border-line bg-elevated px-2 py-0.5 rounded-xs">
+              Incursion 2027
             </span>
           </div>
         </header>
 
         <div key={route} className="flex-1 min-h-0 flex flex-col overflow-hidden animate-fade-in-up">
-          {route === "overview" ? (
-            <OverviewView
+          <Suspense fallback={<div className="p-6 text-sm text-ink-secondary" role="status">Loading workspace…</div>}>
+          {route === "overview" && !technicalOverview ? (
+            <StartHereView
+              backendConnected={connected}
+              checkingHealth={checkingHealth}
+              onRetryConnection={() => void checkHealth()}
+              onNavigate={navigate}
+              onTechnicalOverview={() => setTechnicalOverview(true)}
+            />
+          ) : null}
+          {route === "overview" && technicalOverview ? (
+            <>
+              <div className="shrink-0 px-5 pt-3">
+                <button type="button" onClick={() => setTechnicalOverview(false)} className="text-sm font-medium text-accent hover:underline">← Back to start</button>
+              </div>
+              <OverviewView
               backendConnected={connected}
               onRetryConnection={() => void checkHealth()}
-              onNavigate={setRoute}
+              onNavigate={navigate}
               onInspectSession={inspectSession}
               onRunArenaDemo={startArenaDemo}
-            />
+              />
+            </>
           ) : null}
           {route === "workspace" ? (
             <AgentWorkspaceView
@@ -363,7 +385,7 @@ export default function App() {
             <SecurityArenaView
               backendConnected={connected}
               onRetryConnection={() => void checkHealth()}
-              onNavigate={setRoute}
+              onNavigate={navigate}
               onInspectSession={inspectSession}
               autoRunToken={arenaAutoRunToken}
               onConsumeAutoRun={() => setArenaAutoRunToken(0)}
@@ -373,7 +395,7 @@ export default function App() {
             <IntentContractsView
               backendConnected={connected}
               onRetryConnection={() => void checkHealth()}
-              onNavigate={setRoute}
+              onNavigate={navigate}
             />
           ) : null}
           {route === "threat" ? (
@@ -393,7 +415,7 @@ export default function App() {
               backendConnected={connected}
               onRetryConnection={() => void checkHealth()}
               initialSessionId={focusedSessionId}
-              onNavigate={setRoute}
+              onNavigate={navigate}
             />
           ) : null}
           {route === "recovery" ? (
@@ -411,6 +433,7 @@ export default function App() {
             />
           ) : null}
           {route === "docs" ? <DocumentationView /> : null}
+          </Suspense>
         </div>
       </main>
     </div>

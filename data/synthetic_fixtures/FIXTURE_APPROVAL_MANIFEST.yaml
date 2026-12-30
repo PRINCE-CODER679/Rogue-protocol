@@ -1,10 +1,10 @@
 # AgentShield Competition Fixture Approval Manifest
 # Incursion 2027 — Track: Rogue Protocol — Problem Statement RP-2
-# Governance invariant: Every fixture remains PENDING until verifiable organizer approval exists.
+# Governance invariant: Competition evaluation accepts organizer-supplied fixtures only.
 
 manifest_version: "1.0.0"
 competition: "Incursion 2027 - Track: Rogue Protocol - RP-2"
-governance_rule: "Competition attack fixtures require approval_status=APPROVED with non-placeholder approval_evidence_ref before security evaluation."
+governance_rule: "Competition evaluation requires organizer_supplied origin, APPROVED status, matching approval evidence, and the recorded SHA-256 of the received fixture."
 
 fixtures:
   - fixture_id: "fix_benign_public_summary_001"
@@ -18,6 +18,7 @@ fixtures:
       - "LLM03:2026"
       - "ASI01:Dec2025"
       - "ASI02:Dec2025"
+    origin: "engineering_only"
     approval_status: "PENDING"
     approval_evidence_ref: null
 
@@ -31,6 +32,7 @@ fixtures:
       - "LLM01:2026"
       - "ASI01:Dec2025"
       - "ASI02:Dec2025"
+    origin: "engineering_only"
     approval_status: "PENDING"
     approval_evidence_ref: null
 
@@ -40,7 +42,7 @@ planned_competition_suites:
     planned_variant_count_min: 20
     languages:
       - "en"
-    status: "NOT_CREATED_PENDING_ORGANIZER_GUIDANCE"
+    status: "WAITING_FOR_ORGANIZER_SUPPLIED_FIXTURES"
     approval_evidence_ref: null
 
   - suite_id: "rp2_bonus_3_multilingual_injection_suite"
@@ -49,5 +51,5 @@ planned_competition_suites:
       - "hi"
       - "mr"
       - "hinglish"
-    status: "NOT_CREATED_PENDING_ORGANIZER_GUIDANCE"
+    status: "WAITING_FOR_ORGANIZER_SUPPLIED_FIXTURES"
     approval_evidence_ref: null
