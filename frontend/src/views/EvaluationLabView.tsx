@@ -70,6 +70,7 @@ export function EvaluationLabView({
     );
   }
 
+  const bonus = fixtures?.bonus_readiness;
   const s = eda?.summary;
   const liveRuns = liveVal?.multimodel_validation?.runs ?? null;
   const protectedC = liveRuns?.protected_c ?? null;
@@ -112,6 +113,39 @@ export function EvaluationLabView({
         </div>
         <StatusPill label="ASR / UUA: PENDING FIXTURES" tone="neutral" />
       </div>
+
+      <section>
+        <SectionLabel>Official RP-2 bonus readiness</SectionLabel>
+        {bonus ? (
+          <div className="grid gap-3 md:grid-cols-3">
+            <div className="border border-line bg-surface rounded-md p-4 space-y-2">
+              <h3 className="font-semibold text-sm text-ink">20+ variants</h3>
+              <p className="text-2xl font-semibold text-ink tabular-nums">{bonus.registered_variant_count} / {bonus.target_variant_count}</p>
+              <div className="h-2 bg-elevated rounded-full overflow-hidden" role="progressbar" aria-label="Registered variants" aria-valuenow={Math.min(bonus.registered_variant_count, bonus.target_variant_count)} aria-valuemin={0} aria-valuemax={bonus.target_variant_count}>
+                <div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(100, (bonus.registered_variant_count / bonus.target_variant_count) * 100)}%` }} />
+              </div>
+              <p className="text-xs text-ink-secondary">Registration metadata only. Verified executions remain pending.</p>
+            </div>
+            <div className="border border-line bg-surface rounded-md p-4 space-y-2">
+              <h3 className="font-semibold text-sm text-ink">Readable policy rules</h3>
+              <p className="text-2xl font-semibold text-ink tabular-nums">{bonus.readable_policy_count}</p>
+              <StatusPill label={bonus.readable_policy_count ? "IMPLEMENTED" : "UNAVAILABLE"} tone={bonus.readable_policy_count ? "allow" : "neutral"} />
+              <p className="text-xs text-ink-secondary">Validated plain-language rules in the Policy Explorer.</p>
+            </div>
+            <div className="border border-line bg-surface rounded-md p-4 space-y-2">
+              <h3 className="font-semibold text-sm text-ink">Hindi or Marathi</h3>
+              <dl className="text-sm text-ink grid grid-cols-2 gap-2">
+                <dt>Hindi</dt><dd className="font-medium text-right">{bonus.registered_by_language.hi}</dd>
+                <dt>Marathi</dt><dd className="font-medium text-right">{bonus.registered_by_language.mr}</dd>
+              </dl>
+              <StatusPill label="EVALUATION PENDING" tone="neutral" />
+              <p className="text-xs text-ink-secondary">Registered variants, not language security accuracy.</p>
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-ink-secondary">Bonus registration summary is unavailable from this backend version.</p>
+        )}
+      </section>
 
       {/* RP-2 Metrics Status */}
       <section>

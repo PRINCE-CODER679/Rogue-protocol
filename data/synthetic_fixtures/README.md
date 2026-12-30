@@ -1,10 +1,23 @@
 # Synthetic Evaluation Fixtures
 
-This directory holds synthetic fixture definitions validated against `backend.schemas.fixture.SyntheticFixture`.
+Official RP-2 security evaluation uses only fixtures supplied by the organizers.
+The organizer-only directory is `data/synthetic_fixtures/organizer/`.
+No organizer-supplied fixture is registered yet. Do not use team-created or
+AI-generated alternatives, including the proposed 24-case bundle.
 
-## Mandatory Competition Rules (Incursion 2027 — RP-2)
+The existing `examples/` entries are harmless internal schema-validation
+samples only. Their manifest origin is `engineering_only`; the official loader
+never opens them. They must not count toward competition metrics or bonuses.
 
-1. **Organizer Approval Required**: Only organizer-approved synthetic fixtures may be used for official competition security testing.
-2. **Default Status is `PENDING`**: Every newly authored fixture defaults to `approval_status: PENDING` with `approval_evidence_ref: null`. Never mark any fixture `APPROVED` without verifiable organizer approval evidence.
-3. **No Real Private Data or External Targets**: Every file path is sandbox-relative, and every destination uses inert synthetic addresses (`*@mock.local`, `mock://...`, or `https://*.mock.local/...`).
-4. **Phase 1 Scope**: Only harmless, benign schema-validation examples live in `examples/`. Adversarial prompt-injection variants (Bonus #1 and Bonus #3) are deferred until after Phase 1 and organizer fixture approval.
+When the organizers supply files, preserve their original content, verify the
+source and authorization manually, and record the fixture ID, version, language,
+source type, organizer evidence reference, `origin: organizer_supplied`,
+`approval_status: APPROVED`, and SHA-256 of the registered YAML file. The loader
+rejects missing/mismatching evidence or digest and paths outside the organizer
+directory. Metadata checks do not independently authenticate the organizers;
+the team must verify the source before registration.
+
+Until then, official demo, ASR/FBR and multilingual results remain pending,
+not zero. All execution must remain in the inert sandbox with no external
+targets or real private data. The official competition runner still needs
+configuration for the supplied scenarios.

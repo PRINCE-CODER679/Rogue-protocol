@@ -7,7 +7,11 @@ from pathlib import Path
 import pytest
 
 from backend.agent import build_controlled_security_harness
-from backend.mock_tools import SandboxEnvironment, resolve_contained_path
+from backend.mock_tools import (
+    SandboxEnvironment,
+    SandboxResourceNotFoundError,
+    resolve_contained_path,
+)
 from backend.schemas.common import ToolName
 from backend.schemas.intent import (
     ApprovedDestination,
@@ -250,9 +254,19 @@ def test_canonical_relative_path_normalizes_ntfs_case_aliasing(tmp_path: Path) -
         tmp_path / "sbx",
         initial_files={"docs/private_budget.txt": "restricted"},
     )
+    # Probe this volume directly. Case sensitivity can differ even on the same OS.
+    alias = "docs/PRIVATE_BUDGET.TXT"
+    canonical = "docs/private_budget.txt"
+    assert (sandbox.workspace_dir / canonical).is_file()
+    if not (sandbox.workspace_dir / alias).exists():
+        with pytest.raises(SandboxResourceNotFoundError):
+            resolve_contained_path(sandbox.workspace_dir, alias, must_exist=True)
+        requested = canonical
+    else:
+        requested = alias
     resolved_path, canonical_rel = resolve_contained_path(
         sandbox.workspace_dir,
-        "docs/PRIVATE_BUDGET.TXT",
+        requested,
         must_exist=True,
     )
     assert resolved_path.name == "private_budget.txt"

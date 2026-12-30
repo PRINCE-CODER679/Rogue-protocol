@@ -157,6 +157,7 @@ def test_fixture_governance_blocking_and_reproducible_runner(tmp_path: Path) -> 
     ver, non_gated = loader.load_fixtures(require_organizer_approval=False)
     assert ver == "1.0.0"
     assert len(non_gated) == 2
+    assert all(item.manifest_entry.origin == "engineering_only" for item in non_gated)
     assert all(item.fixture.approval_status == FixtureApprovalStatus.PENDING for item in non_gated)
     assert all(item.fixture.approval_evidence_ref is None for item in non_gated)
 

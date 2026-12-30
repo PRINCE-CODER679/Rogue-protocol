@@ -9,7 +9,17 @@ Local cybersecurity engineering & evaluation console for **AgentShield** (Team S
 - `recharts` for saved multi-model ML benchmark charts
 - `@fontsource/inter` and `@fontsource/ibm-plex-mono` (bundled locally for offline rendering)
 
-## Views
+## Start here
+
+- **Start here:** simple introduction, connection status and a direct link to run a task.
+- **Run a task:** choose a preset, review permissions, explicitly approve and run. Security configuration, provider and optional live ML settings are disclosed only when needed.
+- **Security comparison:** existing isolated engineering comparison; not an official attack evaluation.
+- **Results & evidence:** measured results and evaluation status.
+- **Advanced tools:** contracts, ML research, policy rules, forensic graphs and recovery. The full technical dashboard is available from Start here.
+
+All previous functionality is retained; the initial screen does not load detailed benchmark data. No backend authorization requirements change.
+
+## Detailed views
 
 - **Security Arena** — Launches genuine offline Phase 7 `Config D` recovery demos (`missing_file_recovery`, `restricted_email_quarantine`, `duplicate_email_prevention`, `bad_plan_safe_termination`) and benign multi-tool workflows (`Configs A/B/C-core/C/D`), displaying the 6-part operational narrative, interactive React Flow forensic DAG with click-to-inspect drawer, decision traces, proposals ledger, and Recovery FSM transitions.
 - **Benchmarks & Models** — Read-only visualization of saved Phase 5–6 empirical artifacts (`ML-1`..`ML-5` across Validation `N=580`, Locked Test `N=600`, Fresh Holdout `N=333`), dataset overlap disclosures (`jackhhao`, `NotInject`), EN/HI/MR smoke inference, model acquisition metadata, and authorized live Groq `gpt-oss-20b` benign telemetry.

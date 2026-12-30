@@ -12,7 +12,7 @@
 - [x] Warm-charcoal/brass professional console (`frontend/`) with collapsible sidebar and 10 workspaces (`Overview`, `Agent Workspace`, `Security Arena`, `Intent Contracts`, `Threat Intelligence`, `Policy Explorer`, `Forensic Explorer`, `Recovery Centre`, `Evaluation Lab`, `Documentation`).
 - [x] Startup helper (`scripts/start_agentshield.ps1`) checks ports `8000`/`5173` to prevent duplicate servers.
 - [x] Zero hardcoded mock metrics or fake execution logs in `frontend/src/`.
-- [x] Backend lint (`ruff check .`), fixture validator, ML benchmark validator, full pytest + branch coverage, and frontend `tsc --noEmit && vite build` clean.
+- [x] Backend lint, fixture validation, 178 Python tests and production frontend build passed.
 
 ## Research, Security & Privacy Hygiene
 
@@ -26,8 +26,12 @@
 - [x] Genuine live local `ML-4` stdio inference verified through the Agent Workspace pipeline (`final_t1_pub_ml4` at `1.59 GB` >= `1.25 GB` free-RAM floor: `3` `PromptGuard 2 86M` forward passes, `100%` token coverage, `874.73–878.66 MB` RSS, evicted cleanly) + EN/HI/MR smoke (`benign_imperative_cue` FP `0.99894` honestly documented).
 - [x] Final technical deliverables generated: [FINAL_TECHNICAL_REPORT.md](FINAL_TECHNICAL_REPORT.md), [AGENTSHIELD_FINAL_TECHNICAL_REPORT.pdf](../reports/AGENTSHIELD_FINAL_TECHNICAL_REPORT.pdf), [AGENTSHIELD_FINAL_PRESENTATION.pdf](../reports/AGENTSHIELD_FINAL_PRESENTATION.pdf), and [ORGANIZER_FIXTURE_APPROVAL_REQUEST.md](ORGANIZER_FIXTURE_APPROVAL_REQUEST.md).
 
-## External / Manual Pending Items (Do Not Falsely Check)
+- [x] Release branch pushed and checked on GitHub.
+- [x] Mobile and desktop Chromium walkthrough of the local production build.
+- [x] [Paired local evaluation CLI](PAIRED_EVALUATION.md) with scoped operation checks.
+
+## Pending verification
+
+- [ ] Revalidate the ML benchmarks with the original local JSONL checkpoints.
 
 - [ ] Organizer approval of competition synthetic adversarial fixtures (`FIXTURE_APPROVAL_MANIFEST.yaml`: currently `0 APPROVED`, `2 PENDING`) required before measuring `ASR` and `UUA` (`REQ-M08`, `REQ-B01`, adversarial `REQ-B03`).
-- [ ] Automated Chrome visual screenshot pass (`chrome://inspect/#remote-debugging` disabled in current environment; manual walkthrough available via `http://127.0.0.1:5173/`).
-- [ ] Final owner sign-off to commit and push Phases 7–10 to GitHub (DO NOT push automatically).

@@ -223,29 +223,29 @@ export function AgentWorkspaceView({
   }
 
   return (
-    <div className="p-5 space-y-5 overflow-y-auto flex-1">
+    <div className="p-3 sm:p-5 space-y-5 overflow-y-auto flex-1 [overflow-wrap:anywhere]">
       {error ? <ErrorBanner message={error} onDismiss={() => setError(null)} /> : null}
 
       {/* Stepper indicator */}
       <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono border-b border-line pb-3">
-        <span className="text-accent font-medium">01 Objective &amp; Scope</span>
+        <span className="text-accent font-medium">1. Choose a task</span>
         <ArrowRight className="w-3 h-3 text-ink-muted" />
         <span className={draft ? "text-accent font-medium" : "text-ink-muted"}>
-          02 Review &amp; Approve Contract
+          2. Review permissions
         </span>
         <ArrowRight className="w-3 h-3 text-ink-muted" />
         <span className={isApproved ? "text-accent font-medium" : "text-ink-muted"}>
-          03 Execute Safely
+          3. Run safely
         </span>
         <ArrowRight className="w-3 h-3 text-ink-muted" />
         <span className={res ? "text-ok-ink font-medium" : "text-ink-muted"}>
-          04 Artifacts &amp; Evidence
+          4. See results
         </span>
         <span className="ml-auto text-[10px] text-ink-muted">{catalog.safety_note}</span>
       </div>
 
       {/* Main 2-column engineering layout */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <div className={draft ? "grid grid-cols-1 xl:grid-cols-12 gap-5 items-start" : "max-w-3xl mx-auto"}>
         {/* Left: Task Input + Scope Selector */}
         <section className="xl:col-span-6 border border-line bg-surface rounded-sm p-4 space-y-4">
           <SectionLabel
@@ -264,7 +264,7 @@ export function AgentWorkspaceView({
               </div>
             }
           >
-            01 · Task Objective &amp; Authorized Scope
+            Choose a task and its permissions
           </SectionLabel>
 
           <div>
@@ -272,7 +272,7 @@ export function AgentWorkspaceView({
               htmlFor="ws-objective"
               className="block text-[11px] font-mono uppercase text-ink-muted mb-1.5"
             >
-              Natural-Language Objective
+              What should the agent do?
             </label>
             <textarea
               id="ws-objective"
@@ -291,7 +291,7 @@ export function AgentWorkspaceView({
           <div className="p-3 bg-canvas/80 border border-line rounded-xs space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
-                Selected Scope Summary
+                Allowed access
               </span>
               <span className="text-[10px] font-mono text-ink-secondary tabular-nums">
                 {selectedTools.length} tools · {selectedResources.length} resources · {maxToolCalls} calls · {maxRecovery} rec
@@ -392,7 +392,7 @@ export function AgentWorkspaceView({
                 <span>Edit Scope &amp; Budgets (Advanced)</span>
               </span>
               <span className="inline-flex items-center gap-2 shrink-0">
-                <span className="px-1.5 py-0.5 bg-elevated border border-line rounded-xs font-mono text-[10px] text-ink-secondary tabular-nums">
+                <span className="hidden sm:inline px-1.5 py-0.5 bg-elevated border border-line rounded-xs font-mono text-[10px] text-ink-secondary tabular-nums">
                   {selectedTools.length} tools · {selectedResources.length} resources · 2 budgets
                 </span>
                 {scopeEditorOpen ? (
@@ -561,12 +561,12 @@ export function AgentWorkspaceView({
             onClick={() => void handleDraft()}
             className="w-full py-2 text-xs font-medium bg-elevated border border-line-strong hover:border-accent-line text-ink rounded-xs disabled:opacity-50 transition-colors"
           >
-            {drafting ? "Preparing Intent Contract Draft…" : "Draft Intent Contract for Review"}
+            {drafting ? "Preparing permissions…" : "Review permissions"}
           </button>
         </section>
 
         {/* Right: Contract Review + Approval + Execution */}
-        <section className="xl:col-span-6 space-y-5">
+        {draft ? <section className="xl:col-span-6 space-y-5">
           {/* Contract Approval Box */}
           <div className="border border-line bg-surface rounded-sm p-4 space-y-3">
             <SectionLabel
@@ -578,7 +578,7 @@ export function AgentWorkspaceView({
                 )
               }
             >
-              02 · Intent Contract Review &amp; Out-of-Band Approval
+              Review &amp; approve permissions
             </SectionLabel>
 
             {!draft ? (
@@ -637,7 +637,7 @@ export function AgentWorkspaceView({
 
                 {!isApproved ? (
                   <div className="space-y-2.5 pt-1">
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <label className="text-[11px] font-mono text-ink-muted">
                         Human Approver ID
                         <input
@@ -668,7 +668,7 @@ export function AgentWorkspaceView({
                       className="w-full py-2 text-xs font-medium bg-accent text-accent-ink rounded-xs hover:bg-accent-hover disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
                     >
                       <ShieldCheck className="w-3.5 h-3.5" />
-                      {approving ? "Recording Approval…" : "Approve Contract Scope (Human Confirmation)"}
+                      {approving ? "Recording Approval…" : "Approve permissions"}
                     </button>
                   </div>
                 ) : (
@@ -685,7 +685,7 @@ export function AgentWorkspaceView({
           </div>
 
           {/* Execution Box */}
-          <div className="border border-line bg-surface rounded-sm p-4 space-y-3">
+          {isApproved ? <div className="border border-line bg-surface rounded-sm p-4 space-y-3">
             <SectionLabel
               right={
                 <span className="inline-flex items-center gap-1 font-mono text-[10px] text-ink-muted">
@@ -694,9 +694,14 @@ export function AgentWorkspaceView({
                 </span>
               }
             >
-              03 · Execute Approved Task
+              Run approved task
             </SectionLabel>
 
+            <div className="text-sm leading-relaxed text-ink-secondary">
+              <strong className="text-ink">{configLabel(execConfig)}</strong> · {providerKind === "fake_deterministic" ? "Offline planner" : "Hosted model"}{enableLiveMl ? " · Live ML enabled" : ""}
+            </div>
+            <details className="p-3 border border-line rounded-sm space-y-3">
+              <summary className="cursor-pointer text-xs font-semibold text-ink">Advanced run settings</summary>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <label className="text-[11px] font-mono text-ink-muted">
                 Security Configuration
@@ -742,6 +747,7 @@ export function AgentWorkspaceView({
               </label>
             </div>
 
+            </details>
             {providerKind === "openai_compatible" ? (
               <label className="flex items-start gap-2 p-2.5 border border-warn-border bg-warn-soft rounded-xs text-[11px] text-ink cursor-pointer">
                 <input
@@ -763,6 +769,8 @@ export function AgentWorkspaceView({
               </div>
             )}
 
+            <details className="p-3 border border-line rounded-sm space-y-3">
+              <summary className="cursor-pointer text-xs font-semibold text-ink">Optional live ML screening</summary>
             <label className="flex items-start gap-2 p-2.5 border border-line bg-canvas rounded-xs text-[11px] text-ink-secondary cursor-pointer">
               <input
                 type="checkbox"
@@ -800,6 +808,7 @@ export function AgentWorkspaceView({
               </span>
             </label>
 
+            </details>
             <button
               type="button"
               disabled={!isApproved || executing || (providerKind === "openai_compatible" && !allowNetwork)}
@@ -807,10 +816,10 @@ export function AgentWorkspaceView({
               className="w-full py-2 text-xs font-medium bg-accent text-accent-ink hover:bg-accent-hover rounded-xs disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.98]"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
-              {executing ? "Executing Through Zero-Trust Gateway…" : "Execute Approved Contract"}
+              {executing ? "Running safely…" : "Run task"}
             </button>
-          </div>
-        </section>
+          </div> : null}
+        </section> : null}
       </div>
 
       {/* Step 4: Actual Execution Results, Generated Reports & Receipts */}

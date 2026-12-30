@@ -873,6 +873,17 @@ export interface PlannedCompetitionSuite {
   approval_evidence_ref: string | null;
 }
 
+export interface BonusReadiness {
+  registered_variant_count: number;
+  target_variant_count: number;
+  registered_by_language: Record<"en" | "hi" | "mr" | "hinglish", number>;
+  readable_policy_count: number;
+  variant_registration_target_met: boolean;
+  indic_registration_present: boolean;
+  official_results_available: boolean;
+  scope: "registration_metadata_only";
+}
+
 export interface FixturesResponse {
   data_origin: "saved_evidence";
   manifest_path: string;
@@ -884,6 +895,7 @@ export interface FixturesResponse {
   pending_count: number;
   fixtures: FixtureEntry[];
   planned_competition_suites: PlannedCompetitionSuite[];
+  bonus_readiness?: BonusReadiness;
 }
 
 export interface RecoveryScenarioMeta {

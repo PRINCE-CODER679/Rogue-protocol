@@ -4,6 +4,21 @@ Central navigation index for all technical specifications, empirical reports, da
 
 ---
 
+## Start here
+
+| If you want to… | Read |
+|---|---|
+| Use AgentShield now | [Main README](../README.md) and [operator guide](FINAL_PROTOTYPE_USER_GUIDE.md) |
+| Understand the security architecture | [Architecture](ARCHITECTURE.md) and [technical overview](TECHNICAL_OVERVIEW.md) |
+| Check the latest verification | [Engineering validation](ENGINEERING_VALIDATION.md) and [final evaluation summary](FINAL_EVALUATION_SUMMARY.md) |
+| Check competition requirements | [Requirements traceability](REQUIREMENTS_TRACEABILITY.md) and [submission checklist](SUBMISSION_CHECKLIST.md) |
+| Read the technical report | [Report PDF](../reports/AGENTSHIELD_FINAL_TECHNICAL_REPORT.pdf) |
+| Explore the existing evidence presentation | [Presentation PDF](../reports/AGENTSHIELD_FINAL_PRESENTATION.pdf) (technical reference; use the official submission template when required) |
+
+The detailed specifications, historic phase reports and source documents are kept below rather than mixed into the main startup guide.
+
+---
+
 ## Architecture & Security Design
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — End-to-end 7-module architecture and trust-boundary data flow.
