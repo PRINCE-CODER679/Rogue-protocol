@@ -9,32 +9,81 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Option A — Editorial Light (default) */
 :root {
+  color-scheme: light;
+  --as-canvas: 248 250 252;
+  --as-surface: 255 255 255;
+  --as-elevated: 241 245 249;
+  --as-hover: 226 232 240;
+  --as-line: 226 232 240;
+  --as-line-strong: 203 213 225;
+  --as-ink: 15 23 42;
+  --as-ink-secondary: 51 65 85;
+  --as-ink-muted: 71 85 105;
+  --as-accent: 15 76 129;
+  --as-accent-hover: 11 58 99;
+  --as-accent-ink: 255 255 255;
+  --as-accent-soft: 239 246 255;
+  --as-accent-line: 147 197 253;
+  --as-ok-ink: 4 120 87;
+  --as-ok-border: 5 150 105;
+  --as-ok-soft: 236 253 245;
+  --as-bad-ink: 185 28 28;
+  --as-bad-border: 220 38 38;
+  --as-bad-soft: 254 242 242;
+  --as-warn-ink: 146 64 14;
+  --as-warn-border: 217 119 6;
+  --as-warn-soft: 255 251 235;
+  --as-rec-ink: 15 118 110;
+  --as-rec-border: 13 148 136;
+  --as-rec-soft: 240 253 250;
+  --as-shadow-panel: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+}
+
+/* Option B — Monochrome Graphite Dark (zero blue) */
+.dark {
   color-scheme: dark;
-  --as-canvas: #111315;
-  --as-surface: #191c1f;
-  --as-elevated: #22262a;
-  --as-line: #34393f;
-  --as-line-subtle: #272b30;
-  --as-ink: #e9eaec;
-  --as-ink-secondary: #a0a6ad;
-  --as-accent: #b4a17c;
-  --as-allow: #529e7a;
-  --as-deny: #c45b5b;
-  --as-review: #c4934a;
+  --as-canvas: 14 15 17;
+  --as-surface: 20 22 25;
+  --as-elevated: 27 30 35;
+  --as-hover: 34 38 44;
+  --as-line: 38 42 48;
+  --as-line-strong: 54 60 69;
+  --as-ink: 244 244 245;
+  --as-ink-secondary: 212 212 216;
+  --as-ink-muted: 161 161 170;
+  --as-accent: 244 244 245;
+  --as-accent-hover: 228 228 231;
+  --as-accent-ink: 14 15 17;
+  --as-accent-soft: 34 38 44;
+  --as-accent-line: 82 88 99;
+  --as-ok-ink: 110 231 183;
+  --as-ok-border: 16 185 129;
+  --as-ok-soft: 19 38 32;
+  --as-bad-ink: 252 165 165;
+  --as-bad-border: 239 68 68;
+  --as-bad-soft: 42 21 23;
+  --as-warn-ink: 252 211 77;
+  --as-warn-border: 245 158 11;
+  --as-warn-soft: 38 30 15;
+  --as-rec-ink: 94 234 212;
+  --as-rec-border: 45 212 191;
+  --as-rec-soft: 17 36 35;
+  --as-shadow-panel: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px -18px rgb(0 0 0 / 0.7);
 }
 
 @layer base {
   * {
-    border-color: var(--as-line-subtle);
+    border-color: rgb(var(--as-line));
   }
 
   html,
   body,
   #root {
     height: 100%;
-    background-color: var(--as-canvas);
-    color: var(--as-ink);
+    background-color: rgb(var(--as-canvas));
+    color: rgb(var(--as-ink));
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
@@ -43,8 +92,53 @@
   }
 
   :focus-visible {
-    outline: 1px solid var(--as-accent);
-    outline-offset: 1px;
+    outline: 1.5px solid rgb(var(--as-accent));
+    outline-offset: 2px;
+  }
+
+  select option {
+    background-color: rgb(var(--as-surface));
+    color: rgb(var(--as-ink));
+  }
+}
+
+.as-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgb(var(--as-elevated)) 0%,
+    rgb(var(--as-hover)) 50%,
+    rgb(var(--as-elevated)) 100%
+  );
+  background-size: 200% 100%;
+  animation: asShimmer 1.6s linear infinite;
+}
+
+@keyframes asShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes asEdgeFlow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up,
+  .animate-pulse-soft,
+  .as-shimmer {
+    animation: none !important;
+  }
+  .react-flow__edge.animated path {
+    animation: none !important;
   }
 }
 
@@ -54,46 +148,54 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #111315;
+  background: rgb(var(--as-canvas));
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #34393f;
+  background: rgb(var(--as-line-strong));
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #454b53;
+  background: rgb(var(--as-ink-muted));
 }
 
 .react-flow__attribution {
   display: none;
 }
 
+.react-flow__edge.animated path {
+  stroke-dasharray: 6 4;
+  animation: asEdgeFlow 1.2s linear infinite;
+}
+
 .react-flow__controls {
-  background: #191c1f;
-  border: 1px solid #34393f;
+  background: rgb(var(--as-surface));
+  border: 1px solid rgb(var(--as-line-strong));
   border-radius: 4px;
-  box-shadow: none;
+  box-shadow: var(--as-shadow-panel);
+  overflow: hidden;
 }
 
 .react-flow__controls-button {
-  background: #191c1f;
-  border-bottom: 1px solid #272b30;
-  color: #a0a6ad;
-  fill: #a0a6ad;
+  background: rgb(var(--as-surface));
+  border-bottom: 1px solid rgb(var(--as-line));
+  color: rgb(var(--as-ink-secondary));
+  fill: rgb(var(--as-ink-secondary));
   width: 26px;
   height: 26px;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .react-flow__controls-button:hover {
-  background: #22262a;
-  color: #e9eaec;
-  fill: #e9eaec;
+  background: rgb(var(--as-elevated));
+  color: rgb(var(--as-ink));
+  fill: rgb(var(--as-ink));
 }
 
 .react-flow__minimap {
-  background: #15171a !important;
-  border: 1px solid #34393f;
+  background: rgb(var(--as-surface)) !important;
+  border: 1px solid rgb(var(--as-line-strong));
   border-radius: 4px;
+  box-shadow: var(--as-shadow-panel);
 }

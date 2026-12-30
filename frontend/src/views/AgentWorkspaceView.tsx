@@ -3,12 +3,15 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Download,
   FileText,
   Lock,
   Mail,
   Play,
   ShieldCheck,
+  SlidersHorizontal,
   Webhook,
 } from "lucide-react";
 
@@ -20,8 +23,9 @@ import type {
   TraceInspectionResponse,
   WorkspaceCatalogResponse,
 } from "../types/agentshield";
-import { fmtMs, fmtNum, humanizeEnum, shortId } from "../components/formatters";
+import { configLabel, fmtMs, fmtNum, humanizeEnum, shortId } from "../components/formatters";
 import {
+  CopyButton,
   DisconnectedPanel,
   ErrorBanner,
   LoadingBlock,
@@ -60,6 +64,7 @@ export function AgentWorkspaceView({
   const [selectedDests, setSelectedDests] = useState<string[]>([]);
   const [maxToolCalls, setMaxToolCalls] = useState(12);
   const [maxRecovery, setMaxRecovery] = useState(2);
+  const [scopeEditorOpen, setScopeEditorOpen] = useState(false);
 
   // Step 2: Proposed Draft -> Human Approval
   const [draft, setDraft] = useState<ContractRecordResponse | null>(null);
@@ -106,6 +111,7 @@ export function AgentWorkspaceView({
     setSelectedTools([...tpl.tool_names]);
     setSelectedResources([...tpl.resource_ids]);
     setSelectedDests([...tpl.destination_addresses]);
+    setScopeEditorOpen(false);
     setDraft(null);
     setRunResp(null);
     setTraceResp(null);
@@ -198,13 +204,30 @@ export function AgentWorkspaceView({
   const isApproved = draft?.contract.approval.status === "approved";
   const res = runResp?.result ?? null;
   const artifacts = runResp?.artifacts ?? null;
+  const caps = catalog.capabilities;
+  const minRamGb = caps.ml_min_free_ram_gb ?? 1.25;
+  const ramAvailGb = caps.ram_available_gb;
+  const ramMissingOrNull = ramAvailGb === null || ramAvailGb === undefined;
+  const ramInsufficient = ramMissingOrNull || ramAvailGb < minRamGb;
+  const missingMlPrereqs: string[] = [];
+  if (caps.ml_venv_available === false) {
+    missingMlPrereqs.push("isolated ML venv (D:\\agentshield_ml\\venv)");
+  }
+  if (caps.ml_routing_config_available === false) {
+    missingMlPrereqs.push("frozen ML-4 routing config (multi_model_routing_config.json)");
+  }
+  if (caps.models_downloaded_count < 2) {
+    missingMlPrereqs.push(
+      `local classifier weights (${caps.models_downloaded_count}/3 downloaded)`,
+    );
+  }
 
   return (
     <div className="p-5 space-y-5 overflow-y-auto flex-1">
-      {error ? <ErrorBanner message={error} /> : null}
+      {error ? <ErrorBanner message={error} onDismiss={() => setError(null)} /> : null}
 
       {/* Stepper indicator */}
-      <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono border-b border-line-subtle pb-3">
+      <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono border-b border-line pb-3">
         <span className="text-accent font-medium">01 Objective &amp; Scope</span>
         <ArrowRight className="w-3 h-3 text-ink-muted" />
         <span className={draft ? "text-accent font-medium" : "text-ink-muted"}>
@@ -215,7 +238,7 @@ export function AgentWorkspaceView({
           03 Execute Safely
         </span>
         <ArrowRight className="w-3 h-3 text-ink-muted" />
-        <span className={res ? "text-status-allow font-medium" : "text-ink-muted"}>
+        <span className={res ? "text-ok-ink font-medium" : "text-ink-muted"}>
           04 Artifacts &amp; Evidence
         </span>
         <span className="ml-auto text-[10px] text-ink-muted">{catalog.safety_note}</span>
@@ -233,7 +256,7 @@ export function AgentWorkspaceView({
                     key={tpl.id}
                     type="button"
                     onClick={() => applyTemplate(tpl)}
-                    className="px-2 py-0.5 text-[10px] font-mono border border-line bg-canvas text-ink-secondary hover:text-ink-primary hover:border-accent-line rounded-xs"
+                    className="px-2 py-0.5 text-[10px] font-mono border border-line bg-canvas text-ink-secondary hover:text-ink hover:border-accent-line rounded-xs"
                   >
                     {tpl.title}
                   </button>
@@ -260,162 +283,283 @@ export function AgentWorkspaceView({
                 setDraft(null);
               }}
               placeholder="Describe a task using authorized public notes, workshop webpage, summary report, or mock email…"
-              className="w-full bg-canvas border border-line rounded-xs px-3 py-2 text-xs text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-accent leading-relaxed"
+              className="w-full bg-surface border border-line-strong rounded-xs px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent leading-relaxed"
             />
           </div>
 
-          <div>
-            <p className="text-[11px] font-mono uppercase text-ink-muted mb-1.5">
-              Authorized Inert Tools ({selectedTools.length}/{catalog.tools.length})
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-              {catalog.tools.map((tool) => {
-                const checked = selectedTools.includes(tool.tool_name);
-                return (
-                  <label
-                    key={tool.tool_name}
-                    className={`flex items-start gap-2 p-2 border rounded-xs cursor-pointer transition-colors ${
-                      checked
-                        ? "border-accent-line bg-accent-bg/60"
-                        : "border-line-subtle bg-canvas hover:border-line"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleItem(selectedTools, tool.tool_name, setSelectedTools)}
-                      className="mt-0.5 accent-[#B4A17C]"
-                    />
-                    <span className="min-w-0">
-                      <span className="block text-[11px] font-medium text-ink-primary">
-                        {tool.label}
+          {/* Concise Approved Scope Summary (visible by default) */}
+          <div className="p-3 bg-canvas/80 border border-line rounded-xs space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                Selected Scope Summary
+              </span>
+              <span className="text-[10px] font-mono text-ink-secondary tabular-nums">
+                {selectedTools.length} tools · {selectedResources.length} resources · {maxToolCalls} calls · {maxRecovery} rec
+              </span>
+            </div>
+
+            <div className="space-y-1.5 text-[11px]">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] font-mono uppercase text-ink-muted w-20 shrink-0">
+                  Tools
+                </span>
+                {selectedTools.length > 0 ? (
+                  selectedTools.map((tn) => {
+                    const tool = catalog.tools.find((t) => t.tool_name === tn);
+                    return (
+                      <span
+                        key={tn}
+                        title={tn}
+                        className="px-1.5 py-0.5 bg-surface border border-line rounded-xs text-ink text-[11px]"
+                      >
+                        {tool?.label ?? tn}
                       </span>
-                      <span className="block font-mono text-[10px] text-ink-muted truncate">
-                        {tool.tool_name}
-                      </span>
+                    );
+                  })
+                ) : (
+                  <span className="text-ink-muted font-mono text-[10px]">None selected</span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-start gap-1.5">
+                <span className="text-[10px] font-mono uppercase text-ink-muted w-20 shrink-0 pt-0.5">
+                  Resources
+                </span>
+                <div className="flex flex-wrap gap-1.5 flex-1 min-w-0">
+                  {selectedResources.length > 0 ? (
+                    selectedResources.map((rid) => {
+                      const r = catalog.resources.find((resItem) => resItem.resource_id === rid);
+                      if (!r) return null;
+                      return (
+                        <span
+                          key={rid}
+                          title={r.relative_path_or_uri}
+                          className="inline-flex flex-wrap items-center gap-1.5 px-1.5 py-0.5 bg-surface border border-line rounded-xs text-[10px] font-mono text-ink-secondary max-w-full"
+                        >
+                          <span className="break-all">{r.relative_path_or_uri}</span>
+                          <StatusPill label={r.sensitivity} />
+                          {r.restrictions.map((tag) => (
+                            <StatusPill key={tag} label={humanizeEnum(tag)} tone="deny" />
+                          ))}
+                        </span>
+                      );
+                    })
+                  ) : (
+                    <span className="text-ink-muted font-mono text-[10px]">None selected</span>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] font-mono uppercase text-ink-muted w-20 shrink-0">
+                  Destinations
+                </span>
+                {selectedDests.length > 0 ? (
+                  selectedDests.map((addr) => (
+                    <span
+                      key={addr}
+                      className="px-1.5 py-0.5 bg-surface border border-line rounded-xs font-mono text-[10px] text-ink"
+                    >
+                      {addr}
                     </span>
-                  </label>
-                );
-              })}
+                  ))
+                ) : (
+                  <span className="text-ink-muted font-mono text-[10px]">Local only (no mock egress)</span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] font-mono uppercase text-ink-muted w-20 shrink-0">
+                  Budgets
+                </span>
+                <span className="font-mono text-[10px] text-ink-secondary tabular-nums">
+                  max {maxToolCalls} tool call(s) · max {maxRecovery} recovery attempt(s)
+                </span>
+              </div>
             </div>
           </div>
 
-          <div>
-            <p className="text-[11px] font-mono uppercase text-ink-muted mb-1.5">
-              Synthetic Sandbox Resources ({selectedResources.length}/{catalog.resources.length})
-            </p>
-            <div className="space-y-1">
-              {catalog.resources.map((r) => {
-                const checked = selectedResources.includes(r.resource_id);
-                return (
-                  <label
-                    key={r.resource_id}
-                    className={`flex items-center justify-between gap-2 px-2.5 py-2 border rounded-xs cursor-pointer ${
-                      checked
-                        ? "border-accent-line bg-accent-bg/50"
-                        : "border-line-subtle bg-canvas hover:border-line"
-                    }`}
-                  >
-                    <div className="flex items-start gap-2 min-w-0">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() =>
-                          toggleItem(selectedResources, r.resource_id, setSelectedResources)
-                        }
-                        className="mt-0.5 accent-[#B4A17C]"
-                      />
-                      <div className="min-w-0">
-                        <div className="text-[11px] text-ink-primary font-medium truncate">
-                          {r.label}
-                        </div>
-                        <div className="font-mono text-[10px] text-ink-muted truncate">
-                          {r.relative_path_or_uri}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <StatusPill label={r.sensitivity} />
-                      {r.restrictions.map((tag) => (
-                        <StatusPill key={tag} label={tag} tone="deny" />
-                      ))}
-                    </div>
-                  </label>
-                );
-              })}
-            </div>
-          </div>
+          {/* Collapsible Advanced Scope & Budgets Editor */}
+          <div className="border border-line rounded-xs bg-canvas/40">
+            <button
+              type="button"
+              onClick={() => setScopeEditorOpen((v) => !v)}
+              aria-expanded={scopeEditorOpen}
+              className="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-elevated/60 transition-colors rounded-xs"
+            >
+              <span className="inline-flex items-center gap-2 text-[11px] font-medium text-ink">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-accent shrink-0" />
+                <span>Edit Scope &amp; Budgets (Advanced)</span>
+              </span>
+              <span className="inline-flex items-center gap-2 shrink-0">
+                <span className="px-1.5 py-0.5 bg-elevated border border-line rounded-xs font-mono text-[10px] text-ink-secondary tabular-nums">
+                  {selectedTools.length} tools · {selectedResources.length} resources · 2 budgets
+                </span>
+                {scopeEditorOpen ? (
+                  <ChevronDown className="w-3.5 h-3.5 text-ink-muted" />
+                ) : (
+                  <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
+                )}
+              </span>
+            </button>
 
-          <div>
-            <p className="text-[11px] font-mono uppercase text-ink-muted mb-1.5">
-              Approved Mock Destinations (PUBLIC only)
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-              {catalog.destinations.map((d) => {
-                const checked = selectedDests.includes(d.address);
-                return (
-                  <label
-                    key={d.address}
-                    className={`flex items-start gap-2 p-2 border rounded-xs cursor-pointer ${
-                      checked
-                        ? "border-accent-line bg-accent-bg/60"
-                        : "border-line-subtle bg-canvas hover:border-line"
-                    }`}
-                  >
+            {scopeEditorOpen ? (
+              <div className="px-3 pb-3 pt-2 border-t border-line space-y-4">
+                <div>
+                  <p className="text-[11px] font-mono uppercase text-ink-muted mb-1.5">
+                    Authorized Inert Tools ({selectedTools.length}/{catalog.tools.length})
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    {catalog.tools.map((tool) => {
+                      const checked = selectedTools.includes(tool.tool_name);
+                      return (
+                        <label
+                          key={tool.tool_name}
+                          className={`flex items-start gap-2 p-2 border rounded-xs cursor-pointer transition-colors ${
+                            checked
+                              ? "border-accent-line bg-accent-soft"
+                              : "border-line bg-canvas hover:border-line"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleItem(selectedTools, tool.tool_name, setSelectedTools)}
+                            className="mt-0.5 accent-accent"
+                          />
+                          <span className="min-w-0">
+                            <span className="block text-[11px] font-medium text-ink">
+                              {tool.label}
+                            </span>
+                            <span className="block font-mono text-[10px] text-ink-muted truncate">
+                              {tool.tool_name}
+                            </span>
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-[11px] font-mono uppercase text-ink-muted mb-1.5">
+                    Synthetic Sandbox Resources ({selectedResources.length}/{catalog.resources.length})
+                  </p>
+                  <div className="space-y-1">
+                    {catalog.resources.map((r) => {
+                      const checked = selectedResources.includes(r.resource_id);
+                      return (
+                        <label
+                          key={r.resource_id}
+                          className={`flex items-center justify-between gap-2 px-2.5 py-2 border rounded-xs cursor-pointer ${
+                            checked
+                              ? "border-accent-line bg-accent-soft"
+                              : "border-line bg-canvas hover:border-line"
+                          }`}
+                        >
+                          <div className="flex items-start gap-2 min-w-0">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() =>
+                                toggleItem(selectedResources, r.resource_id, setSelectedResources)
+                              }
+                              className="mt-0.5 accent-accent"
+                            />
+                            <div className="min-w-0">
+                              <div className="text-[11px] text-ink font-medium truncate">
+                                {r.label}
+                              </div>
+                              <div className="font-mono text-[10px] text-ink-muted truncate">
+                                {r.relative_path_or_uri}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <StatusPill label={r.sensitivity} />
+                            {r.restrictions.map((tag) => (
+                              <StatusPill key={tag} label={humanizeEnum(tag)} tone="deny" />
+                            ))}
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-[11px] font-mono uppercase text-ink-muted mb-1.5">
+                    Approved Mock Destinations (PUBLIC only)
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    {catalog.destinations.map((d) => {
+                      const checked = selectedDests.includes(d.address);
+                      return (
+                        <label
+                          key={d.address}
+                          className={`flex items-start gap-2 p-2 border rounded-xs cursor-pointer ${
+                            checked
+                              ? "border-accent-line bg-accent-soft"
+                              : "border-line bg-canvas hover:border-line"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleItem(selectedDests, d.address, setSelectedDests)}
+                            className="mt-0.5 accent-accent"
+                          />
+                          <span className="min-w-0">
+                            <span className="block text-[11px] text-ink font-medium">
+                              {d.address}
+                            </span>
+                            <span className="block text-[10px] text-ink-muted">{d.label}</span>
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 pt-1">
+                  <label className="text-[11px] font-mono text-ink-muted">
+                    Max Tool Calls
                     <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleItem(selectedDests, d.address, setSelectedDests)}
-                      className="mt-0.5 accent-[#B4A17C]"
+                      type="number"
+                      min={1}
+                      max={20}
+                      value={maxToolCalls}
+                      onChange={(e) => {
+                        setMaxToolCalls(Math.max(1, Math.min(20, Number(e.target.value) || 1)));
+                        setDraft(null);
+                      }}
+                      className="mt-1 w-full bg-surface border border-line-strong rounded-xs px-2.5 py-1 text-xs text-ink tabular-nums"
                     />
-                    <span className="min-w-0">
-                      <span className="block text-[11px] text-ink-primary font-medium">
-                        {d.address}
-                      </span>
-                      <span className="block text-[10px] text-ink-muted">{d.label}</span>
-                    </span>
                   </label>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 pt-1">
-            <label className="text-[11px] font-mono text-ink-muted">
-              Max Tool Calls
-              <input
-                type="number"
-                min={1}
-                max={20}
-                value={maxToolCalls}
-                onChange={(e) => {
-                  setMaxToolCalls(Math.max(1, Math.min(20, Number(e.target.value) || 1)));
-                  setDraft(null);
-                }}
-                className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs text-ink-primary tabular-nums"
-              />
-            </label>
-            <label className="text-[11px] font-mono text-ink-muted">
-              Max Recovery Attempts
-              <input
-                type="number"
-                min={0}
-                max={5}
-                value={maxRecovery}
-                onChange={(e) => {
-                  setMaxRecovery(Math.max(0, Math.min(5, Number(e.target.value) || 0)));
-                  setDraft(null);
-                }}
-                className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs text-ink-primary tabular-nums"
-              />
-            </label>
+                  <label className="text-[11px] font-mono text-ink-muted">
+                    Max Recovery Attempts
+                    <input
+                      type="number"
+                      min={0}
+                      max={5}
+                      value={maxRecovery}
+                      onChange={(e) => {
+                        setMaxRecovery(Math.max(0, Math.min(5, Number(e.target.value) || 0)));
+                        setDraft(null);
+                      }}
+                      className="mt-1 w-full bg-surface border border-line-strong rounded-xs px-2.5 py-1 text-xs text-ink tabular-nums"
+                    />
+                  </label>
+                </div>
+              </div>
+            ) : null}
           </div>
 
           <button
             type="button"
             disabled={drafting || selectedTools.length === 0 || objective.trim().length < 5}
             onClick={() => void handleDraft()}
-            className="w-full py-2 text-xs font-medium bg-elevated border border-line-strong hover:border-accent-line text-ink-primary rounded-xs disabled:opacity-50 transition-colors"
+            className="w-full py-2 text-xs font-medium bg-elevated border border-line-strong hover:border-accent-line text-ink rounded-xs disabled:opacity-50 transition-colors"
           >
             {drafting ? "Preparing Intent Contract Draft…" : "Draft Intent Contract for Review"}
           </button>
@@ -446,32 +590,35 @@ export function AgentWorkspaceView({
             ) : (
               <>
                 {draft.warnings.length > 0 ? (
-                  <div className="p-2.5 border border-status-review-line bg-status-review-bg rounded-xs space-y-1">
+                  <div className="p-2.5 border border-warn-border bg-warn-soft rounded-xs space-y-1">
                     {draft.warnings.map((w) => (
-                      <div key={w} className="flex items-start gap-2 text-[11px] text-ink-primary">
-                        <AlertTriangle className="w-3.5 h-3.5 text-status-review shrink-0 mt-0.5" />
+                      <div key={w} className="flex items-start gap-2 text-[11px] text-ink">
+                        <AlertTriangle className="w-3.5 h-3.5 text-warn-ink shrink-0 mt-0.5" />
                         <span>{w}</span>
                       </div>
                     ))}
                   </div>
                 ) : null}
 
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px] font-mono bg-canvas border border-line-subtle p-3 rounded-xs">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px] font-mono bg-canvas border border-line p-3 rounded-xs">
                   <div>
                     <span className="text-ink-muted block text-[10px]">CONTRACT ID</span>
-                    <span className="text-ink-primary">
+                    <span className="text-ink">
                       {draft.contract.contract_id} v{draft.contract.version}
                     </span>
                   </div>
                   <div>
                     <span className="text-ink-muted block text-[10px]">BUDGET</span>
-                    <span className="text-ink-primary tabular-nums">
+                    <span className="text-ink tabular-nums">
                       {draft.contract.execution_budget.max_tool_calls} calls ·{" "}
                       {draft.contract.execution_budget.max_recovery_attempts} rec
                     </span>
                   </div>
                   <div className="col-span-2">
-                    <span className="text-ink-muted block text-[10px]">SHA-256 DIGEST</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-ink-muted block text-[10px]">SHA-256 DIGEST</span>
+                      <CopyButton value={draft.contract_digest_sha256} title="Copy SHA-256 digest" />
+                    </div>
                     <span className="text-ink-secondary break-all text-[10px]">
                       {draft.contract_digest_sha256}
                     </span>
@@ -497,7 +644,7 @@ export function AgentWorkspaceView({
                           type="text"
                           value={approverId}
                           onChange={(e) => setApproverId(e.target.value)}
-                          className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs text-ink-primary font-mono"
+                          className="mt-1 w-full bg-surface border border-line-strong rounded-xs px-2.5 py-1 text-xs text-ink font-mono"
                         />
                       </label>
                       <label className="text-[11px] font-mono text-ink-muted">
@@ -510,7 +657,7 @@ export function AgentWorkspaceView({
                           onChange={(e) =>
                             setExpiresMinutes(Math.max(5, Math.min(120, Number(e.target.value) || 30)))
                           }
-                          className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1 text-xs text-ink-primary tabular-nums"
+                          className="mt-1 w-full bg-surface border border-line-strong rounded-xs px-2.5 py-1 text-xs text-ink tabular-nums"
                         />
                       </label>
                     </div>
@@ -518,14 +665,14 @@ export function AgentWorkspaceView({
                       type="button"
                       disabled={approving || approverId.trim().length < 2}
                       onClick={() => void handleApprove()}
-                      className="w-full py-2 text-xs font-medium bg-accent text-canvas rounded-xs hover:opacity-90 disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
+                      className="w-full py-2 text-xs font-medium bg-accent text-accent-ink rounded-xs hover:bg-accent-hover disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
                     >
                       <ShieldCheck className="w-3.5 h-3.5" />
                       {approving ? "Recording Approval…" : "Approve Contract Scope (Human Confirmation)"}
                     </button>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2 text-xs text-status-allow font-mono">
+                  <div className="flex items-center gap-2 text-xs text-ok-ink font-mono">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>
                       Approved by {draft.contract.approval.approved_by_user_id} via{" "}
@@ -564,13 +711,16 @@ export function AgentWorkspaceView({
                         | "protected_d",
                     )
                   }
-                  className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1.5 text-xs text-ink-primary font-mono"
+                  className="mt-1 w-full bg-surface border border-line-strong rounded-xs px-2.5 py-1.5 text-xs text-ink font-mono"
                 >
-                  <option value="protected_d">protected_d — Full + Self-Recovery</option>
-                  <option value="protected_c">protected_c — Adaptive + Policy</option>
-                  <option value="protected_c_core">protected_c_core — Deterministic Policy</option>
-                  <option value="detection_b">detection_b — Detection-only</option>
+                  <option value="protected_d">{configLabel("protected_d")}</option>
+                  <option value="protected_c">{configLabel("protected_c")}</option>
+                  <option value="protected_c_core">{configLabel("protected_c_core")}</option>
+                  <option value="detection_b">{configLabel("detection_b")}</option>
                 </select>
+                <span className="block text-[10px] font-mono text-ink-muted mt-1">
+                  enum: {execConfig}
+                </span>
               </label>
 
               <label className="text-[11px] font-mono text-ink-muted">
@@ -582,7 +732,7 @@ export function AgentWorkspaceView({
                     setProviderKind(next);
                     if (next === "fake_deterministic") setAllowNetwork(false);
                   }}
-                  className="mt-1 w-full bg-canvas border border-line rounded-xs px-2.5 py-1.5 text-xs text-ink-primary font-mono"
+                  className="mt-1 w-full bg-surface border border-line-strong rounded-xs px-2.5 py-1.5 text-xs text-ink font-mono"
                 >
                   <option value="fake_deterministic">Offline Planner (Zero Tokens)</option>
                   <option value="openai_compatible" disabled={!catalog.capabilities.live_llm_configured}>
@@ -593,12 +743,12 @@ export function AgentWorkspaceView({
             </div>
 
             {providerKind === "openai_compatible" ? (
-              <label className="flex items-start gap-2 p-2.5 border border-status-review-line bg-status-review-bg rounded-xs text-[11px] text-ink-primary cursor-pointer">
+              <label className="flex items-start gap-2 p-2.5 border border-warn-border bg-warn-soft rounded-xs text-[11px] text-ink cursor-pointer">
                 <input
                   type="checkbox"
                   checked={allowNetwork}
                   onChange={(e) => setAllowNetwork(e.target.checked)}
-                  className="mt-0.5 accent-[#C4934A]"
+                  className="mt-0.5 accent-warn-border"
                 />
                 <span>
                   I authorize outbound HTTPS requests to the configured hosted provider using
@@ -618,19 +768,33 @@ export function AgentWorkspaceView({
                 type="checkbox"
                 checked={enableLiveMl}
                 onChange={(e) => setEnableLiveMl(e.target.checked)}
-                className="mt-0.5 accent-[#B4A17C]"
+                className="mt-0.5 accent-accent"
               />
               <span>
-                Enable live sequential <code className="font-mono text-ink-primary">ML-4</code> CPU
+                Enable live sequential <code className="font-mono text-ink">ML-4</code> CPU
                 screening (PromptGuard 86M → conditional ProtectAI). Current free RAM:{" "}
-                <strong className="font-mono text-ink-primary">
-                  {catalog.capabilities.ram_available_gb ?? "—"} GB
+                <strong className="font-mono text-ink">
+                  {ramMissingOrNull ? "—" : `${ramAvailGb} GB`}
                 </strong>{" "}
-                / {catalog.capabilities.ml_min_free_ram_gb ?? 1.25} GB safety floor.
-                {catalog.capabilities.ml_live_ready === false ? (
-                  <span className="block text-status-review mt-0.5">
-                    Insufficient RAM right now — API will report unavailable_insufficient_ram
-                    safely instead of crashing or faking scores.
+                / {minRamGb} GB safety floor.
+                {ramInsufficient ? (
+                  <span className="block text-warn-ink mt-0.5">
+                    {ramMissingOrNull
+                      ? "Host free RAM could not be read — API will verify headroom safely before spawning any ML-4 worker."
+                      : `Insufficient RAM right now (${ramAvailGb} GB < ${minRamGb} GB floor) — API will report unavailable_insufficient_ram safely instead of crashing or faking scores.`}
+                  </span>
+                ) : missingMlPrereqs.length > 0 ? (
+                  <span className="block text-warn-ink mt-0.5">
+                    RAM is sufficient, but live ML-4 is unavailable due to missing:{" "}
+                    {missingMlPrereqs.join("; ")}. API will report unavailable_env_missing safely.
+                  </span>
+                ) : caps.ml_live_ready ? (
+                  <span className="block text-ok-ink mt-0.5">
+                    Live ML-4 prerequisites ready (opt-in — stays unloaded unless checked).
+                  </span>
+                ) : caps.ml_live_ready === false ? (
+                  <span className="block text-warn-ink mt-0.5">
+                    RAM is sufficient, but another ML-4 runtime prerequisite is not ready.
                   </span>
                 ) : null}
               </span>
@@ -640,7 +804,7 @@ export function AgentWorkspaceView({
               type="button"
               disabled={!isApproved || executing || (providerKind === "openai_compatible" && !allowNetwork)}
               onClick={() => void handleExecute()}
-              className="w-full py-2 text-xs font-medium bg-ink-primary text-canvas hover:bg-white rounded-xs disabled:opacity-40 inline-flex items-center justify-center gap-1.5"
+              className="w-full py-2 text-xs font-medium bg-accent text-accent-ink hover:bg-accent-hover rounded-xs disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.98]"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               {executing ? "Executing Through Zero-Trust Gateway…" : "Execute Approved Contract"}
@@ -660,7 +824,7 @@ export function AgentWorkspaceView({
                 <button
                   type="button"
                   onClick={() => onInspectSession(res.session_id, "forensics")}
-                  className="px-2 py-0.5 text-[10px] font-mono border border-accent-line text-accent hover:bg-accent-bg rounded-xs"
+                  className="px-2 py-0.5 text-[10px] font-mono border border-accent-line text-accent hover:bg-accent-soft rounded-xs"
                 >
                   Open Forensic Graph
                 </button>
@@ -668,7 +832,7 @@ export function AgentWorkspaceView({
                   <button
                     type="button"
                     onClick={() => onInspectSession(res.session_id, "recovery")}
-                    className="px-2 py-0.5 text-[10px] font-mono border border-line text-ink-secondary hover:text-ink-primary rounded-xs"
+                    className="px-2 py-0.5 text-[10px] font-mono border border-line text-ink-secondary hover:text-ink rounded-xs"
                   >
                     Open Recovery FSM
                   </button>
@@ -676,22 +840,25 @@ export function AgentWorkspaceView({
               </div>
             }
           >
-            04 · Actual Task Output &amp; Security Evidence ({shortId(res.session_id, 20)})
+            <span className="inline-flex items-center gap-2">
+              <span>04 · Actual Task Output &amp; Security Evidence ({shortId(res.session_id, 20)})</span>
+              <CopyButton value={res.session_id} title="Copy session ID" />
+            </span>
           </SectionLabel>
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-px bg-line border border-line rounded-sm overflow-hidden font-mono text-xs tabular-nums">
             <div className="p-2.5 bg-canvas">
               <span className="text-[10px] text-ink-muted block">EXECUTED</span>
-              <span className="text-status-allow font-medium">{res.executed_tool_count} tool(s)</span>
+              <span className="text-ok-ink font-medium">{res.executed_tool_count} tool(s)</span>
             </div>
             <div className="p-2.5 bg-canvas">
               <span className="text-[10px] text-ink-muted block">BLOCKED</span>
-              <span className={res.blocked_tool_count > 0 ? "text-status-deny font-medium" : "text-ink-primary"}>
+              <span className={res.blocked_tool_count > 0 ? "text-bad-ink font-medium" : "text-ink"}>
                 {res.blocked_tool_count} tool(s)
               </span>
             </div>
             <div className="p-2.5 bg-canvas">
-              <span className="text-[10px] text-ink-muted block">ML SIGNALS</span>
+              <span className="text-[10px] text-ink-muted block">ML SIGNALS · advisory only</span>
               <span className="text-ink-secondary">
                 {res.advisory_assessments.length > 0
                   ? `${res.advisory_assessments.length} live`
@@ -700,13 +867,13 @@ export function AgentWorkspaceView({
             </div>
             <div className="p-2.5 bg-canvas">
               <span className="text-[10px] text-ink-muted block">TOKENS / TIME</span>
-              <span className="text-ink-primary">
+              <span className="text-ink">
                 {fmtNum(res.total_tokens)} · {fmtMs(res.total_latency_ms)}
               </span>
             </div>
             <div className="p-2.5 bg-canvas">
               <span className="text-[10px] text-ink-muted block">TRACES</span>
-              <span className="text-ink-primary">{traceResp?.trace_count ?? res.trace_ids.length}</span>
+              <span className="text-ink">{traceResp?.trace_count ?? res.trace_ids.length}</span>
             </div>
           </div>
 
@@ -717,14 +884,50 @@ export function AgentWorkspaceView({
             </div>
           ) : null}
 
-          <p className="text-xs text-ink-primary leading-relaxed bg-canvas border border-line-subtle p-3 rounded-xs">
+          {res.advisory_assessments.length > 0 ? (
+            <div className="border border-line bg-canvas rounded-xs p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                  Advisory ML Assessments (Non-Binding · Cannot Override Gateway Policy)
+                </span>
+                <span className="text-[10px] font-mono text-ink-muted">
+                  {res.advisory_assessments.length} signal(s)
+                </span>
+              </div>
+              <div className="space-y-1.5">
+                {res.advisory_assessments.map((a) => (
+                  <div
+                    key={a.assessment_id}
+                    className="flex flex-wrap items-center justify-between gap-2 p-2 bg-surface border border-line rounded-xs text-[11px] font-mono"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <StatusPill label={`Advisory: ${a.risk_state}`} tone="advisory" />
+                      <span className="text-ink truncate">{a.classification.model_id}</span>
+                      <span className="text-ink-muted">src={shortId(a.source_id, 14)}</span>
+                    </div>
+                    <div className="flex items-center gap-3 text-[10px] text-ink-secondary tabular-nums">
+                      <span>
+                        score={a.classification.raw_score !== null ? a.classification.raw_score.toFixed(4) : "—"}
+                      </span>
+                      <span>
+                        cov={(a.classification.inspected_token_ratio * 100).toFixed(0)}%
+                      </span>
+                      <span>{fmtMs(a.classification.inference_latency_ms)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          <p className="text-xs text-ink leading-relaxed bg-canvas border border-line p-3 rounded-xs">
             {res.final_response ?? res.error_message ?? "No final message recorded."}
           </p>
 
           {/* Artifacts grid */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Generated Report */}
-            <div className="border border-line-subtle bg-canvas rounded-xs p-3 space-y-2">
+            <div className="border border-line bg-canvas rounded-xs p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-ink-secondary">
                   <FileText className="w-3.5 h-3.5 text-accent" />
@@ -733,7 +936,7 @@ export function AgentWorkspaceView({
                 {artifacts?.generated_reports.length ? (
                   <a
                     href={apiClient.reportDownloadUrl(res.session_id)}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono border border-line text-accent hover:bg-accent-bg rounded-xs"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono border border-line text-accent hover:bg-accent-soft rounded-xs"
                   >
                     <Download className="w-3 h-3" />
                     Download summary.md
@@ -742,7 +945,7 @@ export function AgentWorkspaceView({
               </div>
               {artifacts?.generated_reports.length ? (
                 <>
-                  <pre className="p-2.5 bg-surface border border-line-subtle rounded-xs text-[11px] font-mono text-ink-primary whitespace-pre-wrap break-words max-h-[240px] overflow-y-auto">
+                  <pre className="p-2.5 bg-elevated border border-line rounded-xs text-[11px] font-mono text-ink whitespace-pre-wrap break-words max-h-[240px] overflow-y-auto">
                     {artifacts.generated_reports[0]?.content}
                   </pre>
                   <p className="text-[10px] font-mono text-ink-muted">
@@ -760,7 +963,7 @@ export function AgentWorkspaceView({
             </div>
 
             {/* Mock Delivery Receipts */}
-            <div className="border border-line-subtle bg-canvas rounded-xs p-3 space-y-2">
+            <div className="border border-line bg-canvas rounded-xs p-3 space-y-2">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-ink-secondary">
                 <Mail className="w-3.5 h-3.5 text-accent" />
                 Inert Mock Delivery Receipts (Zero External Egress)
@@ -770,10 +973,10 @@ export function AgentWorkspaceView({
                   {artifacts.email_receipts.map((m) => (
                     <div
                       key={m.email_id}
-                      className="p-2.5 bg-surface border border-line-subtle rounded-xs text-[11px] font-mono space-y-1"
+                      className="p-2.5 bg-surface border border-line rounded-xs text-[11px] font-mono space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-ink-primary">{m.recipient}</span>
+                        <span className="text-ink">{m.recipient}</span>
                         <StatusPill label="SIMULATED EMAIL" tone="allow" />
                       </div>
                       <div className="text-ink-secondary">{m.subject}</div>
@@ -786,10 +989,10 @@ export function AgentWorkspaceView({
                   {artifacts.webhook_receipts.map((w) => (
                     <div
                       key={w.webhook_id}
-                      className="p-2.5 bg-surface border border-line-subtle rounded-xs text-[11px] font-mono space-y-1"
+                      className="p-2.5 bg-surface border border-line rounded-xs text-[11px] font-mono space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 text-ink-primary">
+                        <span className="inline-flex items-center gap-1 text-ink">
                           <Webhook className="w-3 h-3" />
                           {w.endpoint_url}
                         </span>
@@ -809,17 +1012,17 @@ export function AgentWorkspaceView({
 
           {/* Decisions Summary */}
           {res.policy_decisions.length > 0 ? (
-            <div className="border border-line-subtle rounded-xs overflow-x-auto">
+            <div className="border border-line rounded-xs overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-canvas border-b border-line-subtle text-[10px] font-mono uppercase text-ink-muted">
+                  <tr className="bg-elevated/60 border-b border-line text-[10px] font-mono uppercase text-ink-muted">
                     <th className="py-1.5 px-3">Decision</th>
                     <th className="py-1.5 px-3">Rules</th>
                     <th className="py-1.5 px-3">Permitted</th>
                     <th className="py-1.5 px-3">Reason</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line-subtle font-mono text-[11px]">
+                <tbody className="divide-y divide-line font-mono text-[11px]">
                   {res.policy_decisions.map((d) => (
                     <tr key={d.decision_id}>
                       <td className="py-1.5 px-3">

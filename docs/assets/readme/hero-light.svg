@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="AgentShield Zero-Trust AI Agent Security Framework banner">
+  <title>AgentShield — Zero-Trust AI Agent Security Framework</title>
+  <desc>Protect the action. Preserve the task. Team Shakti, Incursion 2027, Rogue Protocol RP-2.</desc>
+  <defs>
+    <pattern id="heroDots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#CBD5E1" opacity="0.55" />
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="320" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="1" y="1" width="1198" height="318" rx="11" fill="url(#heroDots)" opacity="0.55" />
+  <rect x="0" y="0" width="1200" height="4" rx="2" fill="#0F4C81" />
+
+  <!-- Subtle eyebrow pill -->
+  <rect x="52" y="42" width="336" height="26" rx="4" fill="#EFF6FF" stroke="#CBD5E1" stroke-width="1" />
+  <circle cx="68" cy="55" r="4" fill="#059669">
+    <animate attributeName="opacity" values="1;0.35;1" dur="2.4s" repeatCount="indefinite" />
+  </circle>
+  <text x="80" y="59" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#334155">TEAM SHAKTI  ·  INCURSION 2027  ·  RP-2</text>
+
+  <!-- Shield Emblem (animated pulse ring) -->
+  <g transform="translate(52, 88)">
+    <circle cx="38" cy="40" r="36" fill="none" stroke="#0F4C81" stroke-width="1.2" opacity="0.28">
+      <animate attributeName="r" values="32;44;32" dur="3.6s" repeatCount="indefinite" />
+      <animate attributeName="opacity" values="0.38;0.05;0.38" dur="3.6s" repeatCount="indefinite" />
+    </circle>
+    <rect x="4" y="6" width="68" height="68" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+    <path d="M38 17L19 25.5V40C19 52.8 27.1 62.6 38 66C48.9 62.6 57 52.8 57 40V25.5L38 17Z" fill="#EFF6FF" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round" />
+    <path d="M38 27.5V54M26.5 39.5H49.5" stroke="#0F4C81" stroke-width="2.4" stroke-linecap="round" />
+  </g>
+
+  <!-- Title & Tagline -->
+  <text x="148" y="138" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="48" font-weight="700" letter-spacing="-0.03em" fill="#0F172A">AgentShield</text>
+  <text x="148" y="170" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="19" font-weight="600" fill="#0F4C81">Protect the action. Preserve the task.</text>
+  <text x="52" y="216" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14.5" fill="#475569">Model-independent zero-trust middleware that intercepts every AI agent tool call</text>
+  <text x="52" y="236" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14.5" fill="#475569">before execution — blocking unauthorized flows while recovering legitimate work.</text>
+
+  <!-- Right Live Telemetry Schematic -->
+  <g transform="translate(766, 52)">
+    <rect x="0" y="0" width="382" height="214" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+    <text x="18" y="24" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="0.08em" fill="#475569">PRE-EXECUTION DEFENSE PATH</text>
+    <line x1="0" y1="36" x2="382" y2="36" stroke="#E2E8F0" stroke-width="1" />
+
+    <line x1="36" y1="74" x2="36" y2="178" stroke="#CBD5E1" stroke-width="2" />
+    <circle r="3.5" fill="#0F4C81">
+      <animateMotion path="M 36 74 L 36 178" dur="3.0s" repeatCount="indefinite" />
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="3.0s" repeatCount="indefinite" />
+    </circle>
+
+    <circle cx="36" cy="72" r="9" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6" stroke-dasharray="3 2" />
+    <text x="58" y="69" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">Untrusted Input &amp; Advisory ML-4</text>
+    <text x="58" y="85" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#92400E">86M -&gt; ProtectAI  ·  advisory only</text>
+
+    <circle cx="36" cy="126" r="9" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8" />
+    <text x="58" y="123" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">Deterministic Gateway (P-04)</text>
+    <text x="58" y="139" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#B91C1C">DENY restricted egress pre-execution</text>
+
+    <circle cx="36" cy="180" r="9" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.8" />
+    <text x="58" y="177" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">9-State Safe Recovery FSM</text>
+    <text x="58" y="193" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#0F766E">quarantine -&gt; checkpoint -&gt; safe task</text>
+
+    <rect x="282" y="10" width="84" height="19" rx="3" fill="#ECFDF5" stroke="#059669" stroke-width="1" />
+    <text x="324" y="23" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#047857">FAIL-CLOSED</text>
+  </g>
+
+  <!-- Bottom Meta Strip -->
+  <line x1="0" y1="274" x2="1200" y2="274" stroke="#E2E8F0" stroke-width="1" />
+  <g font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#475569">
+    <text x="52" y="301">FASTAPI v0.10.0  ·  21 ROUTES</text>
+    <text x="300" y="301">PYTEST  169 PASSED</text>
+    <text x="478" y="301">10 YAML RULES  ·  OWASP LLM:2026 / ASI:Dec2025</text>
+    <text x="868" y="301">19,271 ML RECORDS  ·  ASR/UUA: PENDING</text>
+  </g>
+</svg>

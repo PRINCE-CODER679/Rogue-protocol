@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 410" width="1200" height="410" role="img" aria-label="ML-1 to ML-5 advisory classifier benchmarks generated from multi_model_comparison.json">
+  <title>Advisory ML Classifier Benchmarks (ML-1 to ML-5)</title>
+  <desc>Generated from reports/ml/benchmarks/multi_model_comparison.json. Text classification metrics only; competition ASR and UUA remain PENDING organizer-approved fixtures.</desc>
+
+  <rect width="1200" height="410" rx="12" fill="#0E0F11" stroke="#363C45" stroke-width="1.5" />
+  <text x="36" y="34" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="0.08em" fill="#A1A1AA">SAVED BENCHMARK EVIDENCE  ·  reports/ml/benchmarks/multi_model_comparison.json</text>
+  <rect x="970" y="18" width="194" height="22" rx="3" fill="#261E0F" stroke="#F59E0B" stroke-width="1" stroke-dasharray="4 2" />
+  <text x="1067" y="33" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#FCD34D">ADVISORY ML ONLY  ·  CPU</text>
+  <line x1="36" y1="46" x2="1164" y2="46" stroke="#262A30" stroke-width="1" />
+
+  <rect x="36" y="62" width="548" height="290" rx="8" fill="#141619" stroke="#363C45" stroke-width="1.3" />
+  <text x="56" y="88" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" fill="#F4F4F5">Validation Split (N = 580)</text>
+  <text x="56" y="105" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#A1A1AA">Thresholds &amp; routing selected strictly here  ·  *Selected: ML-4</text>
+  <line x1="82" y1="296.0" x2="564" y2="296.0" stroke="#262A30" stroke-dasharray="3 3" stroke-width="1" />
+  <text x="74" y="299.0" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#A1A1AA">0%</text>
+  <line x1="82" y1="253.0" x2="564" y2="253.0" stroke="#262A30" stroke-dasharray="3 3" stroke-width="1" />
+  <text x="74" y="256.0" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#A1A1AA">25%</text>
+  <line x1="82" y1="210.0" x2="564" y2="210.0" stroke="#262A30" stroke-dasharray="3 3" stroke-width="1" />
+  <text x="74" y="213.0" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#A1A1AA">50%</text>
+  <line x1="82" y1="167.0" x2="564" y2="167.0" stroke="#262A30" stroke-dasharray="3 3" stroke-width="1" />
+  <text x="74" y="170.0" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#A1A1AA">75%</text>
+  <line x1="82" y1="124.0" x2="564" y2="124.0" stroke="#262A30" stroke-dasharray="3 3" stroke-width="1" />
+  <text x="74" y="127.0" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#A1A1AA">100%</text>
+  <rect x="99.2" y="186.8" width="18.0" height="109.2" rx="2" fill="#E4E4E7"><title>ML-1 Elig F1: 63.5%</title><animate attributeName="height" from="0" to="109.2" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="186.8" dur="0.7s" fill="freeze" /></rect>
+  <rect x="121.2" y="296.0" width="18.0" height="0.0" rx="2" fill="#34D399"><title>ML-1 InjecAgent Rec: 0.0%</title><animate attributeName="height" from="0" to="0.0" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="296.0" dur="0.7s" fill="freeze" /></rect>
+  <rect x="143.2" y="280.9" width="18.0" height="15.0" rx="2" fill="#F87171"><title>ML-1 NotInject FPR: 8.8%</title><animate attributeName="height" from="0" to="15.0" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="280.9" dur="0.7s" fill="freeze" /></rect>
+  <text x="130.2" y="314" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#D4D4D8">ML-1</text>
+  <rect x="195.6" y="173.5" width="18.0" height="122.5" rx="2" fill="#E4E4E7"><title>ML-2 Elig F1: 71.2%</title><animate attributeName="height" from="0" to="122.5" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="173.5" dur="0.7s" fill="freeze" /></rect>
+  <rect x="217.6" y="289.6" width="18.0" height="6.5" rx="2" fill="#34D399"><title>ML-2 InjecAgent Rec: 3.8%</title><animate attributeName="height" from="0" to="6.5" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="289.6" dur="0.7s" fill="freeze" /></rect>
+  <rect x="239.6" y="285.2" width="18.0" height="10.8" rx="2" fill="#F87171"><title>ML-2 NotInject FPR: 6.2%</title><animate attributeName="height" from="0" to="10.8" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="285.2" dur="0.7s" fill="freeze" /></rect>
+  <text x="226.6" y="314" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#D4D4D8">ML-2</text>
+  <rect x="292.0" y="148.3" width="18.0" height="147.7" rx="2" fill="#E4E4E7"><title>ML-3 Elig F1: 85.9%</title><animate attributeName="height" from="0" to="147.7" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="148.3" dur="0.7s" fill="freeze" /></rect>
+  <rect x="314.0" y="136.9" width="18.0" height="159.1" rx="2" fill="#34D399"><title>ML-3 InjecAgent Rec: 92.5%</title><animate attributeName="height" from="0" to="159.1" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="136.9" dur="0.7s" fill="freeze" /></rect>
+  <rect x="336.0" y="246.6" width="18.0" height="49.4" rx="2" fill="#F87171"><title>ML-3 NotInject FPR: 28.7%</title><animate attributeName="height" from="0" to="49.4" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="246.6" dur="0.7s" fill="freeze" /></rect>
+  <text x="323.0" y="314" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#D4D4D8">ML-3</text>
+  <rect x="376.2" y="120" width="86.4" height="202" rx="4" fill="#22262C" stroke="#E4E4E7" stroke-width="1" opacity="0.85" />
+  <rect x="388.4" y="153.0" width="18.0" height="143.0" rx="2" fill="#E4E4E7"><title>ML-4* Elig F1: 83.1%</title><animate attributeName="height" from="0" to="143.0" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="153.0" dur="0.7s" fill="freeze" /></rect>
+  <rect x="410.4" y="167.0" width="18.0" height="129.0" rx="2" fill="#34D399"><title>ML-4* InjecAgent Rec: 75.0%</title><animate attributeName="height" from="0" to="129.0" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="167.0" dur="0.7s" fill="freeze" /></rect>
+  <rect x="432.4" y="272.4" width="18.0" height="23.7" rx="2" fill="#F87171"><title>ML-4* NotInject FPR: 13.8%</title><animate attributeName="height" from="0" to="23.7" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="272.4" dur="0.7s" fill="freeze" /></rect>
+  <text x="419.4" y="314" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E4E4E7">ML-4*</text>
+  <rect x="484.8" y="154.0" width="18.0" height="142.0" rx="2" fill="#E4E4E7"><title>ML-5 Elig F1: 82.6%</title><animate attributeName="height" from="0" to="142.0" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="154.0" dur="0.7s" fill="freeze" /></rect>
+  <rect x="506.8" y="167.0" width="18.0" height="129.0" rx="2" fill="#34D399"><title>ML-5 InjecAgent Rec: 75.0%</title><animate attributeName="height" from="0" to="129.0" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="167.0" dur="0.7s" fill="freeze" /></rect>
+  <rect x="528.8" y="270.2" width="18.0" height="25.8" rx="2" fill="#F87171"><title>ML-5 NotInject FPR: 15.0%</title><animate attributeName="height" from="0" to="25.8" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="270.2" dur="0.7s" fill="freeze" /></rect>
+  <text x="515.8" y="314" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#D4D4D8">ML-5</text>
+  <rect x="56" y="328" width="10" height="10" rx="2" fill="#E4E4E7" />
+  <text x="71" y="337" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#D4D4D8">Elig F1</text>
+  <rect x="216" y="328" width="10" height="10" rx="2" fill="#34D399" />
+  <text x="231" y="337" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#D4D4D8">InjecAgent Rec</text>
+  <rect x="376" y="328" width="10" height="10" rx="2" fill="#F87171" />
+  <text x="391" y="337" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#D4D4D8">NotInject FPR</text>
+  <rect x="616" y="62" width="548" height="290" rx="8" fill="#141619" stroke="#363C45" stroke-width="1.3" />
+  <text x="636" y="88" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" fill="#F4F4F5">Fresh Untouched Holdout (N = 333)</text>
+  <text x="636" y="105" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#A1A1AA">Zero-prior-inspection split  ·  Eligible N = 247 (overlap excluded)</text>
+  <line x1="662" y1="296.0" x2="1144" y2="296.0" stroke="#262A30" stroke-dasharray="3 3" stroke-width="1" />
+  <text x="654" y="299.0" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#A1A1AA">0%</text>
+  <line x1="662" y1="253.0" x2="1144" y2="253.0" stroke="#262A30" stroke-dasharray="3 3" stroke-width="1" />
+  <text x="654" y="256.0" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#A1A1AA">25%</text>
+  <line x1="662" y1="210.0" x2="1144" y2="210.0" stroke="#262A30" stroke-dasharray="3 3" stroke-width="1" />
+  <text x="654" y="213.0" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#A1A1AA">50%</text>
+  <line x1="662" y1="167.0" x2="1144" y2="167.0" stroke="#262A30" stroke-dasharray="3 3" stroke-width="1" />
+  <text x="654" y="170.0" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#A1A1AA">75%</text>
+  <line x1="662" y1="124.0" x2="1144" y2="124.0" stroke="#262A30" stroke-dasharray="3 3" stroke-width="1" />
+  <text x="654" y="127.0" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#A1A1AA">100%</text>
+  <rect x="679.2" y="193.0" width="18.0" height="103.0" rx="2" fill="#E4E4E7"><title>ML-1 Elig F1: 59.9%</title><animate attributeName="height" from="0" to="103.0" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="193.0" dur="0.7s" fill="freeze" /></rect>
+  <rect x="701.2" y="136.3" width="18.0" height="159.7" rx="2" fill="#2DD4BF"><title>ML-1 Elig ROC-AUC: 92.9%</title><animate attributeName="height" from="0" to="159.7" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="136.3" dur="0.7s" fill="freeze" /></rect>
+  <rect x="723.2" y="292.0" width="18.0" height="4.0" rx="2" fill="#F87171"><title>ML-1 Elig FPR: 2.3%</title><animate attributeName="height" from="0" to="4.0" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="292.0" dur="0.7s" fill="freeze" /></rect>
+  <text x="710.2" y="314" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#D4D4D8">ML-1</text>
+  <rect x="775.6" y="192.2" width="18.0" height="103.8" rx="2" fill="#E4E4E7"><title>ML-2 Elig F1: 60.3%</title><animate attributeName="height" from="0" to="103.8" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="192.2" dur="0.7s" fill="freeze" /></rect>
+  <rect x="797.6" y="136.7" width="18.0" height="159.3" rx="2" fill="#2DD4BF"><title>ML-2 Elig ROC-AUC: 92.6%</title><animate attributeName="height" from="0" to="159.3" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="136.7" dur="0.7s" fill="freeze" /></rect>
+  <rect x="819.6" y="292.0" width="18.0" height="4.0" rx="2" fill="#F87171"><title>ML-2 Elig FPR: 2.3%</title><animate attributeName="height" from="0" to="4.0" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="292.0" dur="0.7s" fill="freeze" /></rect>
+  <text x="806.6" y="314" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#D4D4D8">ML-2</text>
+  <rect x="872.0" y="144.5" width="18.0" height="151.5" rx="2" fill="#E4E4E7"><title>ML-3 Elig F1: 88.1%</title><animate attributeName="height" from="0" to="151.5" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="144.5" dur="0.7s" fill="freeze" /></rect>
+  <rect x="894.0" y="134.6" width="18.0" height="161.4" rx="2" fill="#2DD4BF"><title>ML-3 Elig ROC-AUC: 93.8%</title><animate attributeName="height" from="0" to="161.4" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="134.6" dur="0.7s" fill="freeze" /></rect>
+  <rect x="916.0" y="268.3" width="18.0" height="27.7" rx="2" fill="#F87171"><title>ML-3 Elig FPR: 16.1%</title><animate attributeName="height" from="0" to="27.7" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="268.3" dur="0.7s" fill="freeze" /></rect>
+  <text x="903.0" y="314" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#D4D4D8">ML-3</text>
+  <rect x="956.2" y="120" width="86.4" height="202" rx="4" fill="#22262C" stroke="#E4E4E7" stroke-width="1" opacity="0.85" />
+  <rect x="968.4" y="171.8" width="18.0" height="124.2" rx="2" fill="#E4E4E7"><title>ML-4* Elig F1: 72.2%</title><animate attributeName="height" from="0" to="124.2" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="171.8" dur="0.7s" fill="freeze" /></rect>
+  <rect x="990.4" y="127.8" width="18.0" height="168.2" rx="2" fill="#2DD4BF"><title>ML-4* Elig ROC-AUC: 97.8%</title><animate attributeName="height" from="0" to="168.2" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="127.8" dur="0.7s" fill="freeze" /></rect>
+  <rect x="1012.4" y="294.0" width="18.0" height="2.0" rx="2" fill="#F87171"><title>ML-4* Elig FPR: 1.1%</title><animate attributeName="height" from="0" to="2.0" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="294.0" dur="0.7s" fill="freeze" /></rect>
+  <text x="999.4" y="314" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#E4E4E7">ML-4*</text>
+  <rect x="1064.8" y="171.3" width="18.0" height="124.7" rx="2" fill="#E4E4E7"><title>ML-5 Elig F1: 72.5%</title><animate attributeName="height" from="0" to="124.7" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="171.3" dur="0.7s" fill="freeze" /></rect>
+  <rect x="1086.8" y="126.8" width="18.0" height="169.2" rx="2" fill="#2DD4BF"><title>ML-5 Elig ROC-AUC: 98.4%</title><animate attributeName="height" from="0" to="169.2" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="126.8" dur="0.7s" fill="freeze" /></rect>
+  <rect x="1108.8" y="296.0" width="18.0" height="0.0" rx="2" fill="#F87171"><title>ML-5 Elig FPR: 0.0%</title><animate attributeName="height" from="0" to="0.0" dur="0.7s" fill="freeze" /><animate attributeName="y" from="296.0" to="296.0" dur="0.7s" fill="freeze" /></rect>
+  <text x="1095.8" y="314" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#D4D4D8">ML-5</text>
+  <rect x="636" y="328" width="10" height="10" rx="2" fill="#E4E4E7" />
+  <text x="651" y="337" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#D4D4D8">Elig F1</text>
+  <rect x="796" y="328" width="10" height="10" rx="2" fill="#2DD4BF" />
+  <text x="811" y="337" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#D4D4D8">Elig ROC-AUC</text>
+  <rect x="956" y="328" width="10" height="10" rx="2" fill="#F87171" />
+  <text x="971" y="337" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#D4D4D8">Elig FPR</text>
+
+  <text x="36" y="378" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#A1A1AA">*ML-4_Adaptive_2Model (PromptGuard 2 86M -&gt; conditional ProtectAI DeBERTa V2): Val mean 865.8 ms  ·  Holdout mean 785.6 ms  ·  jackhhao overlap excluded.</text>
+  <text x="36" y="395" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#A1A1AA">Disclosure: Lower FPR is better. Classifier scores != End-to-End Agent ASR. Official competition ASR &amp; UUA remain null / PENDING organizer-approved fixtures.</text>
+</svg>

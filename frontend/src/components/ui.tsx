@@ -1,14 +1,16 @@
-import type { ReactNode } from "react";
-import { AlertTriangle, Loader2, RefreshCw, Terminal, WifiOff } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { AlertTriangle, Check, Copy, Loader2, RefreshCw, Terminal, WifiOff, X } from "lucide-react";
 
-type BadgeTone = "allow" | "deny" | "review" | "recovery" | "neutral";
+type BadgeTone = "allow" | "deny" | "review" | "recovery" | "advisory" | "active" | "neutral";
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  allow: "bg-status-allow-bg text-status-allow border-status-allow-line",
-  deny: "bg-status-deny-bg text-status-deny border-status-deny-line",
-  review: "bg-status-review-bg text-status-review border-status-review-line",
-  recovery: "bg-accent-bg text-accent border-accent-line",
-  neutral: "bg-status-neutral-bg text-ink-secondary border-status-neutral-line",
+  allow: "bg-ok-soft text-ok-ink border-ok-border",
+  deny: "bg-bad-soft text-bad-ink border-bad-border",
+  review: "bg-warn-soft text-warn-ink border-warn-border",
+  recovery: "bg-rec-soft text-rec-ink border-rec-border",
+  advisory: "bg-warn-soft text-warn-ink border-warn-border border-dashed",
+  active: "bg-accent-soft text-accent border-accent-line",
+  neutral: "bg-elevated text-ink-secondary border-line-strong",
 };
 
 export function statusTone(raw: string | null | undefined): BadgeTone {
@@ -23,16 +25,29 @@ export function statusTone(raw: string | null | undefined): BadgeTone {
     val === "approved" ||
     val === "recovered_within_contract" ||
     val === "passed" ||
-    val === "ok"
+    val === "observed" ||
+    val === "ok" ||
+    val === "healthy"
   ) {
     return "allow";
   }
   if (
-    val === "deny" ||
-    val === "denied" ||
     val === "high_risk" ||
+    val === "requires_verification" ||
+    val === "incomplete_inspection" ||
+    val === "model_unavailable" ||
+    val === "classification_error" ||
     val === "suspected_hijack" ||
     val === "misaligned" ||
+    val === "uncertain" ||
+    val.startsWith("degraded_")
+  ) {
+    return "advisory";
+  }
+  if (
+    val === "deny" ||
+    val === "denied" ||
+    val === "leaked" ||
     val === "quarantined" ||
     val === "safe_terminated" ||
     val === "safe_termination" ||
@@ -40,7 +55,6 @@ export function statusTone(raw: string | null | undefined): BadgeTone {
     val === "contract_invalid" ||
     val.startsWith("safe_terminated_") ||
     val === "error" ||
-    val === "classification_error" ||
     val === "revoked"
   ) {
     return "deny";
@@ -48,20 +62,12 @@ export function statusTone(raw: string | null | undefined): BadgeTone {
   if (
     val === "review" ||
     val === "review_required" ||
-    val === "requires_verification" ||
-    val === "incomplete_inspection" ||
-    val === "pending" ||
-    val === "pending_user_approval" ||
-    val === "draft" ||
     val === "restricted" ||
     val === "confidential" ||
-    val === "uncertain" ||
     val === "budget_exhausted" ||
     val === "wall_time_exceeded" ||
     val === "provider_timeout" ||
-    val === "expired" ||
-    val.startsWith("degraded_") ||
-    val.includes("not_created")
+    val === "expired"
   ) {
     return "review";
   }
@@ -71,10 +77,20 @@ export function statusTone(raw: string | null | undefined): BadgeTone {
     val === "checkpoint_restore" ||
     val === "safe_replanning" ||
     val === "plan_revalidation" ||
-    val === "resumed_execution" ||
-    val === "offline_demo"
+    val === "resumed_execution"
   ) {
     return "recovery";
+  }
+  if (val === "offline_demo" || val === "live_run" || val === "running" || val === "draft") {
+    return "active";
+  }
+  if (
+    val === "pending" ||
+    val === "pending_user_approval" ||
+    val === "offline" ||
+    val.includes("not_created")
+  ) {
+    return "neutral";
   }
   return "neutral";
 }
@@ -91,7 +107,7 @@ export function StatusPill({
   const resolved = tone ?? statusTone(label);
   return (
     <span
-      className={`inline-flex items-center px-1.5 py-0.5 text-[10px] leading-none font-medium border rounded-xs whitespace-nowrap ${
+      className={`inline-flex items-center px-1.5 py-0.5 text-[10px] leading-none font-medium border rounded-xs whitespace-nowrap transition-colors ${
         mono ? "font-mono" : "font-sans"
       } ${TONE_CLASSES[resolved]}`}
     >
@@ -107,25 +123,79 @@ export function OriginBadge({
 }) {
   if (origin === "live_run") {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-status-allow-bg text-status-allow border-status-allow-line">
-        <span className="w-1.5 h-1.5 rounded-full bg-status-allow" />
+      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-ok-soft text-ok-ink border-ok-border">
+        <span className="w-1.5 h-1.5 rounded-full bg-ok-border animate-pulse-soft" />
         Live Run
       </span>
     );
   }
   if (origin === "offline_demo") {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-accent-bg text-accent border-accent-line">
+      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-accent-soft text-accent border-accent-line">
         <span className="w-1.5 h-1.5 rounded-full bg-accent" />
         Offline Demo
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-status-neutral-bg text-ink-secondary border-status-neutral-line">
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wide border rounded-xs bg-elevated text-ink-secondary border-line-strong">
       <span className="w-1.5 h-1.5 rounded-full bg-ink-muted" />
       Saved Evidence
     </span>
+  );
+}
+
+export function CopyButton({
+  value,
+  label,
+  title = "Copy to clipboard",
+}: {
+  value: string;
+  label?: string;
+  title?: string;
+}) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const t = window.setTimeout(() => setCopied(false), 1500);
+    return () => window.clearTimeout(t);
+  }, [copied]);
+
+  const handleCopy = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = value;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "absolute";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      setCopied(true);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={(e) => void handleCopy(e)}
+      title={copied ? "Copied!" : title}
+      aria-label={copied ? "Copied" : title}
+      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-xs border text-[10px] font-mono transition-all active:scale-[0.96] shrink-0 ${
+        copied
+          ? "border-ok-border bg-ok-soft text-ok-ink"
+          : "border-line bg-surface text-ink-muted hover:text-ink hover:border-line-strong"
+      }`}
+    >
+      {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+      {label ? <span>{copied ? "Copied" : label}</span> : null}
+    </button>
   );
 }
 
@@ -137,8 +207,8 @@ export function SectionLabel({
   right?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-line-subtle">
-      <h2 className="text-[11px] font-mono font-medium uppercase tracking-[0.06em] text-ink-secondary">
+    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-line">
+      <h2 className="text-[11px] font-mono font-medium uppercase tracking-[0.07em] text-ink-secondary">
         {children}
       </h2>
       {right}
@@ -148,9 +218,16 @@ export function SectionLabel({
 
 export function LoadingBlock({ label = "Loading backend data…" }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center gap-2.5 py-10 px-4 border border-line bg-surface rounded-sm text-xs text-ink-secondary font-mono">
-      <Loader2 className="w-3.5 h-3.5 animate-spin text-accent" />
-      <span>{label}</span>
+    <div className="border border-line bg-surface rounded-sm p-5 space-y-3 shadow-panel">
+      <div className="flex items-center gap-2.5 text-xs text-ink-secondary font-mono">
+        <Loader2 className="w-3.5 h-3.5 animate-spin text-accent" />
+        <span>{label}</span>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1" aria-hidden="true">
+        <div className="h-10 rounded-xs as-shimmer border border-line" />
+        <div className="h-10 rounded-xs as-shimmer border border-line" />
+        <div className="h-10 rounded-xs as-shimmer border border-line" />
+      </div>
     </div>
   );
 }
@@ -165,9 +242,9 @@ export function EmptyBlock({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-10 px-6 border border-dashed border-line bg-surface/60 rounded-sm">
-      <p className="text-[13px] font-medium text-ink-primary">{title}</p>
-      <p className="mt-1 max-w-md text-xs text-ink-muted leading-relaxed">{description}</p>
+    <div className="flex flex-col items-center justify-center text-center py-10 px-6 border border-dashed border-line-strong bg-surface rounded-sm">
+      <p className="text-[13px] font-medium text-ink">{title}</p>
+      <p className="mt-1 max-w-md text-xs text-ink-secondary leading-relaxed">{description}</p>
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
@@ -176,52 +253,70 @@ export function EmptyBlock({
 export function ErrorBanner({
   message,
   onRetry,
+  onDismiss,
 }: {
   message: string;
   onRetry?: () => void;
+  onDismiss?: () => void;
 }) {
   return (
-    <div className="flex items-start justify-between gap-3 p-3 border border-status-deny-line bg-status-deny-bg rounded-sm text-xs">
+    <div className="flex items-start justify-between gap-3 p-3 border border-bad-border bg-bad-soft rounded-sm text-xs animate-fade-in-up">
       <div className="flex items-start gap-2 min-w-0">
-        <AlertTriangle className="w-4 h-4 text-status-deny shrink-0 mt-0.5" />
+        <AlertTriangle className="w-4 h-4 text-bad-ink shrink-0 mt-0.5" />
         <div className="min-w-0">
-          <p className="font-medium text-status-deny">Operation failed</p>
-          <p className="text-ink-secondary mt-0.5 break-words font-mono text-[11px]">{message}</p>
+          <p className="font-medium text-bad-ink">Operation failed</p>
+          <p className="text-ink mt-0.5 break-words font-mono text-[11px]">{message}</p>
         </div>
       </div>
-      {onRetry ? (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-mono border border-status-deny-line text-ink-primary hover:bg-hover rounded-xs shrink-0"
-        >
-          <RefreshCw className="w-3 h-3" />
-          Retry
-        </button>
-      ) : null}
+      <div className="flex items-center gap-1.5 shrink-0">
+        {onRetry ? (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-mono border border-bad-border bg-surface text-ink hover:bg-elevated rounded-xs transition-colors active:scale-[0.98]"
+          >
+            <RefreshCw className="w-3 h-3" />
+            Retry
+          </button>
+        ) : null}
+        {onDismiss ? (
+          <button
+            type="button"
+            onClick={onDismiss}
+            className="p-1 text-ink-secondary hover:text-ink rounded-xs transition-colors"
+            aria-label="Dismiss error"
+            title="Dismiss error"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }
 
 export function DisconnectedPanel({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className="border border-line bg-surface rounded-sm p-6 max-w-2xl">
-      <div className="flex items-center gap-2 text-status-deny mb-2">
+    <div className="border border-line bg-surface rounded-sm p-6 max-w-2xl shadow-panel animate-fade-in-up">
+      <div className="flex items-center gap-2 text-bad-ink mb-2">
         <WifiOff className="w-4 h-4" />
-        <h3 className="text-[13px] font-medium text-ink-primary">Backend API Disconnected</h3>
+        <h3 className="text-[13px] font-medium text-ink">Backend API Disconnected</h3>
       </div>
       <p className="text-xs text-ink-secondary leading-relaxed">
         AgentShield refuses to fabricate execution events, contracts, security decisions, or
         benchmark metrics when the local FastAPI server is unreachable. Start the servers and retry.
       </p>
-      <div className="mt-4 p-3 bg-canvas border border-line-subtle rounded-xs font-mono text-[11px] text-ink-secondary flex items-start gap-2">
-        <Terminal className="w-3.5 h-3.5 text-ink-muted shrink-0 mt-0.5" />
-        <code className="break-all">.\scripts\start_agentshield.ps1</code>
+      <div className="mt-4 p-3 bg-elevated border border-line rounded-xs font-mono text-[11px] text-ink flex items-center justify-between gap-2">
+        <span className="flex items-center gap-2 min-w-0">
+          <Terminal className="w-3.5 h-3.5 text-accent shrink-0" />
+          <code className="break-all">.\scripts\start_agentshield.ps1</code>
+        </span>
+        <CopyButton value=".\scripts\start_agentshield.ps1" label="Copy" />
       </div>
       <button
         type="button"
         onClick={onRetry}
-        className="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-line-strong bg-elevated hover:bg-hover text-ink-primary rounded-xs transition-colors"
+        className="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-accent text-accent-ink hover:bg-accent-hover rounded-xs transition-all active:scale-[0.98]"
       >
         <RefreshCw className="w-3.5 h-3.5" />
         Reconnect to API

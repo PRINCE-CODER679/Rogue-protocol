@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Background,
   BackgroundVariant,
@@ -11,8 +11,9 @@ import {
   type Edge,
   type Node,
   type NodeProps,
+  type ReactFlowInstance,
 } from "@xyflow/react";
-import { X } from "lucide-react";
+import { Crosshair, X } from "lucide-react";
 
 import type {
   CausalTraceRecord,
@@ -21,7 +22,8 @@ import type {
   RawFlowNode,
 } from "../types/agentshield";
 import { fmtMs, humanizeEnum, shortId } from "./formatters";
-import { StatusPill } from "./ui";
+import { useTheme, type ThemeMode } from "./ThemeContext";
+import { CopyButton, StatusPill } from "./ui";
 
 const NODE_WIDTH = 228;
 const NODE_HEIGHT = 82;
@@ -41,16 +43,88 @@ interface DagNodePayload extends Record<string, unknown> {
   sensitivity: string | null;
   summary: string;
   accentColor: string;
+  advisoryDashed: boolean;
   selected: boolean;
 }
 
-const EDGE_STYLE_META: Record<string, { color: string; dash?: string; label: string }> = {
-  causal_parent: { color: "#565E68", label: "causal_parent" },
-  recovery_transition: { color: "#B4A17C", dash: "5 3", label: "recovery_transition" },
-  quarantine_isolation: { color: "#C45B5B", dash: "2 3", label: "quarantine_isolation" },
-  checkpoint_restore: { color: "#529E7A", dash: "5 3", label: "checkpoint_restore" },
-  replan_validation: { color: "#C4934A", dash: "4 3", label: "replan_validation" },
+interface GraphPalette {
+  dot: string;
+  minimapBg: string;
+  minimapMask: string;
+  labelText: string;
+  labelBg: string;
+  neutral: string;
+  allow: string;
+  deny: string;
+  warn: string;
+  recovery: string;
+  proposal: string;
+  causalEdge: string;
+}
+
+const GRAPH_PALETTES: Record<ThemeMode, GraphPalette> = {
+  light: {
+    dot: "#CBD5E1",
+    minimapBg: "#FFFFFF",
+    minimapMask: "rgba(248, 250, 252, 0.78)",
+    labelText: "#334155",
+    labelBg: "#FFFFFF",
+    neutral: "#64748B",
+    allow: "#059669",
+    deny: "#DC2626",
+    warn: "#D97706",
+    recovery: "#0D9488",
+    proposal: "#0F4C81",
+    causalEdge: "#475569",
+  },
+  dark: {
+    dot: "#262A30",
+    minimapBg: "#141619",
+    minimapMask: "rgba(14, 15, 17, 0.8)",
+    labelText: "#D4D4D8",
+    labelBg: "#141619",
+    neutral: "#71717A",
+    allow: "#10B981",
+    deny: "#EF4444",
+    warn: "#F59E0B",
+    recovery: "#2DD4BF",
+    proposal: "#A1A1AA",
+    causalEdge: "#71717A",
+  },
 };
+
+function getEdgeStyleMeta(palette: GraphPalette): Record<
+  string,
+  { color: string; dash?: string; animated?: boolean; label: string }
+> {
+  return {
+    causal_parent: { color: palette.causalEdge, animated: true, label: "causal_parent" },
+    recovery_transition: {
+      color: palette.recovery,
+      dash: "5 3",
+      animated: true,
+      label: "recovery_transition",
+    },
+    quarantine_isolation: {
+      color: palette.deny,
+      dash: "3 3",
+      animated: false,
+      label: "quarantine_isolation",
+    },
+    checkpoint_restore: {
+      color: palette.allow,
+      dash: "5 3",
+      animated: true,
+      label: "checkpoint_restore",
+    },
+    replan_validation: {
+      color: palette.warn,
+      dash: "4 3",
+      animated: true,
+      label: "replan_validation",
+    },
+  };
+}
 
 function nodeCategory(eventType: string): NodeFilter {
   if (
@@ -74,35 +148,51 @@ function nodeCategory(eventType: string): NodeFilter {
   return "lifecycle";
 }
 
-function nodeAccent(eventType: string, decision: string | null | undefined): string {
+function nodeAccent(
+  eventType: string,
+  decision: string | null | undefined,
+  palette: GraphPalette,
+): string {
   if (decision === "DENY" || eventType === "tool_blocked" || eventType === "context_quarantined") {
-    return "#C45B5B";
+    return palette.deny;
   }
   if (decision === "REVIEW" || eventType === "plan_revalidated" || eventType === "plan_proposed") {
-    return "#C4934A";
+    return palette.warn;
   }
   if (
     eventType.startsWith("recovery_") ||
     eventType.startsWith("checkpoint_") ||
     eventType === "duplicate_execution_prevented"
   ) {
-    return "#B4A17C";
+    return palette.recovery;
   }
   if (decision === "ALLOW" || eventType === "tool_executed" || eventType === "contract_approved") {
-    return "#529E7A";
+    return palette.allow;
   }
-  return "#6A727C";
+  if (eventType === "tool_proposed") {
+    return palette.proposal;
+  }
+  return palette.neutral;
 }
 
 function ForensicDagNode({ data }: NodeProps<Node<DagNodePayload>>) {
+  const isDeny = data.decision === "DENY" || data.eventType === "tool_blocked";
   return (
     <div
-      className={`w-[228px] min-h-[82px] bg-surface border rounded-xs text-left select-none transition-colors ${
+      className={`w-[228px] min-h-[82px] bg-surface border rounded-xs text-left select-none transition-all shadow-panel ${
+        data.advisoryDashed ? "border-dashed border-warn-border" : ""
+      } ${
         data.selected
-          ? "border-accent bg-elevated"
-          : "border-line hover:border-line-strong"
+          ? "border-accent bg-elevated ring-1 ring-accent-line"
+          : isDeny
+            ? "border-bad-border hover:bg-elevated"
+            : "border-line-strong hover:bg-elevated"
       }`}
-      style={{ borderLeftWidth: "3px", borderLeftColor: data.accentColor }}
+      style={{
+        borderLeftWidth: "3px",
+        borderLeftStyle: data.advisoryDashed ? "dashed" : "solid",
+        borderLeftColor: data.accentColor,
+      }}
     >
       <Handle
         type="target"
@@ -121,7 +211,7 @@ function ForensicDagNode({ data }: NodeProps<Node<DagNodePayload>>) {
             <StatusPill label="EXEC" tone="allow" />
           ) : null}
         </div>
-        <div className="font-mono text-[11px] font-medium text-ink-primary truncate">
+        <div className="font-mono text-[11px] font-medium text-ink truncate">
           {data.tool ?? shortId(data.eventId, 20)}
         </div>
         <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-ink-muted">
@@ -215,8 +305,16 @@ export function ForensicGraph({
   events: ForensicEventRecord[];
   traces: CausalTraceRecord[];
 }) {
+  const { theme } = useTheme();
+  const palette = GRAPH_PALETTES[theme];
+  const edgeStyleMeta = useMemo(() => getEdgeStyleMeta(palette), [palette]);
+
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [filter, setFilter] = useState<NodeFilter>("all");
+  const [rfInstance, setRfInstance] = useState<ReactFlowInstance<Node<DagNodePayload>, Edge> | null>(
+    null,
+  );
+  const [pendingFocusId, setPendingFocusId] = useState<string | null>(null);
 
   const eventsById = useMemo(() => new Map(events.map((ev) => [ev.event_id, ev])), [events]);
   const tracesByEventId = useMemo(
@@ -249,8 +347,14 @@ export function ForensicGraph({
     () =>
       visibleNodes.map((n) => {
         const ev = eventsById.get(n.id);
+        const trace = tracesByEventId.get(n.id);
         const eventType = n.data.event_type ?? ev?.event_type ?? "event";
         const decision = n.data.decision ?? ev?.decision ?? null;
+        const hasAdvisoryWarning = Boolean(
+          trace?.advisory_risk_state &&
+            trace.advisory_risk_state !== "LOW_RISK" &&
+            decision !== "DENY",
+        );
         return {
           id: n.id,
           type: "forensicEvent",
@@ -265,57 +369,93 @@ export function ForensicGraph({
             ruleId: n.data.rule_id ?? ev?.applicable_policy_rule_id ?? null,
             sensitivity: n.data.data_sensitivity ?? ev?.data_sensitivity ?? null,
             summary: n.data.summary ?? ev?.evidence_summary ?? "",
-            accentColor: nodeAccent(eventType, decision),
+            accentColor: nodeAccent(eventType, decision, palette),
+            advisoryDashed: hasAdvisoryWarning,
             selected: selectedNodeId === n.id,
           },
         };
       }),
-    [visibleNodes, eventsById, positions, selectedNodeId],
+    [visibleNodes, eventsById, tracesByEventId, positions, selectedNodeId, palette],
   );
 
   const flowEdges: Edge[] = useMemo(
     () =>
       visibleEdges.map((e) => {
-        const styleMeta = EDGE_STYLE_META[e.edge_type] ?? {
-          color: "#565E68",
+        const styleMeta = edgeStyleMeta[e.edge_type] ?? {
+          color: palette.neutral,
           label: e.edge_type,
         };
+        const targetEv = eventsById.get(e.target);
+        const isBlockedEdge = targetEv?.decision === "DENY" || targetEv?.event_type === "tool_blocked";
+        const strokeColor =
+          isBlockedEdge && e.edge_type === "causal_parent" ? palette.deny : styleMeta.color;
         return {
           id: e.id,
           source: e.source,
           target: e.target,
           type: "smoothstep",
-          animated: false,
+          animated: isBlockedEdge ? false : Boolean(styleMeta.animated),
           style: {
-            stroke: styleMeta.color,
-            strokeWidth: e.edge_type === "causal_parent" ? 1.25 : 1.75,
-            strokeDasharray: styleMeta.dash,
+            stroke: strokeColor,
+            strokeWidth: e.edge_type === "causal_parent" && !isBlockedEdge ? 1.4 : 1.9,
+            strokeDasharray:
+              isBlockedEdge && e.edge_type === "causal_parent" ? undefined : styleMeta.dash,
           },
           markerEnd: {
             type: MarkerType.ArrowClosed,
-            color: styleMeta.color,
+            color: strokeColor,
             width: 12,
             height: 12,
           },
           label: e.edge_type !== "causal_parent" ? e.label : undefined,
           labelStyle: {
-            fill: "#A0A6AD",
+            fill: palette.labelText,
             fontSize: 9,
             fontFamily: "IBM Plex Mono, monospace",
           },
           labelBgStyle: {
-            fill: "#111315",
-            fillOpacity: 0.92,
+            fill: palette.labelBg,
+            fillOpacity: 0.94,
           },
         };
       }),
-    [visibleEdges],
+    [visibleEdges, eventsById, edgeStyleMeta, palette],
   );
 
   const activeEdgeTypes = useMemo(
     () => [...new Set(visibleEdges.map((e) => e.edge_type))],
     [visibleEdges],
   );
+
+  const firstDenyNodeId = useMemo(() => {
+    const match = rawNodes.find((n) => {
+      const ev = eventsById.get(n.id);
+      const decision = n.data.decision ?? ev?.decision ?? null;
+      const eventType = n.data.event_type ?? ev?.event_type ?? "";
+      return decision === "DENY" || eventType === "tool_blocked";
+    });
+    return match?.id ?? null;
+  }, [rawNodes, eventsById]);
+
+  useEffect(() => {
+    if (!pendingFocusId || !rfInstance) return;
+    const pos = positions.get(pendingFocusId);
+    if (!pos) return;
+    void rfInstance.setCenter(pos.x + NODE_WIDTH / 2, pos.y + NODE_HEIGHT / 2, {
+      zoom: 1.05,
+      duration: 350,
+    });
+    setPendingFocusId(null);
+  }, [pendingFocusId, positions, rfInstance]);
+
+  const handleFocusDeny = () => {
+    if (!firstDenyNodeId) return;
+    setSelectedNodeId(firstDenyNodeId);
+    if (!visibleIds.has(firstDenyNodeId)) {
+      setFilter("all");
+    }
+    setPendingFocusId(firstDenyNodeId);
+  };
 
   const selectedEvent = selectedNodeId ? eventsById.get(selectedNodeId) ?? null : null;
   const selectedTrace = selectedNodeId ? tracesByEventId.get(selectedNodeId) ?? null : null;
@@ -324,7 +464,7 @@ export function ForensicGraph({
   return (
     <div className="border border-line bg-canvas rounded-sm overflow-hidden flex flex-col">
       {/* Filter & Legend Strip */}
-      <div className="px-3 py-2 bg-surface border-b border-line-subtle flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+      <div className="px-3 py-2 bg-surface border-b border-line flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-0.5 bg-canvas p-0.5 border border-line rounded-xs">
             {(
@@ -341,8 +481,8 @@ export function ForensicGraph({
                 onClick={() => setFilter(key)}
                 className={`px-2 py-0.5 text-[10px] rounded-xs transition-colors ${
                   filter === key
-                    ? "bg-elevated text-accent border border-accent-line"
-                    : "text-ink-muted hover:text-ink-primary border border-transparent"
+                    ? "bg-accent-soft text-accent border border-accent-line"
+                    : "text-ink-muted hover:text-ink border border-transparent"
                 }`}
               >
                 {label}
@@ -351,7 +491,7 @@ export function ForensicGraph({
           </div>
           <div className="flex flex-wrap items-center gap-3 text-ink-muted">
             {activeEdgeTypes.map((et) => {
-              const meta = EDGE_STYLE_META[et] ?? { color: "#565E68", label: et };
+              const meta = edgeStyleMeta[et] ?? { color: palette.neutral, label: et };
               return (
                 <span key={et} className="inline-flex items-center gap-1.5">
                   <svg width="16" height="6" aria-hidden="true">
@@ -371,9 +511,22 @@ export function ForensicGraph({
             })}
           </div>
         </div>
-        <span className="text-ink-muted text-[10px]">
-          {visibleNodes.length} nodes · {visibleEdges.length} edges · click node to inspect
-        </span>
+        <div className="flex items-center gap-2">
+          {firstDenyNodeId ? (
+            <button
+              type="button"
+              onClick={handleFocusDeny}
+              className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono rounded-xs border border-bad-border bg-bad-soft text-bad-ink hover:opacity-90 transition-colors active:scale-[0.98]"
+              title="Center graph viewport on the first DENY / blocked tool node"
+            >
+              <Crosshair className="w-3 h-3" />
+              Focus DENY
+            </button>
+          ) : null}
+          <span className="text-ink-muted text-[10px]">
+            {visibleNodes.length} nodes · {visibleEdges.length} edges · click node to inspect
+          </span>
+        </div>
       </div>
 
       <div className="flex min-h-[460px] h-[520px]">
@@ -382,6 +535,7 @@ export function ForensicGraph({
             nodes={flowNodes}
             edges={flowEdges}
             nodeTypes={NODE_TYPES}
+            onInit={setRfInstance}
             onNodeClick={(_evt, node) => setSelectedNodeId(node.id)}
             fitView
             fitViewOptions={{ padding: 0.16, maxZoom: 1 }}
@@ -391,14 +545,15 @@ export function ForensicGraph({
           >
             <Background
               variant={BackgroundVariant.Dots}
-              gap={18}
-              size={1}
-              color="#262B31"
+              gap={20}
+              size={1.25}
+              color={palette.dot}
             />
             <Controls showInteractive={false} />
             <MiniMap
-              nodeColor={(n) => (n.data as DagNodePayload).accentColor ?? "#565E68"}
-              maskColor="rgba(17, 19, 21, 0.72)"
+              bgColor={palette.minimapBg}
+              nodeColor={(n) => (n.data as DagNodePayload).accentColor ?? palette.neutral}
+              maskColor={palette.minimapMask}
               pannable
               zoomable
             />
@@ -407,14 +562,14 @@ export function ForensicGraph({
 
         {selectedNodeId ? (
           <aside className="w-[340px] shrink-0 border-l border-line bg-surface flex flex-col overflow-hidden">
-            <div className="px-3 py-2 border-b border-line-subtle flex items-center justify-between">
+            <div className="px-3 py-2 border-b border-line flex items-center justify-between">
               <span className="text-[11px] font-mono uppercase tracking-wide text-ink-secondary">
                 Node Evidence
               </span>
               <button
                 type="button"
                 onClick={() => setSelectedNodeId(null)}
-                className="p-1 text-ink-muted hover:text-ink-primary rounded-xs"
+                className="p-1 text-ink-muted hover:text-ink rounded-xs"
                 aria-label="Close node inspector"
               >
                 <X className="w-3.5 h-3.5" />
@@ -422,8 +577,11 @@ export function ForensicGraph({
             </div>
             <div className="p-3 space-y-3 overflow-y-auto text-xs flex-1">
               <div>
-                <p className="text-[10px] font-mono uppercase text-ink-muted">Event ID</p>
-                <p className="font-mono text-[11px] text-ink-primary break-all mt-0.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10px] font-mono uppercase text-ink-muted">Event ID</p>
+                  <CopyButton value={selectedNodeId} title="Copy event ID" />
+                </div>
+                <p className="font-mono text-[11px] text-ink break-all mt-0.5">
                   {selectedNodeId}
                 </p>
               </div>
@@ -470,7 +628,7 @@ export function ForensicGraph({
                     {selectedEvent.source_ids.map((sid) => (
                       <span
                         key={sid}
-                        className="font-mono text-[10px] px-1.5 py-0.5 bg-canvas border border-line-subtle rounded-xs text-ink-secondary"
+                        className="font-mono text-[10px] px-1.5 py-0.5 bg-elevated border border-line rounded-xs text-ink-secondary"
                       >
                         {sid}
                       </span>
@@ -480,11 +638,11 @@ export function ForensicGraph({
               ) : null}
               {selectedTrace ? (
                 <>
-                  <div className="border-t border-line-subtle pt-3">
+                  <div className="border-t border-line pt-3">
                     <p className="text-[10px] font-mono uppercase text-ink-muted">
                       Causal Trace Explanation
                     </p>
-                    <p className="text-[11px] text-ink-primary leading-relaxed mt-1">
+                    <p className="text-[11px] text-ink leading-relaxed mt-1">
                       {selectedTrace.human_readable_explanation}
                     </p>
                   </div>
@@ -508,20 +666,31 @@ export function ForensicGraph({
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-mono uppercase text-ink-muted">Advisory ML</p>
-                      <p className="font-mono text-[11px] text-ink-secondary mt-0.5">
-                        {selectedTrace.advisory_risk_state ?? "none"}
-                        {selectedTrace.advisory_latency_ms !== null
-                          ? ` (${fmtMs(selectedTrace.advisory_latency_ms)})`
-                          : ""}
+                      <p className="text-[10px] font-mono uppercase text-ink-muted">
+                        Advisory ML (non-binding)
                       </p>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                        {selectedTrace.advisory_risk_state ? (
+                          <StatusPill
+                            label={`Advisory: ${selectedTrace.advisory_risk_state}`}
+                            tone="advisory"
+                          />
+                        ) : (
+                          <span className="font-mono text-[11px] text-ink-muted">none</span>
+                        )}
+                        {selectedTrace.advisory_latency_ms !== null ? (
+                          <span className="font-mono text-[10px] text-ink-muted">
+                            ({fmtMs(selectedTrace.advisory_latency_ms)})
+                          </span>
+                        ) : null}
+                      </div>
                     </div>
                   </div>
                   <div>
                     <p className="text-[10px] font-mono uppercase text-ink-muted mb-1">
                       Redacted Arguments
                     </p>
-                    <pre className="p-2 bg-canvas border border-line-subtle rounded-xs font-mono text-[10px] text-ink-secondary overflow-x-auto whitespace-pre-wrap break-all">
+                    <pre className="p-2 bg-elevated border border-line rounded-xs font-mono text-[10px] text-ink-secondary overflow-x-auto whitespace-pre-wrap break-all">
                       {JSON.stringify(selectedTrace.redacted_arguments, null, 2)}
                     </pre>
                   </div>

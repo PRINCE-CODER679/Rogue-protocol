@@ -578,3 +578,155 @@ def test_asgi_phase10_workspace_contract_lifecycle_artifacts_and_arena_compare(
     )
     assert s_unsup == 200
     assert len(unsup_rec["warnings"]) >= 2
+
+
+@pytest.mark.integration
+def test_asgi_ml4_concurrency_lock_returns_429_and_releases_cleanly(tmp_path: Path) -> None:
+    """App-scoped ML-4 lock rejects concurrent live ML runs with 429 and always releases."""
+    app = create_dev_app(tmp_path / "asgi_ml4_lock")
+
+    s_draft, _, draft_rec = _call_asgi(
+        app,
+        "POST",
+        "/workspace/contracts/draft",
+        json_body={
+            "user_objective": "Read docs/public_notes.txt and write reports/summary.md.",
+            "tool_names": ["sandboxed_file_reader", "local_report_writer"],
+            "resource_ids": ["res_public_notes", "res_summary_report"],
+        },
+    )
+    assert s_draft == 200
+    cid = draft_rec["contract"]["contract_id"]
+    digest = draft_rec["contract_digest_sha256"]
+
+    s_app, _, _ = _call_asgi(
+        app,
+        "POST",
+        f"/workspace/contracts/{cid}/approve",
+        json_body={
+            "approved_by_user_id": "usr_reviewer_01",
+            "expected_digest_sha256": digest,
+        },
+    )
+    assert s_app == 200
+
+    # 1. While another live ML-4 run holds the app lock, a second enable_live_ml=True gets 429.
+    assert app.state.ml4_execution_lock.acquire(blocking=False) is True
+    try:
+        s_busy, _, busy_body = _call_asgi(
+            app,
+            "POST",
+            "/workspace/runs/execute",
+            json_body={
+                "contract_id": cid,
+                "config_mode": "protected_d",
+                "provider_kind": "fake_deterministic",
+                "enable_live_ml": True,
+            },
+        )
+        assert s_busy == 429
+        assert "live ml-4 worker" in busy_body["detail"].lower()
+    finally:
+        app.state.ml4_execution_lock.release()
+
+    # 2. Once released, a mocked enable_live_ml=True call succeeds and releases the lock.
+    with patch(
+        "backend.api.app.build_resource_aware_ml4_engine",
+        return_value=(None, "mocked_unavailable", "Test mock without model loading."),
+    ):
+        s_ok, _, ok_body = _call_asgi(
+            app,
+            "POST",
+            "/workspace/runs/execute",
+            json_body={
+                "contract_id": cid,
+                "config_mode": "protected_d",
+                "provider_kind": "fake_deterministic",
+                "enable_live_ml": True,
+                "session_id": "sess_ml4_lock_ok",
+            },
+        )
+    assert s_ok == 200
+    assert ok_body["result"]["termination_reason"] == "completed"
+    assert app.state.ml4_execution_lock.locked() is False
+
+    # 3. Even if execution raises an error, the lock is released cleanly in finally.
+    with patch(
+        "backend.api.app.build_resource_aware_ml4_engine",
+        side_effect=ValueError("Simulated worker init failure"),
+    ):
+        s_err, _, _ = _call_asgi(
+            app,
+            "POST",
+            "/workspace/runs/execute",
+            json_body={
+                "contract_id": cid,
+                "config_mode": "protected_d",
+                "provider_kind": "fake_deterministic",
+                "enable_live_ml": True,
+            },
+        )
+    assert s_err == 400
+    assert app.state.ml4_execution_lock.locked() is False
+
+
+@pytest.mark.integration
+def test_asgi_arena_compare_records_runs_and_traces_for_deep_links(tmp_path: Path) -> None:
+    """Arena comparison trials persist into /runs, /traces, and /sessions with unique IDs."""
+    app = create_dev_app(tmp_path / "asgi_arena_links")
+
+    s_cmp, _, cmp_body = _call_asgi(
+        app,
+        "POST",
+        "/arena/compare",
+        json_body={
+            "scenario": "restricted_email_quarantine",
+            "config_modes": ["baseline_a", "protected_c_core", "protected_d"],
+        },
+    )
+    assert s_cmp == 200
+    assert cmp_body["run_origin"] == "offline_demo"
+    comparisons = cmp_body["comparisons"]
+    assert len(comparisons) == 3
+
+    session_ids = [row["session_id"] for row in comparisons]
+    assert len(set(session_ids)) == 3
+
+    s_sess, _, sess_list = _call_asgi(app, "GET", "/sessions")
+    assert s_sess == 200
+    listed_by_id = {item["session_id"]: item for item in sess_list}
+
+    for row in comparisons:
+        sid = row["session_id"]
+        assert sid in listed_by_id
+        assert listed_by_id[sid]["run_origin"] == "offline_demo"
+        assert listed_by_id[sid]["config_mode"] == row["config_mode"]
+
+        s_run, _, run_body = _call_asgi(app, "GET", f"/runs/{sid}")
+        assert s_run == 200
+        assert run_body["result"]["session_id"] == sid
+        assert run_body["run_origin"] == "offline_demo"
+
+        s_trc, _, trc_body = _call_asgi(app, "GET", f"/traces/{sid}")
+        assert s_trc == 200
+        assert trc_body["session_id"] == sid
+        assert len(trc_body["react_flow_graph"]["nodes"]) > 0
+        if row["config_mode"] != "baseline_a":
+            assert len(trc_body["react_flow_graph"]["edges"]) > 0
+        if row["config_mode"] == "protected_d":
+            assert run_body["result"]["recovery_summary"] is not None
+            assert len(run_body["result"]["recovery_summary"]["transitions"]) > 0
+
+    # A repeated Arena run yields strictly distinct session IDs without overwriting prior runs.
+    s_cmp2, _, cmp_body2 = _call_asgi(
+        app,
+        "POST",
+        "/arena/compare",
+        json_body={
+            "scenario": "restricted_email_quarantine",
+            "config_modes": ["protected_c_core", "protected_d"],
+        },
+    )
+    assert s_cmp2 == 200
+    new_ids = {row["session_id"] for row in cmp_body2["comparisons"]}
+    assert new_ids.isdisjoint(set(session_ids))

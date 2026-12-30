@@ -96,7 +96,7 @@ export function PolicyExplorerView({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Filter rule, tool, OWASP…"
-                  className="bg-canvas border border-line rounded-xs pl-7 pr-2.5 py-1 text-xs text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-accent w-52"
+                  className="bg-surface border border-line-strong rounded-xs pl-7 pr-2.5 py-1 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent w-52"
                 />
               </div>
               <div className="flex items-center bg-canvas p-0.5 border border-line rounded-xs">
@@ -105,10 +105,10 @@ export function PolicyExplorerView({
                     key={eff}
                     type="button"
                     onClick={() => setEffectFilter(eff)}
-                    className={`px-2 py-0.5 text-[11px] font-mono rounded-xs ${
+                    className={`px-2 py-0.5 text-[11px] font-mono rounded-xs transition-colors ${
                       effectFilter === eff
-                        ? "bg-elevated text-accent border border-accent-line"
-                        : "text-ink-muted hover:text-ink-primary border border-transparent"
+                        ? "bg-accent-soft text-accent border border-accent-line"
+                        : "text-ink-muted hover:text-ink border border-transparent"
                     }`}
                   >
                     {eff}
@@ -118,36 +118,37 @@ export function PolicyExplorerView({
             </div>
           </div>
 
-          <div className="border border-line bg-surface rounded-sm overflow-x-auto">
+          <div className="border border-line bg-surface rounded-sm shadow-panel overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-line-subtle bg-canvas text-[10px] font-mono uppercase tracking-wider text-ink-muted">
-                  <th className="py-2 px-3">Rule</th>
-                  <th className="py-2 px-3">Priority</th>
+                <tr className="border-b border-line bg-elevated/60 text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                  <th className="py-2 px-3">Rule Description &amp; Rationale</th>
                   <th className="py-2 px-3">Effect</th>
-                  <th className="py-2 px-3">Name &amp; Rationale</th>
+                  <th className="py-2 px-3">Rule ID</th>
                   <th className="py-2 px-3">Conditions</th>
                   <th className="py-2 px-3">OWASP</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line-subtle">
+              <tbody className="divide-y divide-line">
                 {filteredRules.map((r) => (
-                  <tr key={r.rule_id} className="hover:bg-hover align-top">
-                    <td className="py-2.5 px-3 font-mono text-[11px] text-ink-primary whitespace-nowrap">
-                      {r.rule_id}
-                      <span className="text-ink-muted ml-1">v{r.version}</span>
-                    </td>
-                    <td className="py-2.5 px-3 font-mono text-[11px] text-ink-secondary tabular-nums">
-                      {r.priority}
+                  <tr key={r.rule_id} className="hover:bg-elevated/70 align-top transition-colors">
+                    <td className="py-2.5 px-3 max-w-[380px]">
+                      <p className="text-ink font-medium leading-snug">{r.name}</p>
+                      <p className="text-[11px] text-ink-secondary mt-0.5 leading-relaxed">
+                        {r.human_readable_description}
+                      </p>
                     </td>
                     <td className="py-2.5 px-3">
                       <StatusPill label={r.effect} />
                     </td>
-                    <td className="py-2.5 px-3 max-w-[360px]">
-                      <p className="text-ink-primary font-medium">{r.name}</p>
-                      <p className="text-[11px] text-ink-secondary mt-0.5 leading-relaxed">
-                        {r.human_readable_description}
-                      </p>
+                    <td className="py-2.5 px-3 font-mono text-[11px] text-ink whitespace-nowrap">
+                      <div>
+                        {r.rule_id}
+                        <span className="text-ink-muted ml-1">v{r.version}</span>
+                      </div>
+                      <div className="text-[10px] text-ink-muted tabular-nums mt-0.5">
+                        priority {r.priority}
+                      </div>
                     </td>
                     <td className="py-2.5 px-3 font-mono text-[10px] text-ink-secondary space-y-0.5 min-w-[200px]">
                       <div>
@@ -157,17 +158,17 @@ export function PolicyExplorerView({
                         <div>max_sensitivity: {r.conditions.max_sensitivity}</div>
                       ) : null}
                       {r.conditions.blocked_sensitivities.length > 0 ? (
-                        <div className="text-status-deny">
+                        <div className="text-bad-ink">
                           block_sens: {r.conditions.blocked_sensitivities.join(", ")}
                         </div>
                       ) : null}
                       {r.conditions.blocked_trust_levels.length > 0 ? (
-                        <div className="text-status-review">
+                        <div className="text-warn-ink">
                           block_trust: {r.conditions.blocked_trust_levels.join(", ")}
                         </div>
                       ) : null}
                       {r.conditions.blocked_restrictions.length > 0 ? (
-                        <div className="text-status-deny">
+                        <div className="text-bad-ink">
                           block_tag: {r.conditions.blocked_restrictions.join(", ")}
                         </div>
                       ) : null}
@@ -180,7 +181,7 @@ export function PolicyExplorerView({
                         {r.owasp_mappings.map((owasp) => (
                           <span
                             key={owasp}
-                            className="font-mono text-[10px] px-1.5 py-0.5 bg-canvas border border-line-subtle rounded-xs text-ink-secondary whitespace-nowrap"
+                            className="font-mono text-[10px] px-1.5 py-0.5 bg-elevated border border-line rounded-xs text-ink-secondary whitespace-nowrap"
                           >
                             {owasp}
                           </span>

@@ -15,7 +15,9 @@ from __future__ import annotations
 
 import asyncio
 import functools
+import os
 import tempfile
+import threading
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -73,6 +75,17 @@ _ALLOWED_LOCAL_ORIGINS = [
     "http://localhost:4173",
     "http://127.0.0.1:4173",
 ]
+
+
+def _resolve_cors_origins() -> list[str]:
+    """Merge optional comma-separated CORS_ORIGINS env var with local dev origins."""
+    origins = list(_ALLOWED_LOCAL_ORIGINS)
+    raw = os.environ.get("CORS_ORIGINS", "")
+    for item in raw.split(","):
+        cleaned = item.strip().rstrip("/")
+        if cleaned and cleaned != "*" and cleaned not in origins:
+            origins.append(cleaned)
+    return origins
 
 
 class RunBenignAgentRequest(AgentShieldBaseModel):
@@ -265,10 +278,11 @@ def create_dev_app(workspace_root: Path | None = None) -> FastAPI:
             "demos, forensic execution traces, and read-only empirical evidence."
         ),
     )
+    app.state.ml4_execution_lock = threading.Lock()
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=_ALLOWED_LOCAL_ORIGINS,
+        allow_origins=_resolve_cors_origins(),
         allow_credentials=False,
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Content-Type"],
@@ -468,12 +482,29 @@ def create_dev_app(workspace_root: Path | None = None) -> FastAPI:
                     if adaptive_engine is not None:
                         adaptive_engine.close()
 
+        ml_lock: threading.Lock = app.state.ml4_execution_lock
+        ml_lock_acquired = False
+        if payload.enable_live_ml:
+            ml_lock_acquired = ml_lock.acquire(blocking=False)
+            if not ml_lock_acquired:
+                raise HTTPException(
+                    status_code=429,
+                    detail=(
+                        "Another live ML-4 worker execution is currently in progress. "
+                        "Please wait for the active ML-4 worker to finish before starting a new "
+                        "live ML-4 run."
+                    ),
+                )
+
         try:
             res, effects, artifacts, trace_bundle = await _run_sync_in_asgi(_execute_custom)
         except (ValueError, IntentContractError, LLMProviderError) as exc:
             raise HTTPException(
                 status_code=400, detail=scrub_sensitive_context_text(str(exc))
             ) from exc
+        finally:
+            if ml_lock_acquired:
+                ml_lock.release()
 
         origin: Literal["offline_demo", "live_run"] = (
             "offline_demo" if payload.provider_kind == "fake_deterministic" else "live_run"
@@ -517,19 +548,47 @@ def create_dev_app(workspace_root: Path | None = None) -> FastAPI:
 
     @app.post("/arena/compare")
     async def arena_compare(payload: ArenaCompareRequest) -> dict[str, Any]:
+        captured: list[
+            tuple[
+                AgentExecutionResult,
+                Literal["offline_demo", "live_run"],
+                str,
+                dict[str, Any] | None,
+                dict[str, Any] | None,
+                TraceInspectionResponse,
+            ]
+        ] = []
+
+        def _capture_trial(
+            res: AgentExecutionResult,
+            origin: Literal["offline_demo", "live_run"],
+            scenario_name: str,
+            effects: dict[str, Any],
+            artifacts: dict[str, Any],
+            run_env: Phase3AgentEnvironment,
+        ) -> None:
+            trace_bundle = _build_trace_response(run_env, res.session_id)
+            captured.append((res, origin, scenario_name, effects, artifacts, trace_bundle))
+
         def _run_compare() -> dict[str, Any]:
             return run_arena_comparison_trial(
                 scenario=payload.scenario,
                 config_modes=payload.config_modes,
                 root_dir=_run_parent_dir(),
+                on_trial_recorded=_capture_trial,
             )
 
         try:
-            return await _run_sync_in_asgi(_run_compare)
+            response = await _run_sync_in_asgi(_run_compare)
         except ValueError as exc:
             raise HTTPException(
                 status_code=400, detail=scrub_sensitive_context_text(str(exc))
             ) from exc
+
+        for res, origin, scenario_name, effects, artifacts, trace_bundle in captured:
+            recorded_runs[res.session_id] = (res, origin, scenario_name, effects, artifacts)
+            recorded_traces[res.session_id] = trace_bundle
+        return response
 
     @app.get("/sessions", response_model=list[SessionSummaryRecord])
     async def list_sessions() -> list[SessionSummaryRecord]:
