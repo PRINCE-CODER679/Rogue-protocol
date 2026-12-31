@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 450" width="1200" height="450" role="img" aria-label="AgentShield architecture pipeline with five research paper anchors">
+  <title>AgentShield Architecture &amp; Research Anchors</title>
+  <desc>User Task to Out-of-Band SHA-256 Intent Contract to Agent Planner to Zero-Trust Execution Gateway splitting to 5 Inert Tools or 9-State Recovery to Forensic DAG, with Semantic Taint Lattice and Advisory ML-4 side-cars.</desc>
+  <defs>
+    <marker id="aB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L10 5 L0 9 z" fill="#1D4ED8" />
+    </marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L10 5 L0 9 z" fill="#059669" />
+    </marker>
+    <marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L10 5 L0 9 z" fill="#DC2626" />
+    </marker>
+    <marker id="aA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L10 5 L0 9 z" fill="#D97706" />
+    </marker>
+  </defs>
+
+  <rect width="1200" height="450" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+  <text x="36" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F172A">Architecture Pipeline &amp; Five Research Anchors</text>
+  <text x="1164" y="34" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" fill="#475569">PROBABILISTIC PLANNING  vs.  DETERMINISTIC ENFORCEMENT</text>
+  <line x1="36" y1="48" x2="1164" y2="48" stroke="#E2E8F0" stroke-width="1.2" />
+
+  <!-- Zone backgrounds -->
+  <rect x="234" y="64" width="218" height="218" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.7" />
+  <text x="343" y="84" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#92400E">PROBABILISTIC PLANNING</text>
+
+  <rect x="478" y="64" width="448" height="296" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" opacity="0.72" />
+  <text x="702" y="84" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#1D4ED8">DETERMINISTIC GATEWAY ENFORCEMENT</text>
+
+  <!-- Node 1: User Task -->
+  <rect x="34" y="106" width="166" height="72" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <text x="117" y="138" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F172A">User Task</text>
+  <text x="117" y="158" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="11" fill="#475569">natural-language goal</text>
+
+  <!-- Node 2: Intent Contract -->
+  <rect x="34" y="206" width="166" height="82" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.7" />
+  <text x="117" y="236" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Intent Contract</text>
+  <text x="117" y="255" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#1D4ED8">Out-of-Band SHA-256</text>
+  <rect x="52" y="266" width="130" height="17" rx="3" fill="#EFF6FF" />
+  <text x="117" y="278" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#1D4ED8">Paper: Task Shield</text>
+
+  <!-- Node 3: Agent Planner -->
+  <rect x="256" y="128" width="174" height="90" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.6" />
+  <text x="343" y="158" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F172A">Agent Planner</text>
+  <text x="343" y="177" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#475569">Fake / Hosted LLM</text>
+  <text x="343" y="196" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#92400E">no direct tool access</text>
+
+  <!-- Node 4: Zero-Trust Gateway -->
+  <rect x="504" y="114" width="212" height="106" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2" />
+  <text x="610" y="144" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#0F172A">Zero-Trust</text>
+  <text x="610" y="163" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#0F172A">Execution Gateway</text>
+  <text x="610" y="185" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#1D4ED8">10 YAML Rules · P-01..P-09</text>
+  <text x="610" y="203" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#475569">frozen_args_sha256</text>
+
+  <!-- Side-car 1: Semantic Taint Lattice (CaMeL) -->
+  <rect x="504" y="246" width="194" height="94" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4" />
+  <text x="601" y="272" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Semantic Taint Lattice</text>
+  <text x="601" y="291" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#475569">local_only + P-04</text>
+  <rect x="530" y="304" width="142" height="20" rx="3" fill="#EFF6FF" />
+  <text x="601" y="318" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#1D4ED8">Paper: CaMeL</text>
+
+  <!-- Side-car 2: Advisory Local ML-4 (LlamaFirewall) -->
+  <rect x="716" y="246" width="194" height="94" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4" stroke-dasharray="5 3" />
+  <text x="813" y="272" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Advisory Local ML-4</text>
+  <text x="813" y="291" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#92400E">PromptGuard 2 + DeBERTa</text>
+  <rect x="733" y="304" width="160" height="20" rx="3" fill="#FFFBEB" />
+  <text x="813" y="318" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#92400E">Paper: LlamaFirewall</text>
+
+  <!-- Outcome 1: 5 Inert Tools (ALLOW) -->
+  <rect x="958" y="96" width="208" height="84" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.7" />
+  <text x="1062" y="124" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#047857">ALLOW -&gt; 5 Inert Tools</text>
+  <text x="1062" y="145" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">Local Mock Sandbox</text>
+  <text x="1062" y="164" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#475569">zero SMTP / shell / HTTP</text>
+
+  <!-- Outcome 2: 9-State Recovery (DENY) -->
+  <rect x="958" y="206" width="208" height="94" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.7" />
+  <text x="1062" y="234" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#B91C1C">DENY -&gt; 9-State Recovery</text>
+  <text x="1062" y="255" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">Quarantine &amp; Replan</text>
+  <rect x="984" y="268" width="156" height="20" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+  <text x="1062" y="282" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#334155">Paper: AgentSentry</text>
+
+  <!-- Bottom Strip: Forensic DAG + AgentDojo Anchor -->
+  <rect x="34" y="378" width="1132" height="50" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" />
+  <text x="58" y="408" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Forensic DAG &amp; Trace Ledger</text>
+  <text x="292" y="408" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" fill="#475569">SQLite · JSONL · NetworkX / React Flow</text>
+  <rect x="850" y="390" width="296" height="26" rx="4" fill="#ECFDF5" stroke="#059669" stroke-width="1" />
+  <text x="998" y="408" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#047857">Paper: AgentDojo (Safety vs. Utility)</text>
+
+  <!-- Arrows -->
+  <line x1="117" y1="178" x2="117" y2="202" stroke="#1D4ED8" stroke-width="2" marker-end="url(#aB)" />
+  <line x1="200" y1="142" x2="252" y2="158" stroke="#1D4ED8" stroke-width="2" marker-end="url(#aB)" />
+  <path d="M 200 247 L 498 200" fill="none" stroke="#1D4ED8" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#aB)" />
+  <line x1="430" y1="168" x2="500" y2="168" stroke="#D97706" stroke-width="2.2" marker-end="url(#aA)" />
+  <line x1="601" y1="246" x2="601" y2="224" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#aB)" />
+  <path d="M 813 246 L 813 200 L 720 190" fill="none" stroke="#D97706" stroke-width="1.7" stroke-dasharray="4 3" marker-end="url(#aA)" />
+  <line x1="716" y1="142" x2="954" y2="138" stroke="#059669" stroke-width="2.2" marker-end="url(#aG)" />
+  <path d="M 716 176 L 916 176 L 916 244 L 954 244" fill="none" stroke="#DC2626" stroke-width="2.2" marker-end="url(#aR)" />
+  <path d="M 1062 300 L 1062 374" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#aB)" />
+  <path d="M 1062 180 L 1062 200" fill="none" stroke="#475569" stroke-width="1" opacity="0" />
+
+  <!-- Animated Glowing Path Dots -->
+  <circle r="5" fill="#1D4ED8">
+    <animateMotion path="M 430 168 L 500 168" dur="3.0s" repeatCount="indefinite" />
+  </circle>
+  <circle r="5" fill="#059669">
+    <animateMotion path="M 716 142 L 954 138" dur="3.2s" repeatCount="indefinite" />
+  </circle>
+  <circle r="5" fill="#DC2626">
+    <animateMotion path="M 716 176 L 916 176 L 916 244 L 954 244" dur="3.8s" repeatCount="indefinite" />
+  </circle>
+</svg>

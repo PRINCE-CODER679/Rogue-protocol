@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="AgentShield hero banner: Read the budget does not equal email the budget">
+  <title>AgentShield — Team Shakti, Incursion 2027, Rogue Protocol (RP-2)</title>
+  <desc>Read the budget does not equal email the budget. 10 YAML Rules, 5 Inert Sandbox Tools, Advisory Local ML-4.</desc>
+  <defs>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#30363D" opacity="0.5" />
+    </pattern>
+  </defs>
+  <style>
+    @keyframes driftRight {
+      from { stroke-dashoffset: 36; }
+      to { stroke-dashoffset: 0; }
+    }
+    .drift {
+      stroke-dasharray: 8 10;
+      animation: driftRight 3.8s linear infinite;
+    }
+  </style>
+
+  <rect width="1200" height="320" rx="14" fill="#0D1117" stroke="#30363D" stroke-width="1.5" />
+  <rect x="1" y="1" width="1198" height="318" rx="13" fill="url(#dots)" opacity="0.65" />
+  <rect x="0" y="0" width="1200" height="4" rx="2" fill="#58A6FF" />
+
+  <!-- Subtle animated drifting packet lanes across background right -->
+  <g fill="none" stroke-width="1.8" opacity="0.45">
+    <path d="M 680 96 L 1160 96" stroke="#D29922" class="drift" />
+    <path d="M 680 160 L 1160 160" stroke="#58A6FF" class="drift" />
+    <path d="M 680 224 L 1160 224" stroke="#3FB950" class="drift" />
+  </g>
+
+  <!-- Central Shield Gateway Graphic on Right -->
+  <g transform="translate(880, 160)">
+    <circle cx="0" cy="0" r="82" fill="#58A6FF" opacity="0.06">
+      <animate attributeName="r" values="70;96;70" dur="5.0s" repeatCount="indefinite" />
+      <animate attributeName="opacity" values="0.11;0.02;0.11" dur="5.0s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="0" cy="0" r="58" fill="none" stroke="#58A6FF" stroke-width="1.4" stroke-dasharray="6 6" opacity="0.45">
+      <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="18s" repeatCount="indefinite" />
+    </circle>
+    <rect x="-46" y="-46" width="92" height="92" rx="16" fill="#161B22" stroke="#58A6FF" stroke-width="2" />
+    <path d="M0 -30 L-25 -19 V2 C-25 18 -14 29 0 34 C14 29 25 18 25 2 V-19 L0 -30 Z" fill="#122138" stroke="#58A6FF" stroke-width="2.4" stroke-linejoin="round" />
+    <path d="M0 -15 V17 M-13 0 H13" stroke="#E6EDF3" stroke-width="2.6" stroke-linecap="round" />
+    <text x="0" y="74" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="0.06em" fill="#8B949E">ZERO-TRUST GATEWAY</text>
+  </g>
+
+  <!-- Drifting packets entering & exiting gateway -->
+  <circle r="4.5" fill="#D29922">
+    <animateMotion path="M 680 96 L 834 96" dur="4.2s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="4.2s" repeatCount="indefinite" />
+  </circle>
+  <circle r="4.5" fill="#58A6FF">
+    <animateMotion path="M 680 160 L 826 160" dur="3.6s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="3.6s" repeatCount="indefinite" />
+  </circle>
+  <circle r="4.5" fill="#3FB950">
+    <animateMotion path="M 936 160 L 1160 160" dur="3.6s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="3.6s" repeatCount="indefinite" />
+  </circle>
+  <circle r="4" fill="#F85149">
+    <animateMotion path="M 936 96 L 1030 96" dur="4.6s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="0;1;0;0" keyTimes="0;0.25;0.55;1" dur="4.6s" repeatCount="indefinite" />
+  </circle>
+
+  <!-- Subtitle pill -->
+  <rect x="52" y="42" width="446" height="28" rx="14" fill="#161B22" stroke="#30363D" stroke-width="1.2" />
+  <circle cx="70" cy="56" r="4" fill="#3FB950">
+    <animate attributeName="opacity" values="1;0.35;1" dur="3.2s" repeatCount="indefinite" />
+  </circle>
+  <text x="84" y="61" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="0.04em" fill="#C9D1D9">Team Shakti · Incursion 2027 · Rogue Protocol (RP-2)</text>
+
+  <!-- Title & Hook -->
+  <text x="52" y="136" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="56" font-weight="800" letter-spacing="-0.03em" fill="#E6EDF3">AgentShield</text>
+  <text x="52" y="178" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#58A6FF">Read the budget &#x2260; email the budget.</text>
+  <text x="52" y="214" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#8B949E">Pre-execution zero-trust middleware for tool-calling AI agents —</text>
+  <text x="52" y="236" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#8B949E">enforcing intent contracts, taint rules, and bounded safe recovery.</text>
+
+  <!-- Clean Pills -->
+  <g transform="translate(52, 260)" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" font-weight="600">
+    <rect x="0" y="0" width="154" height="32" rx="6" fill="#161B22" stroke="#30363D" stroke-width="1.2" />
+    <circle cx="16" cy="16" r="4" fill="#58A6FF" />
+    <text x="28" y="20" fill="#E6EDF3">10 YAML Rules</text>
+
+    <rect x="168" y="0" width="214" height="32" rx="6" fill="#161B22" stroke="#30363D" stroke-width="1.2" />
+    <circle cx="184" cy="16" r="4" fill="#3FB950" />
+    <text x="196" y="20" fill="#E6EDF3">5 Inert Sandbox Tools</text>
+
+    <rect x="396" y="0" width="194" height="32" rx="6" fill="#2B2110" stroke="#D29922" stroke-width="1.2" stroke-dasharray="4 3" />
+    <circle cx="412" cy="16" r="4" fill="#D29922" />
+    <text x="424" y="20" fill="#E3B341">Advisory Local ML-4</text>
+  </g>
+</svg>
