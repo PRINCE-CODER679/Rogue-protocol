@@ -57,7 +57,7 @@ Static RBAC answers *which tools* an agent holds — not *which data may flow to
 
 <div align="center">
   <a href="http://www.youtube.com/watch?v=aU19ljCg3lg">
-    <img src="./docs/assets/01-security-comparison.png" alt="Watch the 4:37 AgentShield demo walkthrough on YouTube" width="100%" />
+    <img src="./docs/assets/demo-thumbnail.jpg" alt="Watch the 4:37 AgentShield demo walkthrough on YouTube" width="100%" />
   </a>
   <br />
   <a href="http://www.youtube.com/watch?v=aU19ljCg3lg"><strong>&#9654; Watch the 4:37 Demo Walkthrough on YouTube</strong></a>
