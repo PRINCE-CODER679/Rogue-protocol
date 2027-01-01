@@ -313,11 +313,12 @@ class OpenAICompatibleLLMProvider(LLMProvider):
             # Explicit client User-Agent avoids default Python-urllib Cloudflare 403/1010 blocks.
             "User-Agent": "AgentShield-Eval/0.4",
         }
-        if secret_val:
-            headers["Authorization"] = f"Bearer {secret_val}"
 
         body_bytes = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         req = urllib.request.Request(endpoint, data=body_bytes, headers=headers, method="POST")
+        if secret_val:
+            # urllib must never forward credentials to a redirect destination.
+            req.add_unredirected_header("Authorization", f"Bearer {secret_val}")
         timeout = min(request.timeout_seconds, self._config.timeout_seconds)
 
         t0 = time.perf_counter()
