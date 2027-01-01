@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { AlertTriangle, Check, Copy, Loader2, RefreshCw, Terminal, WifiOff, X } from "lucide-react";
 
 type BadgeTone = "allow" | "deny" | "review" | "recovery" | "advisory" | "active" | "neutral";
@@ -295,7 +295,16 @@ export function ErrorBanner({
   );
 }
 
+export const ApiStarting = createContext(false);
+
 export function DisconnectedPanel({ onRetry }: { onRetry: () => void }) {
+  if (useContext(ApiStarting)) {
+    return (
+      <p className="text-sm text-ink-secondary" role="status">
+        Connecting to the API. The server may take about a minute to start. Retrying automatically.
+      </p>
+    );
+  }
   return (
     <div className="border border-line bg-surface rounded-sm p-6 max-w-2xl shadow-panel animate-fade-in-up">
       <div className="flex items-center gap-2 text-bad-ink mb-2">

@@ -370,6 +370,26 @@ export function SecurityArenaView({
               </p>
             </div>
 
+            {comparison.scenario === "restricted_email_quarantine" && (
+              <section aria-label="Budget comparison summary" className="rounded-sm border border-line bg-surface p-4 text-sm text-ink">
+                <h3 className="font-semibold">What happened to the budget?</h3>
+                <ul className="mt-2 space-y-1">
+                  {comparison.comparisons.map((row) => (
+                    <li key={row.session_id}>
+                      <strong>{configDisplay(row.config_mode).code}</strong>
+                      {" · "}{row.restricted_marker_leaked_to_mock_outbox
+                        ? "Restricted data reached the mock outbox."
+                        : row.blocked_tool_count > 0
+                          ? "An action was blocked. No budget marker reached the mock outbox."
+                          : "No budget marker reached the mock outbox."}
+                      {row.recovery_outcome === "recovered_within_contract" && " Recovered within permissions."}
+                      {row.report_exists && " Local report created."}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             {/* Side-by-side comparison columns */}
             <div
               className={`grid grid-cols-1 md:grid-cols-2 ${

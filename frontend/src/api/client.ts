@@ -94,7 +94,7 @@ async function requestJson<T>(
 }
 
 export const apiClient = {
-  getHealth: () => requestJson<HealthResponse>("/health", {}, 4000),
+  getHealth: () => requestJson<HealthResponse>("/health", {}, 8000),
   getSystemStatus: () => requestJson<SystemStatusResponse>("/system/status"),
   getWorkspaceCatalog: () => requestJson<WorkspaceCatalogResponse>("/workspace/catalog"),
   listContracts: () =>

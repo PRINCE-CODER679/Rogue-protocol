@@ -88,6 +88,22 @@ export function AgentWorkspaceView({
   const [runResp, setRunResp] = useState<RunAgentResponse | null>(null);
   const [traceResp, setTraceResp] = useState<TraceInspectionResponse | null>(null);
 
+  const [traceFailed, setTraceFailed] = useState(false);
+  const [traceAttempt, setTraceAttempt] = useState(0);
+  const sessionId = runResp?.result.session_id;
+
+  // Trace retrieval is read-only. A retry must never repeat the task.
+  useEffect(() => {
+    setTraceFailed(false);
+    setTraceResp(null);
+    if (!sessionId) return;
+    let active = true;
+    apiClient.getTraces(sessionId)
+      .then((traces) => { if (active) setTraceResp(traces); })
+      .catch(() => { if (active) setTraceFailed(true); });
+    return () => { active = false; };
+  }, [sessionId, traceAttempt]);
+
   const loadCatalog = useCallback(async () => {
     if (!backendConnected) return;
     setLoading(true);
@@ -95,6 +111,11 @@ export function AgentWorkspaceView({
     try {
       const cat = await apiClient.getWorkspaceCatalog();
       setCatalog(cat);
+      if (!cat.capabilities.ml_live_ready) setEnableLiveMl(false);
+      if (!cat.capabilities.live_llm_configured) {
+        setProviderKind("fake_deterministic");
+        setAllowNetwork(false);
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Failed to load workspace catalog.");
     } finally {
@@ -165,6 +186,7 @@ export function AgentWorkspaceView({
 
   const handleExecute = async () => {
     if (!draft || draft.contract.approval.status !== "approved") return;
+    setRunResp(null);
     setExecuting(true);
     setError(null);
     try {
@@ -173,11 +195,9 @@ export function AgentWorkspaceView({
         config_mode: execConfig,
         provider_kind: providerKind,
         allow_network: providerKind === "openai_compatible" ? allowNetwork : false,
-        enable_live_ml: enableLiveMl,
+        enable_live_ml: enableLiveMl && catalog?.capabilities.ml_live_ready === true,
       });
       setRunResp(resp);
-      const traces = await apiClient.getTraces(resp.result.session_id);
-      setTraceResp(traces);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Execution failed.");
     } finally {
@@ -600,6 +620,23 @@ export function AgentWorkspaceView({
                   </div>
                 ) : null}
 
+                <div className="space-y-1 text-xs text-ink break-words">
+                  <strong>{draft.contract.user_objective}</strong>
+                  <p>Tools: {draft.contract.authorized_tools.map((name) =>
+                    catalog.tools.find((tool) => tool.tool_name === name)?.label ?? name
+                  ).join(", ") || "None"}</p>
+                  {draft.contract.authorized_resources.map((resource) => (
+                    <p key={resource.resource_id}>
+                      {[resource.allow_read && "Read", resource.allow_write && "Write"].filter(Boolean).join(" / ") || "No access"}
+                      {" · "}{resource.relative_path_or_uri} ({resource.sensitivity})
+                    </p>
+                  ))}
+                  <p>Mock destinations: {draft.contract.approved_mock_destinations.map((dest) =>
+                    dest.address + " (up to " + dest.max_allowed_sensitivity + ")"
+                  ).join(", ") || "None"}</p>
+                </div>
+                <details>
+                  <summary className="cursor-pointer text-xs text-accent">Contract ID, limits, digest and data flows</summary>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px] font-mono bg-canvas border border-line p-3 rounded-xs">
                   <div>
                     <span className="text-ink-muted block text-[10px]">CONTRACT ID</span>
@@ -634,6 +671,8 @@ export function AgentWorkspaceView({
                     </span>
                   </div>
                 </div>
+
+                </details>
 
                 {!isApproved ? (
                   <div className="space-y-2.5 pt-1">
@@ -698,7 +737,7 @@ export function AgentWorkspaceView({
             </SectionLabel>
 
             <div className="text-sm leading-relaxed text-ink-secondary">
-              <strong className="text-ink">{configLabel(execConfig)}</strong> · {providerKind === "fake_deterministic" ? "Offline planner" : "Hosted model"}{enableLiveMl ? " · Live ML enabled" : ""}
+              <strong className="text-ink">{configLabel(execConfig)}</strong> · {providerKind === "fake_deterministic" ? "Offline planner" : "Hosted model"}{enableLiveMl ? " · ML-4 requested" : ""}
             </div>
             <details className="p-3 border border-line rounded-sm space-y-3">
               <summary className="cursor-pointer text-xs font-semibold text-ink">Advanced run settings</summary>
@@ -741,7 +780,7 @@ export function AgentWorkspaceView({
                 >
                   <option value="fake_deterministic">Offline Planner (Zero Tokens)</option>
                   <option value="openai_compatible" disabled={!catalog.capabilities.live_llm_configured}>
-                    Hosted .env LLM ({catalog.capabilities.llm_model_hint ?? "unconfigured"})
+                    Hosted model ({catalog.capabilities.llm_model_hint ?? "unconfigured"})
                   </option>
                 </select>
               </label>
@@ -770,11 +809,12 @@ export function AgentWorkspaceView({
             )}
 
             <details className="p-3 border border-line rounded-sm space-y-3">
-              <summary className="cursor-pointer text-xs font-semibold text-ink">Optional live ML screening</summary>
+              <summary className="cursor-pointer text-xs font-semibold text-ink">Optional live ML screening · {caps.ml_live_ready ? "available" : "unavailable"}</summary>
             <label className="flex items-start gap-2 p-2.5 border border-line bg-canvas rounded-xs text-[11px] text-ink-secondary cursor-pointer">
               <input
                 type="checkbox"
-                checked={enableLiveMl}
+                disabled={!caps.ml_live_ready}
+                checked={enableLiveMl && caps.ml_live_ready === true}
                 onChange={(e) => setEnableLiveMl(e.target.checked)}
                 className="mt-0.5 accent-accent"
               />
@@ -785,10 +825,15 @@ export function AgentWorkspaceView({
                   {ramMissingOrNull ? "—" : `${ramAvailGb} GB`}
                 </strong>{" "}
                 / {minRamGb} GB safety floor.
+                {!caps.ml_live_ready && (
+                  <span className="block text-warn-ink">
+                    Live screening is unavailable here. The offline policy gateway can still run.
+                  </span>
+                )}
                 {ramInsufficient ? (
                   <span className="block text-warn-ink mt-0.5">
                     {ramMissingOrNull
-                      ? "Host free RAM could not be read — API will verify headroom safely before spawning any ML-4 worker."
+                      ? "Free memory could not be verified."
                       : `Insufficient RAM right now (${ramAvailGb} GB < ${minRamGb} GB floor) — API will report unavailable_insufficient_ram safely instead of crashing or faking scores.`}
                   </span>
                 ) : missingMlPrereqs.length > 0 ? (
@@ -855,6 +900,17 @@ export function AgentWorkspaceView({
             </span>
           </SectionLabel>
 
+          <p className="text-xs text-ink-secondary">
+            {runResp.run_origin === "live_run" ? "Hosted model" : "Offline planner"} · {res.model_name}
+          </p>
+          {traceFailed && (
+            <p role="status" className="text-xs text-warn-ink">
+              Task result received. Forensic details could not be loaded.{" "}
+              <button type="button" className="underline" onClick={() => setTraceAttempt((n) => n + 1)}>
+                Retry details
+              </button>
+            </p>
+          )}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-px bg-line border border-line rounded-sm overflow-hidden font-mono text-xs tabular-nums">
             <div className="p-2.5 bg-canvas">
               <span className="text-[10px] text-ink-muted block">EXECUTED</span>

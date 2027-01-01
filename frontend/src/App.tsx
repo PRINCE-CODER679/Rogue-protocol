@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
   Activity,
   BarChart3,
@@ -19,9 +19,9 @@ import {
   TerminalSquare,
 } from "lucide-react";
 
-import { apiClient } from "./api/client";
+import { useApiHealth } from "./api/useApiHealth";
+import { ApiStarting } from "./components/ui";
 import { useTheme } from "./components/ThemeContext";
-import type { HealthResponse } from "./types/agentshield";
 import type { NavRoute } from "./views/OverviewView";
 import { StartHereView } from "./views/StartHereView";
 
@@ -103,30 +103,15 @@ export default function App() {
   const [collapsed, setCollapsed] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [technicalOverview, setTechnicalOverview] = useState(false);
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [checkingHealth, setCheckingHealth] = useState(true);
+  const { health, checkingHealth, checkHealth, phase } = useApiHealth();
+  const connectionLabel = {
+    connecting: "Connecting…",
+    starting: "Waiting for API…",
+    connected: "API connected",
+    failed: "Connection failed",
+  }[phase];
   const [focusedSessionId, setFocusedSessionId] = useState<string | null>(null);
   const [arenaAutoRunToken, setArenaAutoRunToken] = useState(0);
-
-  const checkHealth = useCallback(async () => {
-    setCheckingHealth(true);
-    try {
-      const resp = await apiClient.getHealth();
-      setHealth(resp);
-    } catch {
-      setHealth(null);
-    } finally {
-      setCheckingHealth(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void checkHealth();
-    const timer = window.setInterval(() => {
-      void apiClient.getHealth().then(setHealth).catch(() => setHealth(null));
-    }, 20_000);
-    return () => window.clearInterval(timer);
-  }, [checkHealth]);
 
   const inspectSession = (sessionId: string, target: "forensics" | "recovery") => {
     if (sessionId) setFocusedSessionId(sessionId);
@@ -264,12 +249,12 @@ export default function App() {
             <span className="inline-flex items-center gap-1.5">
               <span
                 className={`w-2 h-2 rounded-full ${
-                  connected ? "bg-ok-border animate-pulse-soft" : "bg-bad-border"
+                  checkingHealth ? "bg-warn-border" : connected ? "bg-ok-border animate-pulse-soft" : "bg-bad-border"
                 }`}
               />
               {!collapsed ? (
-                <span className={connected ? "text-ok-ink font-medium" : "text-bad-ink font-medium"}>
-                  {checkingHealth && !health ? "Checking…" : connected ? "API Connected" : "API Offline"}
+                <span className={checkingHealth ? "text-ink-secondary" : connected ? "text-ok-ink font-medium" : "text-bad-ink font-medium"}>
+                  {connectionLabel}
                 </span>
               ) : null}
             </span>
@@ -278,6 +263,7 @@ export default function App() {
                 type="button"
                 onClick={() => void checkHealth()}
                 className="p-0.5 text-ink-muted hover:text-ink transition-colors"
+                disabled={checkingHealth}
                 aria-label="Reconnect API"
                 title="Recheck API health"
               >
@@ -287,7 +273,7 @@ export default function App() {
           </div>
           {!collapsed ? (
             <div className="text-ink-muted truncate">
-              {health?.default_contract ?? "ctr_harness_001"} · Local
+              {health?.default_contract ?? "Sandbox"}
             </div>
           ) : null}
         </div>
@@ -332,17 +318,17 @@ export default function App() {
             </button>
             <span
               className={`hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono px-2 py-0.5 rounded-xs border ${
-                connected
+                checkingHealth ? "border-line bg-elevated text-ink-secondary" : connected
                   ? "border-ok-border bg-ok-soft text-ok-ink"
                   : "border-bad-border bg-bad-soft text-bad-ink"
               }`}
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  connected ? "bg-ok-border" : "bg-bad-border"
+                  checkingHealth ? "bg-warn-border" : connected ? "bg-ok-border" : "bg-bad-border"
                 }`}
               />
-              {connected ? "ZERO-TRUST ONLINE" : "API OFFLINE"}
+              {connectionLabel}
             </span>
             <span className="hidden lg:inline text-[10px] font-mono text-ink-secondary border border-line bg-elevated px-2 py-0.5 rounded-xs">
               Incursion 2027
@@ -352,10 +338,12 @@ export default function App() {
 
         <div key={route} className="flex-1 min-h-0 flex flex-col overflow-hidden animate-fade-in-up">
           <Suspense fallback={<div className="p-6 text-sm text-ink-secondary" role="status">Loading workspace…</div>}>
+          <ApiStarting.Provider value={checkingHealth && !connected}>
           {route === "overview" && !technicalOverview ? (
             <StartHereView
               backendConnected={connected}
               checkingHealth={checkingHealth}
+              onRunArenaDemo={startArenaDemo}
               onRetryConnection={() => void checkHealth()}
               onNavigate={navigate}
               onTechnicalOverview={() => setTechnicalOverview(true)}
@@ -434,6 +422,7 @@ export default function App() {
             />
           ) : null}
           {route === "docs" ? <DocumentationView /> : null}
+          </ApiStarting.Provider>
           </Suspense>
         </div>
       </main>

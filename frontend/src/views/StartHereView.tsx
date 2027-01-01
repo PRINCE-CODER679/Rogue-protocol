@@ -1,9 +1,13 @@
+import { useEffect, useState } from "react";
+import { apiClient } from "../api/client";
+import type { EnvCapabilities } from "../types/agentshield";
 import { ArrowRight, BookOpen, CheckCircle2, FileText, ShieldCheck, Activity, BarChart3, RefreshCw } from "lucide-react";
 import type { NavRoute } from "./OverviewView";
 
 type Props = {
   backendConnected: boolean;
   checkingHealth: boolean;
+  onRunArenaDemo: () => void;
   onRetryConnection: () => void;
   onNavigate: (route: NavRoute) => void;
   onTechnicalOverview: () => void;
@@ -12,10 +16,24 @@ type Props = {
 export function StartHereView({
   backendConnected,
   checkingHealth,
+  onRunArenaDemo,
   onRetryConnection,
   onNavigate,
   onTechnicalOverview,
 }: Props) {
+  const [caps, setCaps] = useState<EnvCapabilities | null>(null);
+  useEffect(() => {
+    if (!backendConnected) {
+      setCaps(null);
+      return;
+    }
+    let active = true;
+    apiClient.getSystemStatus()
+      .then(({ capabilities }) => { if (active) setCaps(capabilities); })
+      .catch(() => { if (active) setCaps(null); });
+    return () => { active = false; };
+  }, [backendConnected]);
+
   const steps = [
     { title: "Choose a task", description: "Pick a ready-made example or write a legitimate task of your own." },
     { title: "Review and approve", description: "Check which files, tools and destinations the agent is allowed to use." },
@@ -34,16 +52,20 @@ export function StartHereView({
             Let your AI agent work safely.
           </h2>
           <p className="mt-3 text-base leading-relaxed text-ink-secondary max-w-2xl">
-            Give the agent a task, choose what it may access, and see how AgentShield protects the information while it works.
+            See how AgentShield handles a restricted budget in a scripted sandbox comparison, or choose a task and review its permissions.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={() => onNavigate("workspace")}
+              onClick={onRunArenaDemo}
               disabled={!backendConnected}
               className="inline-flex gap-2 items-center rounded-md bg-accent text-accent-ink px-5 py-3 text-sm font-semibold hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Run a task <ArrowRight className="h-4 w-4" />
+              Run sandbox comparison <ArrowRight className="h-4 w-4" />
+            </button>
+            <button type="button" onClick={() => onNavigate("workspace")} disabled={!backendConnected}
+              className="px-4 py-3 rounded-md border border-line-strong text-sm font-medium text-ink hover:bg-elevated disabled:opacity-50">
+              Run a task
             </button>
             <button type="button" onClick={() => onNavigate("docs")} className="px-4 py-3 rounded-md border border-line-strong text-sm font-medium text-ink hover:bg-elevated">
               How it works
@@ -51,13 +73,24 @@ export function StartHereView({
           </div>
           <div className="mt-5 flex flex-wrap gap-2 items-center text-xs text-ink-secondary" role="status">
             {backendConnected ? <CheckCircle2 className="h-4 w-4 text-ok-ink" /> : null}
-            <span>{backendConnected ? "Connected. Tasks run in an isolated mock environment." : checkingHealth ? "Connecting to the backend…" : "Backend offline. Connect it before running a task."}</span>
+            <span>{backendConnected ? "Connected. Tasks run in an isolated mock environment." : checkingHealth ? "Connecting automatically. The server may take about a minute to start. You can read How it works while you wait." : "Could not connect. We’ll keep retrying automatically."}</span>
             {!backendConnected && !checkingHealth ? (
               <button type="button" onClick={onRetryConnection} className="inline-flex items-center gap-1 font-medium underline text-accent">
                 <RefreshCw className="h-3 w-3" /> Retry
               </button>
             ) : null}
           </div>
+          {backendConnected && (
+            <p className="mt-2 text-xs text-ink-secondary">
+              {caps ? (
+                <>
+                  Hosted model: {caps.live_llm_configured ? `configured (${caps.llm_model_hint ?? caps.llm_provider_hint})` : "not configured"}
+                  {" · "}ML-4: {caps.ml_live_ready ? "available on request" : "unavailable"}
+                </>
+              ) : "Model availability unverified."}
+              {" "}The comparison uses an offline planner.
+            </p>
+          )}
         </section>
 
         <section>
