@@ -46,25 +46,25 @@ def build_llm_provider(
 
     if kind in {"openai_compatible", "openai", "groq", "ollama"}:
         if kind == "ollama":
-            resolved_url = (
-                base_url
-                or os.environ.get("OLLAMA_BASE_URL")
-                or "http://localhost:11434/v1"
-            )
-            resolved_model = (
-                model
-                or os.environ.get("OLLAMA_MODEL_NAME")
-                or "qwen2.5:7b-instruct"
-            )
-            raw_key = api_key if api_key is not None else os.environ.get("OLLAMA_API_KEY")
+            configured_url = os.environ.get("OLLAMA_BASE_URL") or "http://localhost:11434/v1"
+            resolved_model = model or os.environ.get("OLLAMA_MODEL_NAME") or "qwen2.5:7b-instruct"
+            key_name = "OLLAMA_API_KEY"
         else:
-            resolved_url = (
-                base_url
-                or os.environ.get("LLM_API_BASE_URL")
-                or ("https://api.groq.com/openai/v1" if kind == "groq" else "")
+            configured_url = os.environ.get("LLM_API_BASE_URL") or (
+                "https://api.groq.com/openai/v1" if kind == "groq" else ""
             )
             resolved_model = model or os.environ.get("LLM_MODEL_NAME") or ""
-            raw_key = api_key if api_key is not None else os.environ.get("LLM_API_KEY")
+            key_name = "LLM_API_KEY"
+
+        resolved_url = base_url or configured_url
+        raw_key = api_key
+        if raw_key is None:
+            raw_key = os.environ.get(key_name)
+            # Environment credentials belong to the configured endpoint, including its path.
+            if raw_key and resolved_url.rstrip("/") != configured_url.rstrip("/"):
+                raise LLMProviderConfigurationError(
+                    "Server credentials require the configured provider URL."
+                )
         if not resolved_url or not resolved_model:
             raise LLMProviderConfigurationError(
                 "openai_compatible / groq / ollama provider requires both base_url and model."
